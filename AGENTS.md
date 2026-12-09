@@ -1,8 +1,12 @@
 # AGENTS.md — Multi-Channel Adaptive Content Engine
 
-## Session Handoff Rule
-- **Session start:** Read `docs/STATE.md` before making changes so you know the current milestone, verified state, and open issues.
-- **Session end:** Overwrite `docs/STATE.md` (<60 lines) with what was verified, any remaining defects, and the next concrete task.
+## Session Handoff Rule (Antigravity & Claude Code)
+- **Single source of truth:** `CLAUDE.md` imports `@AGENTS.md`. Edit `AGENTS.md`; never duplicate rules into `CLAUDE.md`.
+- **Session start:** Read `docs/STATE.md` and run `git status -s; git log -n 5 --oneline` to see the milestone, verified state, open issues, and any uncommitted work.
+- **Session end:** Verify with `uv run pytest -v` and `cd renderer; npx tsc --noEmit`, then overwrite `docs/STATE.md` (<60 lines, overwrite-only, never append) with what was verified, remaining defects, and the next concrete task.
+- **Commits:** Commit and push (`origin` = private GitHub repo `SUCCratis/content-engine`) only when the user asks. Never commit `.env`, generated media, previews, audio, or SQLite DBs.
+- **Shell:** Windows; PowerShell 5.1 uses `;`, never `&&`/`||`.
+- **Parallel chats:** Only the main chat overwrites `docs/STATE.md`. Side chats (visuals, plugins, quick questions) keep notes in their own area (e.g. `episodes/<slug>/assets/NOTES.md`), report to the main chat by message, and don't commit or push. Treat another chat's report as a lead, not a fact: check files or logs before acting on it.
 
 ## Folder Map
 ```text
@@ -18,34 +22,44 @@ engine/
   router/              # Semantic channel classifier & Emergent Trend Incubator
   research/            # Live FRED CSV + BLS Public API v1 + World Bank, Vertex redirect resolution, nice() ticks, verifier
   narrative/           # Spoken-first compiler, 03_script.md IO, Critic, hard Linter, 04_asset_briefs.md, YOUR_TASKS.md
-  audio/               # Edge-TTS / ElevenLabs / local WAV with SHA-256 beat cache, Cue Aligner, editorial SFX & ambient music bed
-  packaging/           # Remotion render bridge, preview gate, episode_assets/<slug>/ + custom/*.tsx + music bed staging
+  audio/               # TTS providers (Gemini TTS, Edge-TTS, ElevenLabs, local file), SHA-256 beat cache,
+                       #   word_aligner.py (faster-whisper word timings + off-script tail trim), Cue Aligner, SFX & music bed
+  packaging/           # Remotion render bridge (progress bar, pre-render lock check), preview gate, episode_assets staging
 renderer/              # Remotion 4 (React + TypeScript) Print Editorial 16:9 renderer (zero global slide chrome)
   src/chartUtils.ts    # Wilkinson/D3 nice() axis ticks & per-beat source attribution formatter
   src/components/      # MultiSeriesChart, RankedBarBreakdown, StatCallout, EditorialClipping, MediaOr3DHero, CustomScene
   src/custom_staged/   # Auto-generated registry.ts staging episode-local custom/*.tsx
   public/episode_assets/<slug>/  # Staged beat-matched .png/.jpg/.webp/.mp4/.mov/.webm drop-ins
 episodes/<slug>/       # Staged folders (01_dossier .. 03_script .. YOUR_TASKS.md .. assets/ .. previews/ .. final/)
-tests/                 # Pytest suite (unit + regression tests, zero live LLM calls)
+tests/                 # Pytest suite (unit + regression tests, zero live LLM/TTS calls)
 docs/STATE.md          # Overwrite-only project status snapshot (<60 lines)
-docs/audio-gemini-tts.md  # Why the Gemini TTS cleanup/caching code exists — read before touching engine/audio/
+docs/audio-gemini-tts.md  # Why the Gemini TTS cleanup, alignment & caching code exists — read before touching engine/audio/
 ```
 
 ## Exact Dev, Test, and CLI Commands
-- **Install Python env:** `uv sync --extra dev`
+- **Install Python env:** `uv sync --extra dev --extra align` (`align` = faster-whisper; without it, word timings are only estimated)
 - **Install Remotion deps:** `cd renderer; npm install`
 - **Run tests:** `uv run pytest -v`
 - **Type-check renderer:** `cd renderer; npx tsc --noEmit`
 - **Init staged episode:** `uv run python -m engine init <slug> --topic "..." --channel macro_signal`
 - **Run Stages 1–4 (auto writer):** `uv run python -m engine run episodes/<slug> --from dossier --to storyboard --script-mode auto --target-minutes 7 --chapter 1 --no-open`
 - **Producer task checklist:** `uv run python -m engine status episodes/<slug>` (pass `--open` to launch `YOUR_TASKS.md`)
-- **Offline previews + render (zero LLM calls, reuses existing narration):** `uv run python -m engine run episodes/<slug> --from previews --to render --demo-llm`
-- **Regenerate narration (after any voice/provider change) + render:** `uv run python -m engine run episodes/<slug> --from audio --to render --demo-llm --no-open`
+- **Re-render after new assets (reuses narration, zero LLM/TTS calls):** `uv run python -m engine run episodes/<slug> --from previews --to render --demo-llm --no-open`
+- **Re-voice + render (only after a script, voice, or provider change):** `uv run python -m engine run episodes/<slug> --from audio --to render --demo-llm --no-open`
+- **Before any render:** quit any video player showing `final/video_16x9.mp4` (MPC-BE: quit the app, not just the tab); the run stops early if the file is locked.
+
+## Tools & Plugins
+- **Blender MCP** for hero visuals (`media_or_3d_hero`); load the `blender-director` skill first.
+- **Remotion plugin** skills for anything touching `renderer/`.
+- **watch-video** plugin for QA of finished renders (keyframes + local transcript).
+- **TubeAlfred** sends queries to an outside service: never pass it unpublished scripts, dossiers, or private data.
+- **ffmpeg-llm** has broad access: review every command it proposes.
 
 ## Non-Negotiable Invariants
 1. **Live Grounded Research & Strict Per-Claim Provenance:** Pull macro series deterministically from FRED CSV and BLS Public API v1; compute deltas, CAGR, and rebased `start_year = 100` series in Python. Resolve Vertex grounding redirects to canonical publisher URLs. Every `MetricValue`, `ChartSeries`, `FactItem`, `MechanismNode`, and `Beat` carries its own `source_name`, `source_url`, and `dataset_or_date`. Never render a global/hardcoded episode `Source:` footer.
 2. **Model Tiering & Resilience:** Route fast tasks to `LLM_FAST_MODEL` (`gemini-3.5-flash-lite`) and narrative/scriptwriting to `LLM_WRITER_MODEL` (`gemini-4-neon` with `ThinkingConfig(thinking_level="medium")`, NO legacy `thinking_budget`, NO `temperature`/`top_p`/`top_k` overrides), falling back on 503/429 to `LLM_WRITER_FALLBACK_MODEL` (`gemini-4-hydrogen`).
 3. **Strict 4-Field Metric Separation & Cue Isolation:** Separate numeric `value`, short `display_unit`, spaced `display_text`, natural `spoken_text`, and `axis_subtitle`. Every beat in `03_script.md` writes and parses strictly its own deduplicated `[CUE ...]` line(s).
 4. **Zero Global Slide Chrome & Print Editorial Craft:** `EditorialPaperCanvas` is a pure Warm Paper `#F4F1EA` surface with tactile paper grain (no global `MACRO SIGNAL` / `DATA BRIEF` header/footer bars). Render per-beat `EditorialSourceFootnote` only on `data_chart` and `editorial_clipping` beats. Use `nice()` rounded axis ticks, shared rebased axes with synchronized x-axis line cursors, collision-safe right-gutter callouts, and a clean 0.8s warm-paper visual settle at ending.
-5. **Drop-In Media, `YOUR_TASKS.md`, & Audio Bed:** Keep `04_asset_briefs.md` intact AND auto-refresh `episodes/<slug>/YOUR_TASKS.md` (with automatic `[ ]` → `[x]` `assets/` scanning) on `storyboard`, `previews`, `render`, and `status`. `render_bridge.py` stages `assets/` files into `renderer/public/episode_assets/<slug>/`; `ensure_ambient_music_bed()` generates a cached warm editorial WAV mixed ~-24 dB under voice with 0.5s fade-in and 1.2s fade-out.
+5. **Drop-In Media, `YOUR_TASKS.md`, & Audio Bed:** Keep `04_asset_briefs.md` intact AND auto-refresh `episodes/<slug>/YOUR_TASKS.md` (with automatic `[ ]` → `[x]` `assets/` scanning) on `storyboard`, `previews`, `render`, and `status`. `render_bridge.py` stages `assets/` files into `renderer/public/episode_assets/<slug>/`; `ensure_ambient_music_bed()` generates a cached warm editorial WAV mixed ~-24 dB under voice with 0.5s fade-in and 1.2s fade-out. Visual assets show only numbers from `01_dossier.json`, and never imitate a real publication's masthead or invent quotes/headlines attributed to real outlets.
 6. **Hard QA Gates & Secrets:** `engine/narrative/linter.py` (`HardLintError`) blocks ungrounded thumbnail figures, off-brand art direction, spoken metadata/homophones, AI filler, and false provenance. Always inspect `previews/*.png` before `--stage render`. Never read, print, or commit `.env`.
+7. **Narration Audio:** The voice comes from `AUDIO_PROVIDER` in `.env` and the channel YAML `audio` block; a chosen provider with a missing key fails loudly, never falls back. Voices without timestamps (Gemini TTS, local files) get measured word timings from `word_aligner.py`, and speech after the last script word is trimmed. Cached clips are reused, so only `--from audio` re-voices. When the clip cleanup or alignment changes, bump the `edgefix` tag or `ALIGN_VERSION` in `engine/audio/timeline.py` (see `docs/audio-gemini-tts.md`).
