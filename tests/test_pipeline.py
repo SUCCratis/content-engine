@@ -787,6 +787,14 @@ def test_your_tasks_sheet_zero_bloat_hex_stripping_and_checkbox_flip(tmp_path: P
     assert "- [ ] **`assets/b04_clip.png`**" in md1
     assert "- [ ] **`assets/b01_hook_hero.mp4`** (or `.png` / `.mov` / `.webm`)" in md1
 
+    # Run commands never pin a voice provider (the .env one is used) and the
+    # asset-only re-render starts from previews, so the narration isn't re-voiced.
+    run_next = md1.split("## 5. What to Run Next")[1]
+    assert "AUDIO_PROVIDER=" not in run_next.replace("`AUDIO_PROVIDER` in `.env`", "")
+    assert "$env:" not in run_next
+    assert "--from previews --to render --demo-llm --no-open" in run_next
+    assert "elevenlabs" not in run_next.lower() and "edge" not in run_next.lower()
+
     # 4. Drop dummy assets and verify checkbox + counts flip automatically
     (ep_dir / "assets" / "b04_clip.png").write_bytes(b"PNG")
     (ep_dir / "assets" / "thumbnail.png").write_bytes(b"PNG")

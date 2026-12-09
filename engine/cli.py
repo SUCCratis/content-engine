@@ -22,6 +22,7 @@ from engine.episode import STAGES, get_episode_status, init_episode, run_episode
 from engine.llm import DemoProvider, get_llm_provider
 from engine.models import RawSignal
 from engine.narrative import audit_and_repair_storyboard, compile_storyboard, lint_storyboard_hard
+from engine.narrative.task_sheet import render_command
 from engine.packaging import render_all_formats
 from engine.radar import collect_live_signals, get_offline_seed_signals, score_signals
 from engine.research import research_and_verify
@@ -193,7 +194,7 @@ def cmd_status(settings: EngineSettings, episode_dir: Path, open_file: bool = Fa
     console.print(f"  {tmark} {summary.thumbnail_rel_path or 'assets/thumbnail.png'} — Thumbnail (1280x720)")
     console.print(f"Checklist: [cyan]{ep_rel}/YOUR_TASKS.md[/cyan]")
     console.print(
-        f'Next: [cyan]$env:AUDIO_PROVIDER="edge_tts"; uv run python -m engine run {ep_rel} --from previews --to render --demo-llm[/cyan]'
+        f"Next: [cyan]{render_command(ep_rel)}[/cyan]"
     )
     return 0
 

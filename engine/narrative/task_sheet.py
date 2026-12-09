@@ -197,6 +197,11 @@ def _format_palette_line(channel: ChannelProfile) -> str:
     )
 
 
+def render_command(ep_rel: str) -> str:
+    """The run that re-renders an episode with its current narration (provider-neutral)."""
+    return f"uv run python -m engine run {ep_rel} --from previews --to render --demo-llm --no-open"
+
+
 def write_task_sheet_md(storyboard: Storyboard, ep_dir: Path) -> TaskSheetSummary:
     """Generate/refresh the zero-bloat human producer checklist at episodes/<slug>/YOUR_TASKS.md."""
     ep_dir = Path(ep_dir)
@@ -281,14 +286,18 @@ def write_task_sheet_md(storyboard: Storyboard, ep_dir: Path) -> TaskSheetSummar
         f"- **Look & Fonts:** {t.font_serif} / {t.font_sans} / {t.font_mono} — {look_desc}.",
         "",
         "## 5. What to Run Next",
-        "- **Preview & test render (free Edge-TTS):**",
+        "_The voice comes from `AUDIO_PROVIDER` in `.env`; these commands don't override it._",
+        "",
+        f"- **After adding assets** (reuses the existing narration, no TTS calls):",
         "  ```powershell",
-        f'  $env:AUDIO_PROVIDER="edge_tts"; uv run python -m engine run {ep_rel} --from previews --to render --demo-llm',
+        f"  {render_command(ep_rel)}",
         "  ```",
-        "- **Final voiceover & MP4 render (ElevenLabs, only after previews look right):**",
+        "- **Only after changing the script, voice or audio provider** (re-voices changed beats):",
         "  ```powershell",
-        f'  $env:AUDIO_PROVIDER="elevenlabs"; uv run python -m engine run {ep_rel} --from audio --to render --demo-llm',
+        f"  uv run python -m engine run {ep_rel} --from audio --to render --demo-llm --no-open",
         "  ```",
+        "- Quit any video player showing `final/video_16x9.mp4` first; the run stops if the file is locked.",
+        "",
     ])
 
     summary.out_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")

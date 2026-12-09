@@ -45,11 +45,14 @@
 - **Look & Fonts:** Newsreader / DM Sans / IBM Plex Mono — daylight print-editorial look, tactile paper/card framing, no dark neon.
 
 ## 5. What to Run Next
-- **Preview & test render (free Edge-TTS):**
+_The voice comes from `AUDIO_PROVIDER` in `.env`; these commands don't override it._
+
+- **After adding assets** (reuses the existing narration, no TTS calls):
   ```powershell
-  $env:AUDIO_PROVIDER="edge_tts"; uv run python -m engine run episodes/auto-insurance-m3a --from previews --to render --demo-llm
+  uv run python -m engine run episodes/auto-insurance-m3a --from previews --to render --demo-llm --no-open
   ```
-- **Final voiceover & MP4 render (ElevenLabs, only after previews look right):**
+- **Only after changing the script, voice or audio provider** (re-voices changed beats):
   ```powershell
-  $env:AUDIO_PROVIDER="elevenlabs"; uv run python -m engine run episodes/auto-insurance-m3a --from audio --to render --demo-llm
+  uv run python -m engine run episodes/auto-insurance-m3a --from audio --to render --demo-llm --no-open
   ```
+- Quit any video player showing `final/video_16x9.mp4` first; the run stops if the file is locked.
