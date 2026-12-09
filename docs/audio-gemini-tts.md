@@ -1,6 +1,6 @@
 # Gemini TTS — why the audio code looks the way it does
 
-Provider: `engine/audio/gemini_tts_provider.py` (`AUDIO_PROVIDER=gemini_tts`, reuses `GEMINI_API_KEY`).
+Provider: `engine/audio/gemini_tts_provider.py` (`AUDIO_PROVIDER=gemini_tts`; key from `GEMINI_TTS_API_KEY`, falling back to `GEMINI_API_KEY` when empty).
 Every rule below was found by measuring real output; don't "simplify" them away without re-measuring.
 
 | Rule | Why (observed 2026-12-09) |

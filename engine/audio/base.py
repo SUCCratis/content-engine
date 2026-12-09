@@ -102,7 +102,10 @@ def get_audio_provider(settings: EngineSettings) -> AudioProvider:
         from engine.audio.gemini_tts_provider import GeminiTTSProvider
 
         return GeminiTTSProvider(
-            api_key=_require(settings.gemini_api_key, "GEMINI_API_KEY"),
+            api_key=_require(
+                settings.gemini_tts_api_key or settings.gemini_api_key,
+                "GEMINI_TTS_API_KEY (or GEMINI_API_KEY)",
+            ),
             model=settings.gemini_tts_model,
         )
     if kind == "local_file":

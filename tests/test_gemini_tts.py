@@ -144,8 +144,40 @@ def _settings(**overrides):
     base = EngineSettings.load()
     return dataclasses.replace(
         base,
-        **{"gemini_api_key": "", "elevenlabs_api_key": "", "local_audio_path": "", **overrides},
+        **{
+            "gemini_api_key": "",
+            "gemini_tts_api_key": "",
+            "elevenlabs_api_key": "",
+            "local_audio_path": "",
+            **overrides,
+        },
     )
+
+
+@pytest.mark.parametrize(
+    ("tts_key", "main_key", "expected"),
+    [
+        ("tts-key", "main-key", "tts-key"),  # dedicated TTS key wins
+        ("", "main-key", "main-key"),  # empty TTS key falls back to GEMINI_API_KEY
+    ],
+)
+def test_gemini_tts_key_selection(monkeypatch, tts_key: str, main_key: str, expected: str) -> None:
+    import engine.audio.gemini_tts_provider as mod
+    from engine.audio.base import get_audio_provider
+
+    seen: dict = {}
+
+    class _FakeProvider:
+        name = "gemini_tts"
+
+        def __init__(self, api_key: str, model: str) -> None:
+            seen["api_key"] = api_key
+
+    monkeypatch.setattr(mod, "GeminiTTSProvider", _FakeProvider)
+    get_audio_provider(
+        _settings(audio_provider="gemini_tts", gemini_tts_api_key=tts_key, gemini_api_key=main_key)
+    )
+    assert seen["api_key"] == expected
 
 
 @pytest.mark.parametrize(

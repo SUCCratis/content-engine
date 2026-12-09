@@ -30,6 +30,8 @@ class EngineSettings:
     elevenlabs_api_key: str
     local_audio_path: str
     gemini_tts_model: str = "gemini-3.8-flash-tts"
+    # Optional separate key for Gemini TTS; empty means reuse gemini_api_key.
+    gemini_tts_api_key: str = ""
     fps: int = 30
 
     @classmethod
@@ -76,4 +78,5 @@ class EngineSettings:
             gemini_tts_model=os.getenv(
                 "GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"
             ).strip(),
+            gemini_tts_api_key=os.getenv("GEMINI_TTS_API_KEY", "").strip(),
         )
