@@ -1,13 +1,13 @@
 {
   "run_id": "auto-insurance-m3a",
   "fps": 30,
-  "total_frames": 3942,
+  "total_frames": 4299,
   "beats": [
     {
       "beat_id": "b01_hook",
       "visual_component": "MediaOr3DHero",
       "start_frame": 0,
-      "duration_frames": 308,
+      "duration_frames": 347,
       "pause_after_ms": 350,
       "cues": [
         {
@@ -19,37 +19,37 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "impact",
-          "resolved_frame": 246,
-          "resolved_sec": 8.2
+          "resolved_frame": 280,
+          "resolved_sec": 9.33
         }
       ]
     },
     {
       "beat_id": "b02_headline_number",
       "visual_component": "StatCallout",
-      "start_frame": 308,
-      "duration_frames": 301,
+      "start_frame": 347,
+      "duration_frames": 281,
       "pause_after_ms": 400,
       "cues": [
         {
           "id": "b02_headline_number_c1",
           "stage": 1,
           "trigger_phrase": "52.6 percent nationwide",
-          "matched_word": "52.6 percent",
+          "matched_word": "52.6",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "punch",
           "sfx_cue": "thud",
-          "resolved_frame": 516,
-          "resolved_sec": 17.2
+          "resolved_frame": 550,
+          "resolved_sec": 18.33
         }
       ]
     },
     {
       "beat_id": "b03_cpi_comparison",
       "visual_component": "RankedBarBreakdown",
-      "start_frame": 609,
-      "duration_frames": 376,
+      "start_frame": 627,
+      "duration_frames": 408,
       "pause_after_ms": 450,
       "cues": [
         {
@@ -61,16 +61,16 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": "tick",
-          "resolved_frame": 918,
-          "resolved_sec": 30.6
+          "resolved_frame": 969,
+          "resolved_sec": 32.3
         }
       ]
     },
     {
       "beat_id": "b04_gap_meaning",
       "visual_component": "EditorialClipping",
-      "start_frame": 984,
-      "duration_frames": 304,
+      "start_frame": 1035,
+      "duration_frames": 404,
       "pause_after_ms": 400,
       "cues": [
         {
@@ -82,16 +82,16 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": "paper_slide",
-          "resolved_frame": 1215,
-          "resolved_sec": 40.5
+          "resolved_frame": 1350,
+          "resolved_sec": 45.0
         }
       ]
     },
     {
       "beat_id": "b05_2020_dip",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 1287,
-      "duration_frames": 351,
+      "start_frame": 1439,
+      "duration_frames": 338,
       "pause_after_ms": 450,
       "cues": [
         {
@@ -103,37 +103,37 @@
           "lead_ms": -150,
           "action": "annotate",
           "sfx_cue": "soft_click",
-          "resolved_frame": 1388,
-          "resolved_sec": 46.27
+          "resolved_frame": 1523,
+          "resolved_sec": 50.77
         }
       ]
     },
     {
       "beat_id": "b06_2023_surge",
       "visual_component": "StatCallout",
-      "start_frame": 1638,
-      "duration_frames": 285,
+      "start_frame": 1777,
+      "duration_frames": 335,
       "pause_after_ms": 400,
       "cues": [
         {
           "id": "b06_2023_surge_c1",
           "stage": 1,
           "trigger_phrase": "14.4 percent in a single year",
-          "matched_word": "14.4 percent",
+          "matched_word": "14.4",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "stamp",
           "sfx_cue": "impact",
-          "resolved_frame": 1776,
-          "resolved_sec": 59.2
+          "resolved_frame": 1945,
+          "resolved_sec": 64.83
         }
       ]
     },
     {
       "beat_id": "b07_april_2024_peak",
       "visual_component": "EditorialClipping",
-      "start_frame": 1922,
-      "duration_frames": 336,
+      "start_frame": 2111,
+      "duration_frames": 315,
       "pause_after_ms": 450,
       "cues": [
         {
@@ -145,16 +145,16 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": "whoosh",
-          "resolved_frame": 2051,
-          "resolved_sec": 68.37
+          "resolved_frame": 2223,
+          "resolved_sec": 74.1
         }
       ]
     },
     {
       "beat_id": "b08_used_cars_paradox",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 2257,
-      "duration_frames": 318,
+      "start_frame": 2425,
+      "duration_frames": 323,
       "pause_after_ms": 450,
       "cues": [
         {
@@ -166,37 +166,37 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": "tick",
-          "resolved_frame": 2403,
-          "resolved_sec": 80.1
+          "resolved_frame": 2599,
+          "resolved_sec": 86.63
         }
       ]
     },
     {
       "beat_id": "b09_cagr_pace",
       "visual_component": "StatCallout",
-      "start_frame": 2574,
-      "duration_frames": 352,
+      "start_frame": 2747,
+      "duration_frames": 419,
       "pause_after_ms": 400,
       "cues": [
         {
           "id": "b09_cagr_pace_c1",
           "stage": 1,
           "trigger_phrase": "6.2 percent a year",
-          "matched_word": "6.2 percent",
+          "matched_word": "6.2",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "thud",
-          "resolved_frame": 2750,
-          "resolved_sec": 91.67
+          "resolved_frame": 2944,
+          "resolved_sec": 98.13
         }
       ]
     },
     {
       "beat_id": "b10_2026_plateau",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 2926,
-      "duration_frames": 408,
+      "start_frame": 3165,
+      "duration_frames": 456,
       "pause_after_ms": 450,
       "cues": [
         {
@@ -208,16 +208,16 @@
           "lead_ms": -150,
           "action": "annotate",
           "sfx_cue": "soft_click",
-          "resolved_frame": 3240,
-          "resolved_sec": 108.0
+          "resolved_frame": 3500,
+          "resolved_sec": 116.67
         }
       ]
     },
     {
       "beat_id": "b11_greedy_myth",
       "visual_component": "EditorialClipping",
-      "start_frame": 3334,
-      "duration_frames": 255,
+      "start_frame": 3621,
+      "duration_frames": 287,
       "pause_after_ms": 400,
       "cues": [
         {
@@ -229,16 +229,16 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "paper_slide",
-          "resolved_frame": 3381,
-          "resolved_sec": 112.7
+          "resolved_frame": 3679,
+          "resolved_sec": 122.63
         }
       ]
     },
     {
       "beat_id": "b12_bridge",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 3589,
-      "duration_frames": 353,
+      "start_frame": 3907,
+      "duration_frames": 392,
       "pause_after_ms": 500,
       "cues": [
         {
@@ -250,8 +250,8 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "impact",
-          "resolved_frame": 3665,
-          "resolved_sec": 122.17
+          "resolved_frame": 3999,
+          "resolved_sec": 133.3
         }
       ]
     }

@@ -70,15 +70,45 @@ class AudioProvider(ABC):
         """Synthesize or extract one beat's narration audio + word timings."""
 
 
+class AudioProviderConfigError(RuntimeError):
+    """AUDIO_PROVIDER names a provider whose required setting is missing or unknown."""
+
+
 def get_audio_provider(settings: EngineSettings) -> AudioProvider:
-    """Instantiate the configured AudioProvider with safe Edge-TTS default."""
+    """Instantiate the configured AudioProvider (Edge-TTS when AUDIO_PROVIDER is unset/edge_tts).
+
+    A chosen provider never silently falls back to Edge-TTS: a missing key or path
+    raises, so a narration run can't quietly come out in the wrong voice.
+    """
     from engine.audio.edge_tts_provider import EdgeTTSProvider
     from engine.audio.elevenlabs_provider import ElevenLabsProvider
     from engine.audio.local_file_provider import LocalFileAudioProvider
 
-    kind = settings.audio_provider.lower()
-    if kind == "elevenlabs" and settings.elevenlabs_api_key:
-        return ElevenLabsProvider(api_key=settings.elevenlabs_api_key)
-    if kind == "local_file" and settings.local_audio_path:
-        return LocalFileAudioProvider(source_path=Path(settings.local_audio_path))
-    return EdgeTTSProvider()
+    kind = (settings.audio_provider or "edge_tts").strip().lower()
+
+    def _require(value: str, env_name: str) -> str:
+        if not value:
+            raise AudioProviderConfigError(
+                f"AUDIO_PROVIDER={kind} but {env_name} is empty. Set {env_name} in .env, "
+                f"or set AUDIO_PROVIDER=edge_tts to use the free Edge voice."
+            )
+        return value
+
+    if kind == "edge_tts":
+        return EdgeTTSProvider()
+    if kind == "elevenlabs":
+        return ElevenLabsProvider(api_key=_require(settings.elevenlabs_api_key, "ELEVENLABS_API_KEY"))
+    if kind == "gemini_tts":
+        from engine.audio.gemini_tts_provider import GeminiTTSProvider
+
+        return GeminiTTSProvider(
+            api_key=_require(settings.gemini_api_key, "GEMINI_API_KEY"),
+            model=settings.gemini_tts_model,
+        )
+    if kind == "local_file":
+        return LocalFileAudioProvider(
+            source_path=Path(_require(settings.local_audio_path, "LOCAL_AUDIO_PATH"))
+        )
+    raise AudioProviderConfigError(
+        f"Unknown AUDIO_PROVIDER={kind!r}. Use edge_tts | elevenlabs | gemini_tts | local_file."
+    )

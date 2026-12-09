@@ -24,6 +24,7 @@ from engine.llm import DemoProvider, get_llm_provider
 from engine.models import ChapterOutline, FactGraph, Storyboard, ThumbnailConcept
 from engine.narrative import (
     HardLintError,
+    TaskSheetSummary,
     assemble_script_prompt,
     audit_and_repair_storyboard,
     bind_storyboard_data_payloads,
@@ -35,6 +36,7 @@ from engine.narrative import (
     write_auto_script_md,
     write_manual_script_stub,
     write_script_md,
+    write_task_sheet_md,
 )
 from engine.packaging.render_bridge import render_final_video, render_previews
 from engine.research import research_and_verify
@@ -170,8 +172,6 @@ def run_episode_stages(
 
     fast_llm = DemoProvider() if force_demo_llm else get_llm_provider(settings, role="fast")
     writer_llm = DemoProvider() if force_demo_llm else get_llm_provider(settings, role="writer")
-    audio_provider = get_audio_provider(settings)
-
     dossier_path = ep_dir / "01_dossier.json"
     prompt_path = ep_dir / "02_script_prompt.md"
     outline_path = ep_dir / "03_outline.json"
@@ -363,21 +363,37 @@ def run_episode_stages(
             lint_storyboard_hard(sb, facts=facts, fail_fast=True, check_provenance=True)
             storyboard_path.write_text(sb.model_dump_json(indent=2), encoding="utf-8")
             write_asset_briefs_md(sb, facts, briefs_path)
+            write_task_sheet_md(sb, ep_dir)
             result_artifacts["storyboard"] = storyboard_path
             result_artifacts["asset_briefs"] = briefs_path
+            result_artifacts["task_sheet"] = ep_dir / "YOUR_TASKS.md"
             console.print(
-                f"    Saved [green]{storyboard_path.name}[/green] & [green]{briefs_path.name}[/green] "
+                f"    Saved [green]{storyboard_path.name}[/green], [green]{briefs_path.name}[/green] & [green]YOUR_TASKS.md[/green] "
                 f"({len(sb.beats)} beats)"
+            )
+            console.print(
+                f"    [bold]Next:[/bold] open [cyan]episodes/{slug}/YOUR_TASKS.md[/cyan] "
+                f"(or run: [cyan]uv run python -m engine status episodes/{slug}[/cyan])"
             )
 
         elif stage == "audio":
             facts = FactGraph.model_validate_json(dossier_path.read_text(encoding="utf-8"))
             sb = Storyboard.model_validate_json(storyboard_path.read_text(encoding="utf-8"))
+            # Voice settings always follow the live channel YAML, not the snapshot frozen
+            # into the storyboard when it was compiled (otherwise voice changes never apply).
+            sb = sb.model_copy(
+                update={
+                    "channel_profile": sb.channel_profile.model_copy(
+                        update={"audio": channel.audio}
+                    )
+                }
+            )
             lint_storyboard_hard(sb, facts=facts, fail_fast=True, check_provenance=True)
             ensure_sfx_library(settings.renderer_public_dir / "sfx")
             cued_sb, mp3_path, cue_warnings = build_audio_and_timeline(
                 storyboard=sb,
-                provider=audio_provider,
+                # Built here, not up front: only this stage needs TTS credentials.
+                provider=get_audio_provider(settings),
                 work_dir=ep_dir / "audio",
                 strict_cues=False,
             )
@@ -408,6 +424,7 @@ def run_episode_stages(
                 custom_dir=custom_dir,
                 assets_dir=assets_dir,
             )
+            write_task_sheet_md(sb, ep_dir)
             result_artifacts["previews"] = previews
             console.print(
                 f"    Rendered [green]{len(previews)}[/green] preview PNGs in {ep_dir / 'previews'}"
@@ -427,9 +444,31 @@ def run_episode_stages(
                 custom_dir=custom_dir,
                 assets_dir=assets_dir,
             )
+            write_task_sheet_md(sb, ep_dir)
             result_artifacts["final_mp4"] = final_mp4
             console.print(f"    Rendered final MP4: [bold green]{final_mp4}[/bold green]")
 
         _mark_stage_done(ep_dir, stage)
 
     return result_artifacts
+
+
+def get_episode_status(
+    settings: EngineSettings,
+    episode_dir: Path,
+    open_file: bool = False,
+) -> TaskSheetSummary:
+    """Refresh YOUR_TASKS.md against current assets/ files and optionally open it."""
+    ep_dir = Path(episode_dir)
+    if not ep_dir.is_absolute():
+        ep_dir = (settings.root_dir / ep_dir).resolve()
+    sb_path = ep_dir / "04_storyboard.json"
+    if not sb_path.exists():
+        raise FileNotFoundError(
+            f"Missing {sb_path}. Run Stages 1-4 first (--from dossier --to storyboard)."
+        )
+    sb = Storyboard.model_validate_json(sb_path.read_text(encoding="utf-8"))
+    summary = write_task_sheet_md(sb, ep_dir)
+    if open_file:
+        open_in_default_editor(summary.out_path, no_open=False)
+    return summary

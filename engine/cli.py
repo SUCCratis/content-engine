@@ -18,7 +18,7 @@ from engine.audio import (
 )
 from engine.config import EngineSettings
 from engine.db import EngineDB
-from engine.episode import STAGES, init_episode, run_episode_stages
+from engine.episode import STAGES, get_episode_status, init_episode, run_episode_stages
 from engine.llm import DemoProvider, get_llm_provider
 from engine.models import RawSignal
 from engine.narrative import audit_and_repair_storyboard, compile_storyboard, lint_storyboard_hard
@@ -177,6 +177,27 @@ def _run_demo(settings: EngineSettings, channel_slug: str, no_render: bool) -> i
     return 0
 
 
+def cmd_status(settings: EngineSettings, episode_dir: Path, open_file: bool = False) -> int:
+    summary = get_episode_status(settings, episode_dir, open_file=open_file)
+    ep_rel = f"episodes/{summary.slug}"
+    thumb_state = "ready" if summary.thumbnail_ready else "missing"
+    console.print(
+        f"[bold]{ep_rel}/[/bold] | Assets: [cyan]{summary.ready_beat_assets}/{summary.total_beat_assets}[/cyan] ready "
+        f"| Thumbnail: [cyan]{thumb_state}[/cyan] | Auto: {summary.automated_count} chart/stat beats"
+    )
+    for item in summary.clippings + summary.heroes:
+        mark = "[green][x][/green]" if item.ready else "[yellow][ ][/yellow]"
+        fname = item.actual_rel_path or item.expected_rel_path
+        console.print(f"  {mark} {fname} — {item.headline} (~{item.duration_sec:.0f}s)")
+    tmark = "[green][x][/green]" if summary.thumbnail_ready else "[yellow][ ][/yellow]"
+    console.print(f"  {tmark} {summary.thumbnail_rel_path or 'assets/thumbnail.png'} — Thumbnail (1280x720)")
+    console.print(f"Checklist: [cyan]{ep_rel}/YOUR_TASKS.md[/cyan]")
+    console.print(
+        f'Next: [cyan]$env:AUDIO_PROVIDER="edge_tts"; uv run python -m engine run {ep_rel} --from previews --to render --demo-llm[/cyan]'
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="content-engine",
@@ -199,6 +220,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("slug", help="Episode folder slug (e.g. auto-insurance-m3a)")
     p_init.add_argument("--topic", required=True)
     p_init.add_argument("--channel", default="macro_signal")
+
+    p_status = sub.add_parser("status", help="Refresh YOUR_TASKS.md and print compact producer checklist")
+    p_status.add_argument("episode_dir", help="Path to episodes/<slug>")
+    p_status.add_argument("--open", action="store_true", help="Open YOUR_TASKS.md in default OS editor")
 
     p_run = sub.add_parser("run", help="Run one stage or resume from a stage in episodes/<slug>/")
     p_run.add_argument("episode_dir", help="Path to episodes/<slug>")
@@ -238,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
         ep_dir = init_episode(settings, args.slug, args.topic, args.channel)
         console.print(Panel.fit(f"Initialized episode workspace:\n[bold green]{ep_dir}[/bold green]"))
         return 0
+    if args.command == "status":
+        return cmd_status(settings, Path(args.episode_dir), open_file=args.open)
     if args.command == "run":
         if args.stage:
             start_s = end_s = args.stage

@@ -1,17 +1,22 @@
 # Project State
 
 ## Current Milestone
-Milestone 3B — Visual Craft, Chart Fixes, Media Drop-In Pipeline & Audio Bed (COMPLETE & VERIFIED) + Dual-Agent Sync & Git Baseline.
+Milestone 3B + Producer Task Sheet (`YOUR_TASKS.md` & `status` CLI) + Gemini TTS provider — verified, NOT yet committed.
 
 ## Verified Working
-- `uv run pytest -v`: 13/13 passing (FRED CSV/CAGR/rebasing, false BLS provenance block, `gemini-4-neon` `ThinkingConfig` + 503 fallback, spoken homophone sanitization, manual `--script-mode manual` stub/wrapper stripping, SHA-256 TTS cache, raw `.md` `[CUE ` isolation regression test, Vertex redirect resolution, grounded thumbnail & art-direction checks, `compute_nice_ticks` rounded intervals, `stage_episode_assets` manifest + ambient WAV bed).
+- `uv run pytest -v`: 25/25 passing (pipeline suite + `tests/test_gemini_tts.py`: prompt/rate helpers, custom `voice_` vs prebuilt routing, head-click/tail-burst stripping, cache key per voice/style, provider config errors).
 - `cd renderer; npx tsc --noEmit`: 0 errors.
-- Global `MACRO SIGNAL` / `DATA BRIEF` slide-deck chrome removed from `EditorialPaperCanvas`; per-beat `EditorialSourceFootnote` renders only on `data_chart` and `editorial_clipping` beats.
-- Mechanical chart & layout fixes verified across all 4 shot types in `episodes/auto-insurance-m3a/previews/` (14 PNGs visually inspected) and offline Chapter 1 render (`episodes/auto-insurance-m3a/final/video_16x9.mp4`, 131.4s / 3,942 frames, 12/12 cues matched, ducked ambient bed verified).
-- Dual-agent sync & Git baseline initialized: `CLAUDE.md` (`@AGENTS.md`), updated `AGENTS.md` handoff rules, refreshed `README.md`, `.gitignore` hardened against media/preview bloat, clean `main` branch commit.
+- `AUDIO_PROVIDER=gemini_tts` (`engine/audio/gemini_tts_provider.py`, reuses `GEMINI_API_KEY`, model `GEMINI_TTS_MODEL`). Rationale for every cleanup rule: `docs/audio-gemini-tts.md`.
+- `get_audio_provider()` no longer silently falls back to Edge-TTS: a chosen provider with a missing key/path, or an unknown `AUDIO_PROVIDER`, raises `AudioProviderConfigError`. The provider is built only inside the `audio` stage, so `--from previews` runs need no TTS key.
+- Audio stage uses the live channel YAML `audio` block, not the snapshot frozen in `04_storyboard.json`.
+- `YOUR_TASKS.md` auto-refreshes at `storyboard`, `previews`, `render`, and `uv run python -m engine status episodes/<slug>` (`--open` supported).
+- Offline Chapter 1 render previously verified (`episodes/auto-insurance-m3a/final/video_16x9.mp4`, 12/12 cues).
 
 ## Broken / Open Issues
-- None blocking Milestone 3B.
+- AGENTS.md working copy dropped the committed handoff/hygiene rules (git status at start, pytest+tsc before ending, PowerShell `;`, never commit media/DBs). Confirm whether intentional.
+- `strip_head_artifact` fine pass may clip a soft opening consonant; spot-check a beat starting with p/t/k by ear.
+- Gemini response with `candidates=None` raises `TypeError` and is not retried.
+- `YOUR_TASKS.md` hero filenames render as `` `assets/b01_hook.mp4 (or .png)` `` (alt extension inside the code span).
 
 ## Next Concrete Task
-Drop real editorial clippings (`b04`, `b07`, `b11`) and editorial photo / Blender 3D hero clips (`b01`, `b12`) into `episodes/auto-insurance-m3a/assets/` and re-run `--from previews --to render --demo-llm` (or scale to Chapters 2–5).
+Commit the task-sheet + Gemini TTS work. Then drop the 3 clippings + 2 hero clips + thumbnail into `episodes/auto-insurance-m3a/assets/`, check `uv run python -m engine status episodes/auto-insurance-m3a`, and re-run `--from audio --to render --demo-llm --no-open` (from `audio` so the Gemini voice is used).

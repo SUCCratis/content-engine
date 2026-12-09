@@ -28,6 +28,13 @@ from engine.narrative.script_io import (
     write_manual_script_stub,
     write_script_md,
 )
+from engine.narrative.task_sheet import (
+    TaskItemStatus,
+    TaskSheetSummary,
+    clean_visual_brief,
+    scan_task_assets,
+    write_task_sheet_md,
+)
 
 __all__ = [
     "assemble_script_prompt",
@@ -51,4 +58,9 @@ __all__ = [
     "strip_script_wrappers",
     "write_manual_script_stub",
     "write_script_md",
+    "TaskItemStatus",
+    "TaskSheetSummary",
+    "clean_visual_brief",
+    "scan_task_assets",
+    "write_task_sheet_md",
 ]

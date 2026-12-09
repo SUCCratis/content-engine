@@ -42,6 +42,7 @@ from engine.narrative import (
     validate_visual_directions,
     write_asset_briefs_md,
     write_script_md,
+    write_task_sheet_md,
 )
 from engine.research.macro_fetchers import parse_fred_csv
 from engine.research.verifier import (
@@ -679,3 +680,118 @@ def test_stage_episode_assets_manifest_and_ambient_bed(tmp_path: Path) -> None:
         assert wf.getnchannels() == 2
         assert wf.getframerate() == 44100
         assert wf.getnframes() == 44100 * 4
+
+
+def test_your_tasks_sheet_zero_bloat_hex_stripping_and_checkbox_flip(tmp_path: Path) -> None:
+    import re
+
+    settings = EngineSettings.load(Path(__file__).resolve().parent.parent)
+    macro = {c.slug: c for c in load_channels(settings.channels_dir)}["macro_signal"]
+    ep_dir = tmp_path / "ep-demo"
+    (ep_dir / "assets").mkdir(parents=True)
+
+    sb = Storyboard(
+        run_id="ep-demo",
+        title="Why Auto Insurance Surged",
+        topic="Auto Insurance",
+        channel_profile=macro,
+        fps=30,
+        total_frames=660,
+        thumbnail_concepts=[
+            ThumbnailConcept(
+                concept_name="Totaled Bumper",
+                focal_visual="Overhead editorial photo on warm paper (#F4F1EA) of a dented bumper beside a crimson (#C62E24) TOTAL LOSS stamp on #EAE4D7 paper.",
+                text_overlay="TOTALED FOR THIS?",
+                curiosity_gap="Shows contrast without spoiling the stats.",
+                why_it_works="Fast mobile readability.",
+            ),
+            ThumbnailConcept(
+                concept_name="The 52.6% Trap",
+                focal_visual="Tactile collage on #F4F1EA newsprint featuring `#1A1918` ink cutaway of bumper sensors.",
+                text_overlay="THE 52.6% TRAP",
+                curiosity_gap="Pairs verified figure with physical cause.",
+                why_it_works="Concrete object.",
+            ),
+        ],
+        thumbnail_spec=ThumbnailSpec(headline="TEST", stat_badge="+52.6%", subtext="Why bills rose"),
+        beats=[
+            Beat(
+                id="b01_hook_hero",
+                act="hook",
+                shot_type=ShotType.MEDIA_OR_3D_HERO,
+                narration="You tear open your renewal notice and stare at the bill.",
+                visual_component=VisualComponentType.MEDIA_OR_3D_HERO,
+                headline="Renewal Shock",
+                source_name="BLS",
+                source_url="https://data.bls.gov/timeseries/CUSR0000SETE",
+                visual_direction="Overhead editorial photo on warm paper `#F4F1EA` of a renewal bill beside car keys in `#1A1918` ink with a crimson `#C62E24` circle.",
+                target_seconds=6.0,
+                duration_frames=180,
+                cues=[CueSpec(id="c1", stage=1, trigger_phrase="stare at the bill", action="reveal")],
+            ),
+            Beat(
+                id="b02_auto_stat",
+                act="act1",
+                shot_type=ShotType.STAT_CALLOUT,
+                narration="Prices rose 52.6 percent.",
+                visual_component=VisualComponentType.STAT_CALLOUT,
+                headline="52.6% Surge",
+                source_name="BLS",
+                target_seconds=5.0,
+                duration_frames=150,
+            ),
+            Beat(
+                id="b03_auto_chart",
+                act="act1",
+                shot_type=ShotType.DATA_CHART,
+                narration="Overall prices rose 30 percent.",
+                visual_component=VisualComponentType.RANKED_BAR_BREAKDOWN,
+                headline="CPI Gap",
+                source_name="FRED",
+                target_seconds=6.0,
+                duration_frames=180,
+            ),
+            Beat(
+                id="b04_clip",
+                act="act1",
+                shot_type=ShotType.EDITORIAL_CLIPPING,
+                narration="Rate filings peaked at 22.6 percent.",
+                visual_component=VisualComponentType.EDITORIAL_CLIPPING,
+                headline="April 2024 Peak",
+                source_name="Captive.com",
+                source_url="https://www.captive.com/news/test",
+                visual_direction="Close-up newsprint clipping on `#EAE4D7` paper over `#F4F1EA` warm background with `Newsreader` headline in `#1A1918` ink calling out 22.6% rate spikes.",
+                target_seconds=5.0,
+                duration_frames=150,
+                cues=[CueSpec(id="c4", stage=1, trigger_phrase="22.6 percent", action="highlight")],
+            ),
+        ],
+    )
+
+    s1 = write_task_sheet_md(sb, ep_dir)
+    md1 = s1.out_path.read_text(encoding="utf-8")
+
+    # 1. Automated beats must NOT be listed individually (only 1-line summary)
+    assert "Already automated by Remotion:** 2 chart/stat beats (no action needed)." in md1
+    assert "b02_auto_stat" not in md1
+    assert "b03_auto_chart" not in md1
+
+    # 2. Zero hex codes in Sections 1-3; single palette cheatsheet in Section 4
+    sections_1_to_3 = md1.split("## 4. Style Cheatsheet")[0]
+    assert not re.search(r"#[0-9A-Fa-f]{6}", sections_1_to_3), f"Hex leaked above cheatsheet:\n{sections_1_to_3}"
+    assert "Newsreader" not in sections_1_to_3
+    assert "#F4F1EA" in md1.split("## 4. Style Cheatsheet")[1]
+
+    # 3. Initial checkboxes unchecked
+    assert "Status:** 0/2 beat assets ready | Thumbnail: missing" in md1
+    assert "- [ ] **`assets/b04_clip.png`**" in md1
+    assert "- [ ] **`assets/b01_hook_hero.mp4 (or .png)`**" in md1
+
+    # 4. Drop dummy assets and verify checkbox + counts flip automatically
+    (ep_dir / "assets" / "b04_clip.png").write_bytes(b"PNG")
+    (ep_dir / "assets" / "thumbnail.png").write_bytes(b"PNG")
+    s2 = write_task_sheet_md(sb, ep_dir)
+    md2 = s2.out_path.read_text(encoding="utf-8")
+    assert "Status:** 1/2 beat assets ready | Thumbnail: ready" in md2
+    assert "- [x] **`assets/b04_clip.png`**" in md2
+    assert "- [ ] **`assets/b01_hook_hero.mp4 (or .png)`**" in md2

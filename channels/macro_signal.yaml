@@ -44,6 +44,8 @@ theme:
 audio:
   edge_voice: "en-US-AndrewNeural"
   elevenlabs_voice_id: "pNInz6obpgDQGcFmaJgB"
+  gemini_voice: "voice_adqydjfvlosh"
+  gemini_style: ""  # this model speaks the style text aloud; leave empty for custom voices
   rate: "+2%"
   music_track_path: "channels/macro_signal/music/bed.mp3"
   music_duck_volume: 0.065

@@ -69,6 +69,8 @@ class ChannelAudio(BaseModel):
 
     edge_voice: str = "en-US-AndrewNeural"
     elevenlabs_voice_id: str = "pNInz6obpgDQGcFmaJgB"
+    gemini_voice: str = "Charon"
+    gemini_style: str = ""
     rate: str = "+2%"
     music_track_path: str = ""
     music_duck_volume: float = 0.06

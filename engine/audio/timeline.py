@@ -15,11 +15,13 @@ from engine.models import Beat, ChannelAudio, Storyboard, WordTiming
 
 
 def _beat_cache_key(provider_name: str, channel_audio: ChannelAudio, text: str) -> str:
-    voice = (
-        channel_audio.elevenlabs_voice_id
-        if provider_name == "elevenlabs"
-        else channel_audio.edge_voice
-    )
+    if provider_name == "elevenlabs":
+        voice = channel_audio.elevenlabs_voice_id
+    elif provider_name == "gemini_tts":
+        # "edgefix5": beats cached before the current start-click and end-burst cleanup must be regenerated.
+        voice = f"{channel_audio.gemini_voice}|{channel_audio.gemini_style}|edgefix5"
+    else:
+        voice = channel_audio.edge_voice
     raw = f"{provider_name}|{voice}|{channel_audio.rate}|{text.strip()}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
