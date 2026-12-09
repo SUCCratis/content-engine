@@ -1,22 +1,26 @@
 # Project State
 
 ## Current Milestone
-Milestone 3B + Producer Task Sheet (`YOUR_TASKS.md` & `status` CLI) + Gemini TTS provider — verified, NOT yet committed.
+Milestone 3B + Producer Task Sheet + Gemini TTS + Whisper word alignment — committed. Episode 1 (auto-insurance-m3a, chapter 1) audio is final; visuals wait on producer assets.
 
 ## Verified Working
-- `uv run pytest -v`: 25/25 passing (pipeline suite + `tests/test_gemini_tts.py`: prompt/rate helpers, custom `voice_` vs prebuilt routing, head-click/tail-burst stripping, cache key per voice/style, provider config errors).
-- `cd renderer; npx tsc --noEmit`: 0 errors.
-- `AUDIO_PROVIDER=gemini_tts` (`engine/audio/gemini_tts_provider.py`, reuses `GEMINI_API_KEY`, model `GEMINI_TTS_MODEL`). Rationale for every cleanup rule: `docs/audio-gemini-tts.md`.
-- `get_audio_provider()` no longer silently falls back to Edge-TTS: a chosen provider with a missing key/path, or an unknown `AUDIO_PROVIDER`, raises `AudioProviderConfigError`. The provider is built only inside the `audio` stage, so `--from previews` runs need no TTS key.
-- Audio stage uses the live channel YAML `audio` block, not the snapshot frozen in `04_storyboard.json`.
-- `YOUR_TASKS.md` auto-refreshes at `storyboard`, `previews`, `render`, and `uv run python -m engine status episodes/<slug>` (`--open` supported).
-- Offline Chapter 1 render previously verified (`episodes/auto-insurance-m3a/final/video_16x9.mp4`, 12/12 cues).
+- `uv run pytest -v`: 35/35 passing (pipeline suite, `tests/test_gemini_tts.py`, `tests/test_word_aligner.py`).
+- `cd renderer; npx tsc --noEmit`: 0 errors (last checked before the aligner work; no renderer TS changes since).
+- `AUDIO_PROVIDER=gemini_tts`; key from `GEMINI_TTS_API_KEY`, falling back to `GEMINI_API_KEY`. Every cleanup rule is explained in `docs/audio-gemini-tts.md`.
+- `get_audio_provider()` never silently falls back to Edge-TTS (missing key/path or unknown provider raises `AudioProviderConfigError`); built only inside the `audio` stage. Audio stage uses the live channel YAML voice.
+- Word timing (`engine/audio/word_aligner.py`, faster-whisper `base.en` on CPU, optional `align` extra): script words get measured times; `WORD_ALIGNER=auto|whisper|off`. On auto-insurance-m3a all 12 clips aligned, 12/12 cues matched, cue frames moved -0.47 s to +1.07 s vs estimates.
+- Unscripted-tail trim (`find_unscripted_tail`): Gemini's off-script "Except the..." after b04 was cut; only b04 flagged of 12. Verified by transcribing 0:43-0:50 of the final video.
+- Cache meta stores `timing_source` + `align_version` (`ALIGN_VERSION=2` in `timeline.py`); older clips re-processed once with no TTS calls.
+- Final render shows a rich progress bar (`_run_remotion_with_progress` in `render_bridge.py`), confirmed on a real render.
+- Final video: `episodes/auto-insurance-m3a/final/video_16x9.mp4`, 142.3 s, 4,269 frames.
 
 ## Broken / Open Issues
-- AGENTS.md working copy dropped the committed handoff/hygiene rules (git status at start, pytest+tsc before ending, PowerShell `;`, never commit media/DBs). Confirm whether intentional.
-- `strip_head_artifact` fine pass may clip a soft opening consonant; spot-check a beat starting with p/t/k by ear.
+- Render fails at the last step with `EPERM ... rename` when `final/video_16x9.mp4` is open in a player (MPC-BE holds it until fully quit). Should be detected before rendering.
+- `align` extra pins `onnxruntime<1.24` on Python 3.10 (no cp310 wheels after that).
+- AGENTS.md lost the earlier handoff/hygiene rules (since 982a095). Confirm whether intentional.
 - Gemini response with `candidates=None` raises `TypeError` and is not retried.
-- `YOUR_TASKS.md` hero filenames render as `` `assets/b01_hook.mp4 (or .png)` `` (alt extension inside the code span).
+- `YOUR_TASKS.md` hero filenames render as `` `assets/b01_hook.mp4 (or .png)` ``.
+- No `.gitattributes`: LF/CRLF warnings on every commit.
 
 ## Next Concrete Task
-Commit the task-sheet + Gemini TTS work. Then drop the 3 clippings + 2 hero clips + thumbnail into `episodes/auto-insurance-m3a/assets/`, check `uv run python -m engine status episodes/auto-insurance-m3a`, and re-run `--from audio --to render --demo-llm --no-open` (from `audio` so the Gemini voice is used).
+Producer: drop the 6 assets from `episodes/auto-insurance-m3a/YOUR_TASKS.md` into `assets/`, then `uv run python -m engine run episodes/auto-insurance-m3a --from previews --to render --demo-llm --no-open`. Engine: pre-render lock check for the final MP4, then the small fixes above.

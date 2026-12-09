@@ -15,7 +15,6 @@ from engine.audio.base import (
     AudioProvider,
     SynthesizedBeat,
     probe_duration_ms,
-    proportional_word_timings,
 )
 from engine.models import ChannelAudio
 
@@ -211,8 +210,11 @@ class GeminiTTSProvider(AudioProvider):
         pcm, rate = self._generate_pcm(prompt, channel_audio.gemini_voice)
         pcm_to_mp3(strip_head_artifact(strip_tail_artifact(pcm, rate), rate), rate, output_path)
         duration_ms = probe_duration_ms(output_path)
+        # Gemini returns no timestamps: measure them on the cleaned clip (offsets then match the MP3).
+        words, source, duration_ms = self.timed_words(text, output_path, duration_ms)
         return SynthesizedBeat(
             audio_path=output_path,
             duration_ms=duration_ms,
-            words=proportional_word_timings(text, duration_ms),
+            words=words,
+            timing_source=source,
         )

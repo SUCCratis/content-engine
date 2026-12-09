@@ -5,7 +5,7 @@
 
 ## 1. Screenshots / Clippings (`editorial_clipping`)
 
-- [ ] **`assets/b04_gap_meaning.png`** (~14s)
+- [ ] **`assets/b04_gap_meaning.png`** (~12s)
   - **What to capture:** Layered tactile print clippings showing cropped CPI category tables in dark ink, with ochre highlighter bar across the motor vehicle insurance line.
   - **Highlight:** `inflation wave never broke`
   - **Source:** [U.S. Bureau of Labor Statistics & FRED](https://data.bls.gov/timeseries/CUSR0000SETE)

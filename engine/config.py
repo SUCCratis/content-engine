@@ -32,6 +32,10 @@ class EngineSettings:
     gemini_tts_model: str = "gemini-3.8-flash-tts"
     # Optional separate key for Gemini TTS; empty means reuse gemini_api_key.
     gemini_tts_api_key: str = ""
+    # Word timing for voices without timestamps (Gemini TTS, local files): auto | whisper | off.
+    word_aligner: str = "auto"
+    whisper_model: str = "base.en"
+    whisper_device: str = "cpu"
     fps: int = 30
 
     @classmethod
@@ -79,4 +83,7 @@ class EngineSettings:
                 "GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"
             ).strip(),
             gemini_tts_api_key=os.getenv("GEMINI_TTS_API_KEY", "").strip(),
+            word_aligner=os.getenv("WORD_ALIGNER", "auto").strip().lower(),
+            whisper_model=os.getenv("WHISPER_MODEL", "base.en").strip(),
+            whisper_device=os.getenv("WHISPER_DEVICE", "cpu").strip().lower(),
         )

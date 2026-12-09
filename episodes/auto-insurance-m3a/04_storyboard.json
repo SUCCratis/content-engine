@@ -132,7 +132,7 @@
     }
   ],
   "fps": 30,
-  "total_frames": 4299,
+  "total_frames": 4269,
   "audio_file": "",
   "speech_intervals": [
     [
@@ -149,39 +149,39 @@
     ],
     [
       1035,
-      1427
+      1397
     ],
     [
-      1439,
-      1763
+      1409,
+      1733
     ],
     [
-      1777,
-      2099
+      1747,
+      2069
     ],
     [
-      2111,
-      2412
+      2081,
+      2382
     ],
     [
-      2425,
-      2734
+      2395,
+      2703
     ],
     [
-      2747,
-      3153
+      2717,
+      3123
     ],
     [
-      3165,
-      3607
+      3135,
+      3577
     ],
     [
-      3621,
-      3895
+      3590,
+      3865
     ],
     [
-      3907,
-      4260
+      3877,
+      4230
     ]
   ],
   "thumbnail_spec": {
@@ -243,7 +243,7 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "impact",
-          "resolved_frame": 280,
+          "resolved_frame": 292,
           "matched_word": "hundreds",
           "match_status": "matched"
         }
@@ -255,226 +255,226 @@
         {
           "word": "You",
           "start_ms": 0,
-          "end_ms": 206,
+          "end_ms": 80,
           "start_frame": 0,
-          "end_frame": 6
+          "end_frame": 2
         },
         {
           "word": "have",
-          "start_ms": 206,
-          "end_ms": 481,
-          "start_frame": 6,
-          "end_frame": 14
+          "start_ms": 80,
+          "end_ms": 200,
+          "start_frame": 2,
+          "end_frame": 6
         },
         {
           "word": "no",
-          "start_ms": 481,
-          "end_ms": 618,
-          "start_frame": 14,
-          "end_frame": 19
+          "start_ms": 200,
+          "end_ms": 420,
+          "start_frame": 6,
+          "end_frame": 13
         },
         {
           "word": "speeding",
-          "start_ms": 618,
-          "end_ms": 1168,
-          "start_frame": 19,
-          "end_frame": 35
+          "start_ms": 420,
+          "end_ms": 680,
+          "start_frame": 13,
+          "end_frame": 20
         },
         {
           "word": "tickets,",
-          "start_ms": 1168,
-          "end_ms": 1718,
-          "start_frame": 35,
-          "end_frame": 52
+          "start_ms": 680,
+          "end_ms": 1080,
+          "start_frame": 20,
+          "end_frame": 32
         },
         {
           "word": "no",
-          "start_ms": 1718,
-          "end_ms": 1855,
+          "start_ms": 1740,
+          "end_ms": 1940,
           "start_frame": 52,
-          "end_frame": 56
+          "end_frame": 58
         },
         {
           "word": "fender-benders,",
-          "start_ms": 1855,
-          "end_ms": 2886,
-          "start_frame": 56,
-          "end_frame": 87
+          "start_ms": 1940,
+          "end_ms": 2540,
+          "start_frame": 58,
+          "end_frame": 76
         },
         {
           "word": "and",
-          "start_ms": 2886,
-          "end_ms": 3092,
-          "start_frame": 87,
-          "end_frame": 93
+          "start_ms": 3400,
+          "end_ms": 3520,
+          "start_frame": 102,
+          "end_frame": 106
         },
         {
           "word": "the",
-          "start_ms": 3092,
-          "end_ms": 3298,
-          "start_frame": 93,
-          "end_frame": 99
-        },
-        {
-          "word": "exact",
-          "start_ms": 3298,
-          "end_ms": 3642,
-          "start_frame": 99,
+          "start_ms": 3520,
+          "end_ms": 3620,
+          "start_frame": 106,
           "end_frame": 109
         },
         {
-          "word": "same",
-          "start_ms": 3642,
-          "end_ms": 3917,
+          "word": "exact",
+          "start_ms": 3620,
+          "end_ms": 3820,
           "start_frame": 109,
-          "end_frame": 118
+          "end_frame": 115
+        },
+        {
+          "word": "same",
+          "start_ms": 3820,
+          "end_ms": 4220,
+          "start_frame": 115,
+          "end_frame": 127
         },
         {
           "word": "car",
-          "start_ms": 3917,
-          "end_ms": 4123,
-          "start_frame": 118,
-          "end_frame": 124
+          "start_ms": 4220,
+          "end_ms": 4480,
+          "start_frame": 127,
+          "end_frame": 134
         },
         {
           "word": "sitting",
-          "start_ms": 4123,
-          "end_ms": 4604,
-          "start_frame": 124,
-          "end_frame": 138
-        },
-        {
-          "word": "in",
-          "start_ms": 4604,
-          "end_ms": 4741,
-          "start_frame": 138,
+          "start_ms": 4480,
+          "end_ms": 4740,
+          "start_frame": 134,
           "end_frame": 142
         },
         {
-          "word": "your",
-          "start_ms": 4741,
-          "end_ms": 5016,
+          "word": "in",
+          "start_ms": 4740,
+          "end_ms": 4920,
           "start_frame": 142,
-          "end_frame": 150
+          "end_frame": 148
+        },
+        {
+          "word": "your",
+          "start_ms": 4920,
+          "end_ms": 4980,
+          "start_frame": 148,
+          "end_frame": 149
         },
         {
           "word": "driveway.",
-          "start_ms": 5016,
-          "end_ms": 5634,
-          "start_frame": 150,
-          "end_frame": 169
+          "start_ms": 4980,
+          "end_ms": 5240,
+          "start_frame": 149,
+          "end_frame": 157
         },
         {
           "word": "Yet",
-          "start_ms": 5634,
-          "end_ms": 5840,
-          "start_frame": 169,
-          "end_frame": 175
+          "start_ms": 6260,
+          "end_ms": 6460,
+          "start_frame": 188,
+          "end_frame": 194
         },
         {
           "word": "you",
-          "start_ms": 5840,
-          "end_ms": 6046,
-          "start_frame": 175,
-          "end_frame": 181
+          "start_ms": 6460,
+          "end_ms": 6620,
+          "start_frame": 194,
+          "end_frame": 199
         },
         {
           "word": "tear",
-          "start_ms": 6046,
-          "end_ms": 6321,
-          "start_frame": 181,
-          "end_frame": 190
+          "start_ms": 6620,
+          "end_ms": 6840,
+          "start_frame": 199,
+          "end_frame": 205
         },
         {
           "word": "open",
-          "start_ms": 6321,
-          "end_ms": 6596,
-          "start_frame": 190,
-          "end_frame": 198
+          "start_ms": 6840,
+          "end_ms": 7140,
+          "start_frame": 205,
+          "end_frame": 214
         },
         {
           "word": "your",
-          "start_ms": 6596,
-          "end_ms": 6871,
-          "start_frame": 198,
-          "end_frame": 206
+          "start_ms": 7140,
+          "end_ms": 7320,
+          "start_frame": 214,
+          "end_frame": 220
         },
         {
           "word": "six-month",
-          "start_ms": 6871,
-          "end_ms": 7489,
-          "start_frame": 206,
-          "end_frame": 225
+          "start_ms": 7320,
+          "end_ms": 7840,
+          "start_frame": 220,
+          "end_frame": 235
         },
         {
           "word": "insurance",
-          "start_ms": 7489,
-          "end_ms": 8107,
-          "start_frame": 225,
-          "end_frame": 243
+          "start_ms": 7840,
+          "end_ms": 8040,
+          "start_frame": 235,
+          "end_frame": 241
         },
         {
           "word": "renewal,",
-          "start_ms": 8107,
-          "end_ms": 8657,
-          "start_frame": 243,
-          "end_frame": 260
+          "start_ms": 8040,
+          "end_ms": 8580,
+          "start_frame": 241,
+          "end_frame": 257
         },
         {
           "word": "and",
-          "start_ms": 8657,
-          "end_ms": 8863,
-          "start_frame": 260,
-          "end_frame": 266
+          "start_ms": 9340,
+          "end_ms": 9440,
+          "start_frame": 280,
+          "end_frame": 283
         },
         {
           "word": "the",
-          "start_ms": 8863,
-          "end_ms": 9069,
-          "start_frame": 266,
-          "end_frame": 272
+          "start_ms": 9440,
+          "end_ms": 9520,
+          "start_frame": 283,
+          "end_frame": 286
         },
         {
           "word": "bill",
-          "start_ms": 9069,
-          "end_ms": 9344,
-          "start_frame": 272,
-          "end_frame": 280
+          "start_ms": 9520,
+          "end_ms": 9700,
+          "start_frame": 286,
+          "end_frame": 291
         },
         {
           "word": "is",
-          "start_ms": 9344,
-          "end_ms": 9481,
-          "start_frame": 280,
-          "end_frame": 284
+          "start_ms": 9700,
+          "end_ms": 9880,
+          "start_frame": 291,
+          "end_frame": 296
         },
         {
           "word": "hundreds",
-          "start_ms": 9481,
-          "end_ms": 10031,
-          "start_frame": 284,
-          "end_frame": 301
-        },
-        {
-          "word": "of",
-          "start_ms": 10031,
-          "end_ms": 10168,
-          "start_frame": 301,
+          "start_ms": 9880,
+          "end_ms": 10180,
+          "start_frame": 296,
           "end_frame": 305
         },
         {
-          "word": "dollars",
-          "start_ms": 10168,
-          "end_ms": 10649,
+          "word": "of",
+          "start_ms": 10180,
+          "end_ms": 10400,
           "start_frame": 305,
+          "end_frame": 312
+        },
+        {
+          "word": "dollars",
+          "start_ms": 10400,
+          "end_ms": 10620,
+          "start_frame": 312,
           "end_frame": 319
         },
         {
           "word": "higher.",
-          "start_ms": 10649,
-          "end_ms": 11130,
+          "start_ms": 10620,
+          "end_ms": 10920,
           "start_frame": 319,
-          "end_frame": 334
+          "end_frame": 328
         }
       ]
     },
@@ -511,7 +511,7 @@
           "lead_ms": -150,
           "action": "punch",
           "sfx_cue": "thud",
-          "resolved_frame": 550,
+          "resolved_frame": 537,
           "matched_word": "52.6",
           "match_status": "matched"
         }
@@ -523,135 +523,135 @@
         {
           "word": "It",
           "start_ms": 11560,
-          "end_ms": 11737,
+          "end_ms": 11620,
           "start_frame": 347,
-          "end_frame": 352
+          "end_frame": 349
         },
         {
           "word": "is",
-          "start_ms": 11737,
-          "end_ms": 11914,
-          "start_frame": 352,
-          "end_frame": 357
+          "start_ms": 11620,
+          "end_ms": 11720,
+          "start_frame": 349,
+          "end_frame": 352
         },
         {
           "word": "not",
-          "start_ms": 11914,
-          "end_ms": 12180,
-          "start_frame": 357,
-          "end_frame": 365
+          "start_ms": 11720,
+          "end_ms": 11940,
+          "start_frame": 352,
+          "end_frame": 358
         },
         {
           "word": "just",
-          "start_ms": 12180,
-          "end_ms": 12535,
-          "start_frame": 365,
-          "end_frame": 376
+          "start_ms": 11940,
+          "end_ms": 12240,
+          "start_frame": 358,
+          "end_frame": 367
         },
         {
           "word": "your",
-          "start_ms": 12535,
-          "end_ms": 12890,
-          "start_frame": 376,
-          "end_frame": 387
+          "start_ms": 12240,
+          "end_ms": 12460,
+          "start_frame": 367,
+          "end_frame": 374
         },
         {
           "word": "policy.",
-          "start_ms": 12890,
-          "end_ms": 13511,
-          "start_frame": 387,
-          "end_frame": 405
+          "start_ms": 12460,
+          "end_ms": 12900,
+          "start_frame": 374,
+          "end_frame": 387
         },
         {
           "word": "Between",
-          "start_ms": 13511,
-          "end_ms": 14132,
-          "start_frame": 405,
-          "end_frame": 424
+          "start_ms": 13920,
+          "end_ms": 13921,
+          "start_frame": 418,
+          "end_frame": 419
         },
         {
           "word": "2019",
-          "start_ms": 14132,
-          "end_ms": 14487,
-          "start_frame": 424,
-          "end_frame": 435
+          "start_ms": 13920,
+          "end_ms": 14320,
+          "start_frame": 418,
+          "end_frame": 430
         },
         {
           "word": "and",
-          "start_ms": 14487,
-          "end_ms": 14753,
-          "start_frame": 435,
-          "end_frame": 443
+          "start_ms": 14320,
+          "end_ms": 14880,
+          "start_frame": 430,
+          "end_frame": 446
         },
         {
           "word": "2026,",
-          "start_ms": 14753,
-          "end_ms": 15196,
-          "start_frame": 443,
-          "end_frame": 456
+          "start_ms": 14880,
+          "end_ms": 15600,
+          "start_frame": 446,
+          "end_frame": 468
         },
         {
           "word": "U.S.",
-          "start_ms": 15196,
-          "end_ms": 15551,
-          "start_frame": 456,
-          "end_frame": 467
+          "start_ms": 16160,
+          "end_ms": 16340,
+          "start_frame": 485,
+          "end_frame": 490
         },
         {
           "word": "motor",
-          "start_ms": 15551,
-          "end_ms": 15994,
-          "start_frame": 467,
-          "end_frame": 480
+          "start_ms": 16600,
+          "end_ms": 16601,
+          "start_frame": 498,
+          "end_frame": 499
         },
         {
           "word": "vehicle",
-          "start_ms": 15994,
-          "end_ms": 16615,
-          "start_frame": 480,
-          "end_frame": 498
+          "start_ms": 16600,
+          "end_ms": 16900,
+          "start_frame": 498,
+          "end_frame": 507
         },
         {
           "word": "insurance",
-          "start_ms": 16615,
-          "end_ms": 17413,
-          "start_frame": 498,
-          "end_frame": 522
+          "start_ms": 16900,
+          "end_ms": 17180,
+          "start_frame": 507,
+          "end_frame": 515
         },
         {
           "word": "prices",
-          "start_ms": 17413,
-          "end_ms": 17945,
-          "start_frame": 522,
-          "end_frame": 538
+          "start_ms": 17180,
+          "end_ms": 17800,
+          "start_frame": 515,
+          "end_frame": 534
         },
         {
           "word": "surged",
-          "start_ms": 17945,
-          "end_ms": 18477,
-          "start_frame": 538,
-          "end_frame": 554
+          "start_ms": 17800,
+          "end_ms": 18040,
+          "start_frame": 534,
+          "end_frame": 541
         },
         {
           "word": "52.6",
-          "start_ms": 18477,
-          "end_ms": 18832,
-          "start_frame": 554,
-          "end_frame": 565
+          "start_ms": 18040,
+          "end_ms": 19420,
+          "start_frame": 541,
+          "end_frame": 583
         },
         {
           "word": "percent",
-          "start_ms": 18832,
-          "end_ms": 19453,
-          "start_frame": 565,
-          "end_frame": 584
+          "start_ms": 19420,
+          "end_ms": 19760,
+          "start_frame": 583,
+          "end_frame": 593
         },
         {
           "word": "nationwide.",
-          "start_ms": 19453,
-          "end_ms": 20428,
-          "start_frame": 584,
-          "end_frame": 613
+          "start_ms": 19760,
+          "end_ms": 20200,
+          "start_frame": 593,
+          "end_frame": 606
         }
       ]
     },
@@ -697,7 +697,7 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": "tick",
-          "resolved_frame": 969,
+          "resolved_frame": 977,
           "matched_word": "nearly",
           "match_status": "matched"
         }
@@ -709,184 +709,184 @@
         {
           "word": "Over",
           "start_ms": 20905,
-          "end_ms": 21249,
+          "end_ms": 21065,
           "start_frame": 627,
-          "end_frame": 637
+          "end_frame": 632
         },
         {
           "word": "that",
-          "start_ms": 21249,
-          "end_ms": 21593,
-          "start_frame": 637,
-          "end_frame": 648
+          "start_ms": 21065,
+          "end_ms": 21225,
+          "start_frame": 632,
+          "end_frame": 637
         },
         {
           "word": "same",
-          "start_ms": 21593,
-          "end_ms": 21937,
-          "start_frame": 648,
-          "end_frame": 658
+          "start_ms": 21225,
+          "end_ms": 21505,
+          "start_frame": 637,
+          "end_frame": 645
         },
         {
           "word": "2019",
-          "start_ms": 21937,
-          "end_ms": 22281,
-          "start_frame": 658,
-          "end_frame": 668
+          "start_ms": 21505,
+          "end_ms": 22405,
+          "start_frame": 645,
+          "end_frame": 672
         },
         {
           "word": "to",
-          "start_ms": 22281,
-          "end_ms": 22453,
-          "start_frame": 668,
-          "end_frame": 674
+          "start_ms": 22405,
+          "end_ms": 22765,
+          "start_frame": 672,
+          "end_frame": 683
         },
         {
           "word": "2026",
-          "start_ms": 22453,
-          "end_ms": 22797,
-          "start_frame": 674,
-          "end_frame": 684
+          "start_ms": 22765,
+          "end_ms": 23465,
+          "start_frame": 683,
+          "end_frame": 704
         },
         {
           "word": "stretch,",
-          "start_ms": 22797,
-          "end_ms": 23484,
-          "start_frame": 684,
-          "end_frame": 705
+          "start_ms": 23465,
+          "end_ms": 23885,
+          "start_frame": 704,
+          "end_frame": 717
         },
         {
           "word": "the",
-          "start_ms": 23484,
-          "end_ms": 23742,
-          "start_frame": 705,
-          "end_frame": 712
+          "start_ms": 24585,
+          "end_ms": 24685,
+          "start_frame": 738,
+          "end_frame": 741
         },
         {
           "word": "Overall",
-          "start_ms": 23742,
-          "end_ms": 24343,
-          "start_frame": 712,
-          "end_frame": 730
+          "start_ms": 24685,
+          "end_ms": 25005,
+          "start_frame": 741,
+          "end_frame": 750
         },
         {
           "word": "Consumer",
-          "start_ms": 24343,
-          "end_ms": 25030,
-          "start_frame": 730,
-          "end_frame": 751
+          "start_ms": 25005,
+          "end_ms": 25385,
+          "start_frame": 750,
+          "end_frame": 762
         },
         {
           "word": "Price",
-          "start_ms": 25030,
-          "end_ms": 25460,
-          "start_frame": 751,
-          "end_frame": 764
+          "start_ms": 25385,
+          "end_ms": 25905,
+          "start_frame": 762,
+          "end_frame": 777
         },
         {
           "word": "Index—the",
-          "start_ms": 25460,
-          "end_ms": 26233,
-          "start_frame": 764,
-          "end_frame": 787
+          "start_ms": 25905,
+          "end_ms": 27085,
+          "start_frame": 777,
+          "end_frame": 813
         },
         {
           "word": "government's",
-          "start_ms": 26233,
-          "end_ms": 27264,
-          "start_frame": 787,
-          "end_frame": 818
+          "start_ms": 27085,
+          "end_ms": 27825,
+          "start_frame": 813,
+          "end_frame": 835
         },
         {
           "word": "yardstick",
-          "start_ms": 27264,
-          "end_ms": 28037,
-          "start_frame": 818,
-          "end_frame": 841
-        },
-        {
-          "word": "for",
-          "start_ms": 28037,
-          "end_ms": 28295,
-          "start_frame": 841,
+          "start_ms": 27825,
+          "end_ms": 28285,
+          "start_frame": 835,
           "end_frame": 849
         },
         {
-          "word": "everyday",
-          "start_ms": 28295,
-          "end_ms": 28982,
+          "word": "for",
+          "start_ms": 28285,
+          "end_ms": 28485,
           "start_frame": 849,
-          "end_frame": 869
+          "end_frame": 855
+        },
+        {
+          "word": "everyday",
+          "start_ms": 28485,
+          "end_ms": 28625,
+          "start_frame": 855,
+          "end_frame": 859
         },
         {
           "word": "prices—rose",
-          "start_ms": 28982,
-          "end_ms": 29927,
-          "start_frame": 869,
-          "end_frame": 898
+          "start_ms": 28625,
+          "end_ms": 29765,
+          "start_frame": 859,
+          "end_frame": 893
         },
         {
           "word": "30",
-          "start_ms": 29927,
-          "end_ms": 30099,
-          "start_frame": 898,
-          "end_frame": 903
+          "start_ms": 29765,
+          "end_ms": 30245,
+          "start_frame": 893,
+          "end_frame": 907
         },
         {
           "word": "percent.",
-          "start_ms": 30099,
-          "end_ms": 30786,
-          "start_frame": 903,
-          "end_frame": 924
+          "start_ms": 30245,
+          "end_ms": 30685,
+          "start_frame": 907,
+          "end_frame": 921
         },
         {
           "word": "Car",
-          "start_ms": 30786,
-          "end_ms": 31044,
-          "start_frame": 924,
-          "end_frame": 931
+          "start_ms": 31545,
+          "end_ms": 31865,
+          "start_frame": 946,
+          "end_frame": 956
         },
         {
           "word": "insurance",
-          "start_ms": 31044,
-          "end_ms": 31817,
-          "start_frame": 931,
-          "end_frame": 955
+          "start_ms": 31865,
+          "end_ms": 32385,
+          "start_frame": 956,
+          "end_frame": 972
         },
         {
           "word": "climbed",
-          "start_ms": 31817,
-          "end_ms": 32418,
-          "start_frame": 955,
-          "end_frame": 973
+          "start_ms": 32385,
+          "end_ms": 32685,
+          "start_frame": 972,
+          "end_frame": 981
         },
         {
           "word": "nearly",
-          "start_ms": 32418,
-          "end_ms": 32934,
-          "start_frame": 973,
-          "end_frame": 988
+          "start_ms": 32685,
+          "end_ms": 33005,
+          "start_frame": 981,
+          "end_frame": 990
         },
         {
           "word": "twice",
-          "start_ms": 32934,
-          "end_ms": 33364,
-          "start_frame": 988,
-          "end_frame": 1001
+          "start_ms": 33005,
+          "end_ms": 33305,
+          "start_frame": 990,
+          "end_frame": 999
         },
         {
           "word": "as",
-          "start_ms": 33364,
-          "end_ms": 33536,
-          "start_frame": 1001,
-          "end_frame": 1006
+          "start_ms": 33305,
+          "end_ms": 33605,
+          "start_frame": 999,
+          "end_frame": 1008
         },
         {
           "word": "fast.",
-          "start_ms": 33536,
-          "end_ms": 33966,
-          "start_frame": 1006,
-          "end_frame": 1019
+          "start_ms": 33605,
+          "end_ms": 33805,
+          "start_frame": 1008,
+          "end_frame": 1014
         }
       ]
     },
@@ -920,196 +920,196 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": "paper_slide",
-          "resolved_frame": 1350,
+          "resolved_frame": 1343,
           "matched_word": "inflation",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 400,
       "start_frame": 1035,
-      "duration_frames": 404,
+      "duration_frames": 374,
       "words": [
         {
           "word": "Gas",
           "start_ms": 34495,
-          "end_ms": 34788,
+          "end_ms": 34825,
           "start_frame": 1035,
-          "end_frame": 1044
+          "end_frame": 1045
         },
         {
           "word": "prices",
-          "start_ms": 34788,
-          "end_ms": 35374,
-          "start_frame": 1044,
-          "end_frame": 1061
+          "start_ms": 34825,
+          "end_ms": 35485,
+          "start_frame": 1045,
+          "end_frame": 1065
         },
         {
           "word": "swung",
-          "start_ms": 35374,
-          "end_ms": 35862,
-          "start_frame": 1061,
-          "end_frame": 1076
+          "start_ms": 35485,
+          "end_ms": 36035,
+          "start_frame": 1065,
+          "end_frame": 1081
         },
         {
           "word": "up",
-          "start_ms": 35862,
-          "end_ms": 36057,
-          "start_frame": 1076,
-          "end_frame": 1082
+          "start_ms": 36035,
+          "end_ms": 36255,
+          "start_frame": 1081,
+          "end_frame": 1088
         },
         {
           "word": "and",
-          "start_ms": 36057,
-          "end_ms": 36350,
-          "start_frame": 1082,
-          "end_frame": 1090
+          "start_ms": 36255,
+          "end_ms": 36585,
+          "start_frame": 1088,
+          "end_frame": 1098
         },
         {
           "word": "down.",
-          "start_ms": 36350,
-          "end_ms": 36838,
-          "start_frame": 1090,
-          "end_frame": 1105
+          "start_ms": 36585,
+          "end_ms": 37135,
+          "start_frame": 1098,
+          "end_frame": 1114
         },
         {
           "word": "Grocery",
-          "start_ms": 36838,
-          "end_ms": 37521,
-          "start_frame": 1105,
+          "start_ms": 37135,
+          "end_ms": 37535,
+          "start_frame": 1114,
           "end_frame": 1126
         },
         {
           "word": "inflation",
-          "start_ms": 37521,
-          "end_ms": 38400,
+          "start_ms": 37535,
+          "end_ms": 38095,
           "start_frame": 1126,
-          "end_frame": 1152
+          "end_frame": 1143
         },
         {
           "word": "eventually",
-          "start_ms": 38400,
-          "end_ms": 39376,
-          "start_frame": 1152,
-          "end_frame": 1181
+          "start_ms": 38095,
+          "end_ms": 38615,
+          "start_frame": 1143,
+          "end_frame": 1158
         },
         {
           "word": "slowed.",
-          "start_ms": 39376,
-          "end_ms": 40059,
-          "start_frame": 1181,
-          "end_frame": 1202
+          "start_ms": 38615,
+          "end_ms": 38895,
+          "start_frame": 1158,
+          "end_frame": 1167
         },
         {
           "word": "Yet",
-          "start_ms": 40059,
-          "end_ms": 40352,
-          "start_frame": 1202,
-          "end_frame": 1211
+          "start_ms": 40155,
+          "end_ms": 40275,
+          "start_frame": 1205,
+          "end_frame": 1208
         },
         {
           "word": "every",
-          "start_ms": 40352,
-          "end_ms": 40840,
-          "start_frame": 1211,
-          "end_frame": 1225
+          "start_ms": 40275,
+          "end_ms": 40635,
+          "start_frame": 1208,
+          "end_frame": 1219
         },
         {
           "word": "six",
-          "start_ms": 40840,
-          "end_ms": 41133,
-          "start_frame": 1225,
-          "end_frame": 1234
+          "start_ms": 40635,
+          "end_ms": 40955,
+          "start_frame": 1219,
+          "end_frame": 1229
         },
         {
           "word": "months,",
-          "start_ms": 41133,
-          "end_ms": 41816,
-          "start_frame": 1234,
-          "end_frame": 1254
+          "start_ms": 40955,
+          "end_ms": 41235,
+          "start_frame": 1229,
+          "end_frame": 1237
         },
         {
           "word": "your",
-          "start_ms": 41816,
-          "end_ms": 42207,
+          "start_ms": 41815,
+          "end_ms": 42055,
           "start_frame": 1254,
-          "end_frame": 1266
+          "end_frame": 1262
         },
         {
           "word": "auto",
-          "start_ms": 42207,
-          "end_ms": 42598,
-          "start_frame": 1266,
-          "end_frame": 1278
+          "start_ms": 42055,
+          "end_ms": 42315,
+          "start_frame": 1262,
+          "end_frame": 1269
         },
         {
           "word": "premium",
-          "start_ms": 42598,
-          "end_ms": 43281,
-          "start_frame": 1278,
-          "end_frame": 1298
+          "start_ms": 42315,
+          "end_ms": 42815,
+          "start_frame": 1269,
+          "end_frame": 1284
         },
         {
           "word": "kept",
-          "start_ms": 43281,
-          "end_ms": 43672,
-          "start_frame": 1298,
-          "end_frame": 1310
+          "start_ms": 42815,
+          "end_ms": 43095,
+          "start_frame": 1284,
+          "end_frame": 1293
         },
         {
           "word": "climbing",
-          "start_ms": 43672,
-          "end_ms": 44453,
-          "start_frame": 1310,
-          "end_frame": 1334
+          "start_ms": 43095,
+          "end_ms": 43575,
+          "start_frame": 1293,
+          "end_frame": 1307
         },
         {
           "word": "as",
-          "start_ms": 44453,
-          "end_ms": 44648,
-          "start_frame": 1334,
-          "end_frame": 1339
+          "start_ms": 44155,
+          "end_ms": 44695,
+          "start_frame": 1325,
+          "end_frame": 1341
         },
         {
           "word": "if",
-          "start_ms": 44648,
-          "end_ms": 44843,
-          "start_frame": 1339,
-          "end_frame": 1345
+          "start_ms": 44695,
+          "end_ms": 44795,
+          "start_frame": 1341,
+          "end_frame": 1344
         },
         {
           "word": "the",
-          "start_ms": 44843,
-          "end_ms": 45136,
-          "start_frame": 1345,
-          "end_frame": 1354
+          "start_ms": 44795,
+          "end_ms": 44915,
+          "start_frame": 1344,
+          "end_frame": 1347
         },
         {
           "word": "inflation",
-          "start_ms": 45136,
-          "end_ms": 46015,
-          "start_frame": 1354,
-          "end_frame": 1380
+          "start_ms": 44915,
+          "end_ms": 45235,
+          "start_frame": 1347,
+          "end_frame": 1357
         },
         {
           "word": "wave",
-          "start_ms": 46015,
-          "end_ms": 46406,
-          "start_frame": 1380,
-          "end_frame": 1392
+          "start_ms": 45235,
+          "end_ms": 45555,
+          "start_frame": 1357,
+          "end_frame": 1367
         },
         {
           "word": "never",
-          "start_ms": 46406,
-          "end_ms": 46894,
-          "start_frame": 1392,
-          "end_frame": 1407
+          "start_ms": 45555,
+          "end_ms": 45935,
+          "start_frame": 1367,
+          "end_frame": 1378
         },
         {
           "word": "broke.",
-          "start_ms": 46894,
-          "end_ms": 47480,
-          "start_frame": 1407,
-          "end_frame": 1424
+          "start_ms": 45935,
+          "end_ms": 46215,
+          "start_frame": 1378,
+          "end_frame": 1386
         }
       ]
     },
@@ -1172,203 +1172,203 @@
           "lead_ms": -150,
           "action": "annotate",
           "sfx_cue": "soft_click",
-          "resolved_frame": 1523,
+          "resolved_frame": 1497,
           "matched_word": "empty",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 450,
-      "start_frame": 1439,
+      "start_frame": 1409,
       "duration_frames": 338,
       "words": [
         {
           "word": "To",
-          "start_ms": 47960,
-          "end_ms": 48132,
-          "start_frame": 1439,
-          "end_frame": 1444
+          "start_ms": 46955,
+          "end_ms": 47035,
+          "start_frame": 1409,
+          "end_frame": 1411
         },
         {
           "word": "see",
-          "start_ms": 48132,
-          "end_ms": 48390,
-          "start_frame": 1444,
-          "end_frame": 1452
+          "start_ms": 47035,
+          "end_ms": 47155,
+          "start_frame": 1411,
+          "end_frame": 1415
         },
         {
           "word": "why,",
-          "start_ms": 48390,
-          "end_ms": 48734,
-          "start_frame": 1452,
-          "end_frame": 1462
+          "start_ms": 47155,
+          "end_ms": 47395,
+          "start_frame": 1415,
+          "end_frame": 1422
         },
         {
           "word": "rewind",
-          "start_ms": 48734,
-          "end_ms": 49250,
-          "start_frame": 1462,
-          "end_frame": 1478
+          "start_ms": 47855,
+          "end_ms": 48355,
+          "start_frame": 1436,
+          "end_frame": 1451
         },
         {
           "word": "the",
-          "start_ms": 49250,
-          "end_ms": 49508,
-          "start_frame": 1478,
-          "end_frame": 1485
+          "start_ms": 48355,
+          "end_ms": 48535,
+          "start_frame": 1451,
+          "end_frame": 1456
         },
         {
           "word": "tape.",
-          "start_ms": 49508,
-          "end_ms": 49938,
-          "start_frame": 1485,
-          "end_frame": 1498
+          "start_ms": 48535,
+          "end_ms": 48695,
+          "start_frame": 1456,
+          "end_frame": 1461
         },
         {
           "word": "Back",
-          "start_ms": 49938,
-          "end_ms": 50282,
-          "start_frame": 1498,
-          "end_frame": 1508
+          "start_ms": 49575,
+          "end_ms": 49576,
+          "start_frame": 1487,
+          "end_frame": 1488
         },
         {
           "word": "in",
-          "start_ms": 50282,
-          "end_ms": 50454,
-          "start_frame": 1508,
-          "end_frame": 1514
+          "start_ms": 49575,
+          "end_ms": 49715,
+          "start_frame": 1487,
+          "end_frame": 1491
         },
         {
           "word": "2020,",
-          "start_ms": 50454,
-          "end_ms": 50884,
-          "start_frame": 1514,
-          "end_frame": 1527
+          "start_ms": 49715,
+          "end_ms": 50035,
+          "start_frame": 1491,
+          "end_frame": 1501
         },
         {
           "word": "empty",
-          "start_ms": 50884,
-          "end_ms": 51314,
-          "start_frame": 1527,
-          "end_frame": 1539
+          "start_ms": 50035,
+          "end_ms": 50815,
+          "start_frame": 1501,
+          "end_frame": 1524
         },
         {
           "word": "pandemic",
-          "start_ms": 51314,
-          "end_ms": 52001,
-          "start_frame": 1539,
-          "end_frame": 1560
+          "start_ms": 50815,
+          "end_ms": 51375,
+          "start_frame": 1524,
+          "end_frame": 1541
         },
         {
           "word": "highways",
-          "start_ms": 52001,
-          "end_ms": 52688,
-          "start_frame": 1560,
-          "end_frame": 1581
+          "start_ms": 51375,
+          "end_ms": 51655,
+          "start_frame": 1541,
+          "end_frame": 1550
         },
         {
           "word": "pushed",
-          "start_ms": 52688,
-          "end_ms": 53204,
-          "start_frame": 1581,
-          "end_frame": 1596
+          "start_ms": 51655,
+          "end_ms": 52235,
+          "start_frame": 1550,
+          "end_frame": 1567
         },
         {
           "word": "the",
-          "start_ms": 53204,
-          "end_ms": 53462,
-          "start_frame": 1596,
-          "end_frame": 1604
+          "start_ms": 52235,
+          "end_ms": 52455,
+          "start_frame": 1567,
+          "end_frame": 1574
         },
         {
           "word": "insurance",
-          "start_ms": 53462,
-          "end_ms": 54235,
-          "start_frame": 1604,
-          "end_frame": 1627
+          "start_ms": 52455,
+          "end_ms": 52615,
+          "start_frame": 1574,
+          "end_frame": 1578
         },
         {
           "word": "price",
-          "start_ms": 54235,
-          "end_ms": 54665,
-          "start_frame": 1627,
-          "end_frame": 1640
+          "start_ms": 52615,
+          "end_ms": 53055,
+          "start_frame": 1578,
+          "end_frame": 1592
         },
         {
           "word": "index",
-          "start_ms": 54665,
-          "end_ms": 55095,
-          "start_frame": 1640,
-          "end_frame": 1653
+          "start_ms": 53055,
+          "end_ms": 53275,
+          "start_frame": 1592,
+          "end_frame": 1598
         },
         {
           "word": "down",
-          "start_ms": 55095,
-          "end_ms": 55439,
-          "start_frame": 1653,
-          "end_frame": 1663
+          "start_ms": 53275,
+          "end_ms": 53615,
+          "start_frame": 1598,
+          "end_frame": 1608
         },
         {
           "word": "to",
-          "start_ms": 55439,
-          "end_ms": 55611,
-          "start_frame": 1663,
-          "end_frame": 1668
+          "start_ms": 53615,
+          "end_ms": 53795,
+          "start_frame": 1608,
+          "end_frame": 1614
         },
         {
           "word": "95.4",
-          "start_ms": 55611,
-          "end_ms": 55955,
-          "start_frame": 1668,
-          "end_frame": 1679
+          "start_ms": 53795,
+          "end_ms": 54915,
+          "start_frame": 1614,
+          "end_frame": 1647
         },
         {
           "word": "against",
-          "start_ms": 55955,
-          "end_ms": 56556,
-          "start_frame": 1679,
-          "end_frame": 1697
+          "start_ms": 54915,
+          "end_ms": 55495,
+          "start_frame": 1647,
+          "end_frame": 1665
         },
         {
           "word": "a",
-          "start_ms": 56556,
-          "end_ms": 56728,
-          "start_frame": 1697,
-          "end_frame": 1702
+          "start_ms": 55495,
+          "end_ms": 55735,
+          "start_frame": 1665,
+          "end_frame": 1672
         },
         {
           "word": "2019",
-          "start_ms": 56728,
-          "end_ms": 57072,
+          "start_ms": 55735,
+          "end_ms": 56195,
+          "start_frame": 1672,
+          "end_frame": 1686
+        },
+        {
+          "word": "starting",
+          "start_ms": 56195,
+          "end_ms": 56735,
+          "start_frame": 1686,
+          "end_frame": 1702
+        },
+        {
+          "word": "point",
+          "start_ms": 56735,
+          "end_ms": 57075,
           "start_frame": 1702,
           "end_frame": 1712
         },
         {
-          "word": "starting",
-          "start_ms": 57072,
-          "end_ms": 57759,
-          "start_frame": 1712,
-          "end_frame": 1733
-        },
-        {
-          "word": "point",
-          "start_ms": 57759,
-          "end_ms": 58189,
-          "start_frame": 1733,
-          "end_frame": 1746
-        },
-        {
           "word": "of",
-          "start_ms": 58189,
-          "end_ms": 58361,
-          "start_frame": 1746,
-          "end_frame": 1751
+          "start_ms": 57075,
+          "end_ms": 57195,
+          "start_frame": 1712,
+          "end_frame": 1716
         },
         {
           "word": "100.",
-          "start_ms": 58361,
-          "end_ms": 58705,
-          "start_frame": 1751,
-          "end_frame": 1761
+          "start_ms": 57195,
+          "end_ms": 57415,
+          "start_frame": 1716,
+          "end_frame": 1722
         }
       ]
     },
@@ -1405,168 +1405,168 @@
           "lead_ms": -150,
           "action": "stamp",
           "sfx_cue": "impact",
-          "resolved_frame": 1945,
+          "resolved_frame": 1913,
           "matched_word": "14.4",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 400,
-      "start_frame": 1777,
+      "start_frame": 1747,
       "duration_frames": 335,
       "words": [
         {
           "word": "That",
-          "start_ms": 59230,
-          "end_ms": 59625,
-          "start_frame": 1777,
-          "end_frame": 1789
+          "start_ms": 58225,
+          "end_ms": 58325,
+          "start_frame": 1747,
+          "end_frame": 1750
         },
         {
           "word": "discount",
-          "start_ms": 59625,
-          "end_ms": 60415,
-          "start_frame": 1789,
-          "end_frame": 1812
+          "start_ms": 58325,
+          "end_ms": 58765,
+          "start_frame": 1750,
+          "end_frame": 1763
         },
         {
           "word": "vanished",
-          "start_ms": 60415,
-          "end_ms": 61205,
-          "start_frame": 1812,
-          "end_frame": 1836
+          "start_ms": 58765,
+          "end_ms": 59665,
+          "start_frame": 1763,
+          "end_frame": 1790
         },
         {
           "word": "fast.",
-          "start_ms": 61205,
-          "end_ms": 61699,
-          "start_frame": 1836,
-          "end_frame": 1851
+          "start_ms": 59665,
+          "end_ms": 60425,
+          "start_frame": 1790,
+          "end_frame": 1813
         },
         {
           "word": "By",
-          "start_ms": 61699,
-          "end_ms": 61897,
-          "start_frame": 1851,
-          "end_frame": 1857
+          "start_ms": 61145,
+          "end_ms": 61285,
+          "start_frame": 1834,
+          "end_frame": 1839
         },
         {
           "word": "2023,",
-          "start_ms": 61897,
-          "end_ms": 62391,
-          "start_frame": 1857,
-          "end_frame": 1872
+          "start_ms": 61285,
+          "end_ms": 62025,
+          "start_frame": 1839,
+          "end_frame": 1861
         },
         {
           "word": "personal",
-          "start_ms": 62391,
-          "end_ms": 63181,
+          "start_ms": 62405,
+          "end_ms": 62845,
           "start_frame": 1872,
-          "end_frame": 1895
+          "end_frame": 1885
         },
         {
           "word": "auto",
-          "start_ms": 63181,
-          "end_ms": 63576,
-          "start_frame": 1895,
-          "end_frame": 1907
+          "start_ms": 62845,
+          "end_ms": 63165,
+          "start_frame": 1885,
+          "end_frame": 1895
         },
         {
           "word": "premiums",
-          "start_ms": 63576,
-          "end_ms": 64366,
-          "start_frame": 1907,
-          "end_frame": 1931
+          "start_ms": 63165,
+          "end_ms": 63505,
+          "start_frame": 1895,
+          "end_frame": 1905
         },
         {
           "word": "jumped",
-          "start_ms": 64366,
-          "end_ms": 64958,
-          "start_frame": 1931,
-          "end_frame": 1949
+          "start_ms": 63505,
+          "end_ms": 63885,
+          "start_frame": 1905,
+          "end_frame": 1917
         },
         {
           "word": "14.4",
-          "start_ms": 64958,
-          "end_ms": 65353,
-          "start_frame": 1949,
-          "end_frame": 1961
+          "start_ms": 63885,
+          "end_ms": 65205,
+          "start_frame": 1917,
+          "end_frame": 1956
         },
         {
           "word": "percent",
-          "start_ms": 65353,
-          "end_ms": 66044,
-          "start_frame": 1961,
-          "end_frame": 1981
+          "start_ms": 65205,
+          "end_ms": 65605,
+          "start_frame": 1956,
+          "end_frame": 1968
         },
         {
           "word": "in",
-          "start_ms": 66044,
-          "end_ms": 66242,
-          "start_frame": 1981,
-          "end_frame": 1987
+          "start_ms": 65605,
+          "end_ms": 65885,
+          "start_frame": 1968,
+          "end_frame": 1977
         },
         {
           "word": "a",
-          "start_ms": 66242,
-          "end_ms": 66440,
-          "start_frame": 1987,
-          "end_frame": 1993
+          "start_ms": 65885,
+          "end_ms": 65965,
+          "start_frame": 1977,
+          "end_frame": 1979
         },
         {
           "word": "single",
-          "start_ms": 66440,
-          "end_ms": 67032,
-          "start_frame": 1993,
-          "end_frame": 2011
+          "start_ms": 65965,
+          "end_ms": 66265,
+          "start_frame": 1979,
+          "end_frame": 1988
         },
         {
           "word": "year",
-          "start_ms": 67032,
-          "end_ms": 67427,
-          "start_frame": 2011,
-          "end_frame": 2023
+          "start_ms": 66265,
+          "end_ms": 66725,
+          "start_frame": 1988,
+          "end_frame": 2002
         },
         {
           "word": "as",
-          "start_ms": 67427,
-          "end_ms": 67625,
-          "start_frame": 2023,
-          "end_frame": 2029
+          "start_ms": 66725,
+          "end_ms": 67285,
+          "start_frame": 2002,
+          "end_frame": 2019
         },
         {
           "word": "carriers",
-          "start_ms": 67625,
-          "end_ms": 68415,
-          "start_frame": 2029,
-          "end_frame": 2052
+          "start_ms": 67285,
+          "end_ms": 67645,
+          "start_frame": 2019,
+          "end_frame": 2029
         },
         {
           "word": "raced",
-          "start_ms": 68415,
-          "end_ms": 68909,
-          "start_frame": 2052,
-          "end_frame": 2067
+          "start_ms": 67645,
+          "end_ms": 68125,
+          "start_frame": 2029,
+          "end_frame": 2044
         },
         {
           "word": "to",
-          "start_ms": 68909,
-          "end_ms": 69107,
-          "start_frame": 2067,
-          "end_frame": 2073
+          "start_ms": 68125,
+          "end_ms": 68425,
+          "start_frame": 2044,
+          "end_frame": 2053
         },
         {
           "word": "catch",
-          "start_ms": 69107,
-          "end_ms": 69601,
-          "start_frame": 2073,
-          "end_frame": 2088
+          "start_ms": 68425,
+          "end_ms": 68565,
+          "start_frame": 2053,
+          "end_frame": 2057
         },
         {
           "word": "up.",
-          "start_ms": 69601,
-          "end_ms": 69897,
-          "start_frame": 2088,
-          "end_frame": 2097
+          "start_ms": 68565,
+          "end_ms": 68805,
+          "start_frame": 2057,
+          "end_frame": 2064
         }
       ]
     },
@@ -1600,161 +1600,161 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": "whoosh",
-          "resolved_frame": 2223,
+          "resolved_frame": 2204,
           "matched_word": "record",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 450,
-      "start_frame": 2111,
+      "start_frame": 2081,
       "duration_frames": 315,
       "words": [
         {
           "word": "Then",
-          "start_ms": 70375,
-          "end_ms": 70678,
-          "start_frame": 2111,
-          "end_frame": 2120
+          "start_ms": 69370,
+          "end_ms": 69510,
+          "start_frame": 2081,
+          "end_frame": 2085
         },
         {
           "word": "came",
-          "start_ms": 70678,
-          "end_ms": 70981,
-          "start_frame": 2120,
-          "end_frame": 2129
+          "start_ms": 69510,
+          "end_ms": 69670,
+          "start_frame": 2085,
+          "end_frame": 2090
         },
         {
           "word": "April",
-          "start_ms": 70981,
-          "end_ms": 71360,
-          "start_frame": 2129,
-          "end_frame": 2141
+          "start_ms": 69670,
+          "end_ms": 70030,
+          "start_frame": 2090,
+          "end_frame": 2101
         },
         {
           "word": "2024.",
-          "start_ms": 71360,
-          "end_ms": 71739,
-          "start_frame": 2141,
-          "end_frame": 2152
+          "start_ms": 70030,
+          "end_ms": 70710,
+          "start_frame": 2101,
+          "end_frame": 2121
         },
         {
           "word": "Annualized",
-          "start_ms": 71739,
-          "end_ms": 72497,
-          "start_frame": 2152,
-          "end_frame": 2175
+          "start_ms": 72110,
+          "end_ms": 72430,
+          "start_frame": 2163,
+          "end_frame": 2173
         },
         {
           "word": "rate",
-          "start_ms": 72497,
-          "end_ms": 72800,
-          "start_frame": 2175,
-          "end_frame": 2184
+          "start_ms": 72430,
+          "end_ms": 72610,
+          "start_frame": 2173,
+          "end_frame": 2178
         },
         {
           "word": "increases",
-          "start_ms": 72800,
-          "end_ms": 73483,
-          "start_frame": 2184,
-          "end_frame": 2204
+          "start_ms": 72610,
+          "end_ms": 73030,
+          "start_frame": 2178,
+          "end_frame": 2191
         },
         {
           "word": "peaked",
-          "start_ms": 73483,
-          "end_ms": 73938,
-          "start_frame": 2204,
-          "end_frame": 2218
+          "start_ms": 73030,
+          "end_ms": 73330,
+          "start_frame": 2191,
+          "end_frame": 2200
         },
         {
           "word": "at",
-          "start_ms": 73938,
-          "end_ms": 74090,
-          "start_frame": 2218,
-          "end_frame": 2223
+          "start_ms": 73330,
+          "end_ms": 73570,
+          "start_frame": 2200,
+          "end_frame": 2207
         },
         {
           "word": "a",
-          "start_ms": 74090,
-          "end_ms": 74242,
-          "start_frame": 2223,
-          "end_frame": 2227
+          "start_ms": 73570,
+          "end_ms": 73610,
+          "start_frame": 2207,
+          "end_frame": 2208
         },
         {
           "word": "record",
-          "start_ms": 74242,
-          "end_ms": 74697,
-          "start_frame": 2227,
-          "end_frame": 2241
+          "start_ms": 73610,
+          "end_ms": 73830,
+          "start_frame": 2208,
+          "end_frame": 2215
         },
         {
           "word": "22.6",
-          "start_ms": 74697,
-          "end_ms": 75000,
-          "start_frame": 2241,
-          "end_frame": 2250
+          "start_ms": 73830,
+          "end_ms": 74970,
+          "start_frame": 2215,
+          "end_frame": 2249
         },
         {
           "word": "percent,",
-          "start_ms": 75000,
-          "end_ms": 75607,
-          "start_frame": 2250,
-          "end_frame": 2268
+          "start_ms": 74970,
+          "end_ms": 75510,
+          "start_frame": 2249,
+          "end_frame": 2265
         },
         {
           "word": "turning",
-          "start_ms": 75607,
-          "end_ms": 76138,
-          "start_frame": 2268,
-          "end_frame": 2284
+          "start_ms": 75710,
+          "end_ms": 76270,
+          "start_frame": 2271,
+          "end_frame": 2288
         },
         {
           "word": "routine",
-          "start_ms": 76138,
-          "end_ms": 76669,
-          "start_frame": 2284,
-          "end_frame": 2300
+          "start_ms": 76270,
+          "end_ms": 76490,
+          "start_frame": 2288,
+          "end_frame": 2295
         },
         {
           "word": "household",
-          "start_ms": 76669,
-          "end_ms": 77352,
-          "start_frame": 2300,
-          "end_frame": 2321
+          "start_ms": 76490,
+          "end_ms": 77050,
+          "start_frame": 2295,
+          "end_frame": 2312
         },
         {
           "word": "renewals",
-          "start_ms": 77352,
-          "end_ms": 77959,
-          "start_frame": 2321,
-          "end_frame": 2339
+          "start_ms": 77050,
+          "end_ms": 77650,
+          "start_frame": 2312,
+          "end_frame": 2330
         },
         {
           "word": "into",
-          "start_ms": 77959,
-          "end_ms": 78262,
-          "start_frame": 2339,
-          "end_frame": 2348
+          "start_ms": 77650,
+          "end_ms": 77870,
+          "start_frame": 2330,
+          "end_frame": 2336
         },
         {
           "word": "immediate",
-          "start_ms": 78262,
-          "end_ms": 78945,
-          "start_frame": 2348,
-          "end_frame": 2368
+          "start_ms": 77870,
+          "end_ms": 78230,
+          "start_frame": 2336,
+          "end_frame": 2347
         },
         {
           "word": "budget",
-          "start_ms": 78945,
-          "end_ms": 79400,
-          "start_frame": 2368,
-          "end_frame": 2382
+          "start_ms": 78230,
+          "end_ms": 78650,
+          "start_frame": 2347,
+          "end_frame": 2360
         },
         {
           "word": "emergencies.",
-          "start_ms": 79400,
-          "end_ms": 80310,
-          "start_frame": 2382,
-          "end_frame": 2409
+          "start_ms": 78650,
+          "end_ms": 79050,
+          "start_frame": 2360,
+          "end_frame": 2372
         }
       ]
     },
@@ -1826,203 +1826,203 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": "tick",
-          "resolved_frame": 2599,
+          "resolved_frame": 2558,
           "matched_word": "cooled",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 450,
-      "start_frame": 2425,
-      "duration_frames": 323,
+      "start_frame": 2395,
+      "duration_frames": 322,
       "words": [
         {
           "word": "Here",
-          "start_ms": 80840,
-          "end_ms": 81183,
-          "start_frame": 2425,
-          "end_frame": 2435
+          "start_ms": 79835,
+          "end_ms": 80015,
+          "start_frame": 2395,
+          "end_frame": 2400
         },
         {
           "word": "is",
-          "start_ms": 81183,
-          "end_ms": 81354,
-          "start_frame": 2435,
-          "end_frame": 2441
+          "start_ms": 80015,
+          "end_ms": 80195,
+          "start_frame": 2400,
+          "end_frame": 2406
         },
         {
           "word": "the",
-          "start_ms": 81354,
-          "end_ms": 81611,
-          "start_frame": 2441,
-          "end_frame": 2448
+          "start_ms": 80195,
+          "end_ms": 80355,
+          "start_frame": 2406,
+          "end_frame": 2411
         },
         {
           "word": "strange",
-          "start_ms": 81611,
-          "end_ms": 82211,
-          "start_frame": 2448,
-          "end_frame": 2466
+          "start_ms": 80355,
+          "end_ms": 80575,
+          "start_frame": 2411,
+          "end_frame": 2417
         },
         {
           "word": "part.",
-          "start_ms": 82211,
-          "end_ms": 82640,
-          "start_frame": 2466,
-          "end_frame": 2479
+          "start_ms": 80575,
+          "end_ms": 80935,
+          "start_frame": 2417,
+          "end_frame": 2428
         },
         {
           "word": "Used",
-          "start_ms": 82640,
-          "end_ms": 82983,
-          "start_frame": 2479,
-          "end_frame": 2489
+          "start_ms": 81935,
+          "end_ms": 81955,
+          "start_frame": 2458,
+          "end_frame": 2459
         },
         {
           "word": "car",
-          "start_ms": 82983,
-          "end_ms": 83240,
-          "start_frame": 2489,
-          "end_frame": 2497
+          "start_ms": 81955,
+          "end_ms": 82235,
+          "start_frame": 2459,
+          "end_frame": 2467
         },
         {
           "word": "and",
-          "start_ms": 83240,
-          "end_ms": 83497,
-          "start_frame": 2497,
-          "end_frame": 2505
+          "start_ms": 82235,
+          "end_ms": 82415,
+          "start_frame": 2467,
+          "end_frame": 2472
         },
         {
           "word": "truck",
-          "start_ms": 83497,
-          "end_ms": 83926,
-          "start_frame": 2505,
-          "end_frame": 2518
+          "start_ms": 82415,
+          "end_ms": 82595,
+          "start_frame": 2472,
+          "end_frame": 2478
         },
         {
           "word": "prices",
-          "start_ms": 83926,
-          "end_ms": 84440,
-          "start_frame": 2518,
-          "end_frame": 2533
+          "start_ms": 82595,
+          "end_ms": 82995,
+          "start_frame": 2478,
+          "end_frame": 2490
         },
         {
           "word": "spiked",
-          "start_ms": 84440,
-          "end_ms": 84954,
-          "start_frame": 2533,
-          "end_frame": 2549
+          "start_ms": 82995,
+          "end_ms": 83395,
+          "start_frame": 2490,
+          "end_frame": 2502
         },
         {
           "word": "early",
-          "start_ms": 84954,
-          "end_ms": 85383,
-          "start_frame": 2549,
-          "end_frame": 2561
+          "start_ms": 83395,
+          "end_ms": 83855,
+          "start_frame": 2502,
+          "end_frame": 2516
         },
         {
           "word": "in",
-          "start_ms": 85383,
-          "end_ms": 85554,
-          "start_frame": 2561,
-          "end_frame": 2567
+          "start_ms": 83855,
+          "end_ms": 84095,
+          "start_frame": 2516,
+          "end_frame": 2523
         },
         {
           "word": "the",
-          "start_ms": 85554,
-          "end_ms": 85811,
-          "start_frame": 2567,
-          "end_frame": 2574
+          "start_ms": 84095,
+          "end_ms": 84155,
+          "start_frame": 2523,
+          "end_frame": 2525
         },
         {
           "word": "decade,",
-          "start_ms": 85811,
-          "end_ms": 86411,
-          "start_frame": 2574,
-          "end_frame": 2592
+          "start_ms": 84155,
+          "end_ms": 84455,
+          "start_frame": 2525,
+          "end_frame": 2534
         },
         {
           "word": "then",
-          "start_ms": 86411,
-          "end_ms": 86754,
-          "start_frame": 2592,
-          "end_frame": 2603
+          "start_ms": 85375,
+          "end_ms": 85395,
+          "start_frame": 2561,
+          "end_frame": 2562
         },
         {
           "word": "cooled",
-          "start_ms": 86754,
-          "end_ms": 87268,
-          "start_frame": 2603,
-          "end_frame": 2618
+          "start_ms": 85395,
+          "end_ms": 85615,
+          "start_frame": 2562,
+          "end_frame": 2568
         },
         {
           "word": "back",
-          "start_ms": 87268,
-          "end_ms": 87611,
-          "start_frame": 2618,
-          "end_frame": 2628
+          "start_ms": 85615,
+          "end_ms": 85955,
+          "start_frame": 2568,
+          "end_frame": 2579
         },
         {
           "word": "down",
-          "start_ms": 87611,
-          "end_ms": 87954,
-          "start_frame": 2628,
-          "end_frame": 2639
+          "start_ms": 85955,
+          "end_ms": 86255,
+          "start_frame": 2579,
+          "end_frame": 2588
         },
         {
           "word": "to",
-          "start_ms": 87954,
-          "end_ms": 88125,
-          "start_frame": 2639,
-          "end_frame": 2644
+          "start_ms": 86255,
+          "end_ms": 86475,
+          "start_frame": 2588,
+          "end_frame": 2594
         },
         {
           "word": "a",
-          "start_ms": 88125,
-          "end_ms": 88296,
-          "start_frame": 2644,
-          "end_frame": 2649
+          "start_ms": 86475,
+          "end_ms": 86595,
+          "start_frame": 2594,
+          "end_frame": 2598
         },
         {
           "word": "29.1",
-          "start_ms": 88296,
-          "end_ms": 88639,
-          "start_frame": 2649,
-          "end_frame": 2659
+          "start_ms": 86595,
+          "end_ms": 87695,
+          "start_frame": 2598,
+          "end_frame": 2631
         },
         {
           "word": "percent",
-          "start_ms": 88639,
-          "end_ms": 89239,
-          "start_frame": 2659,
-          "end_frame": 2677
+          "start_ms": 87695,
+          "end_ms": 88055,
+          "start_frame": 2631,
+          "end_frame": 2642
         },
         {
           "word": "cumulative",
-          "start_ms": 89239,
-          "end_ms": 90096,
-          "start_frame": 2677,
-          "end_frame": 2703
+          "start_ms": 88055,
+          "end_ms": 88335,
+          "start_frame": 2642,
+          "end_frame": 2650
         },
         {
           "word": "gain",
-          "start_ms": 90096,
-          "end_ms": 90439,
-          "start_frame": 2703,
-          "end_frame": 2713
+          "start_ms": 88335,
+          "end_ms": 88895,
+          "start_frame": 2650,
+          "end_frame": 2667
         },
         {
           "word": "by",
-          "start_ms": 90439,
-          "end_ms": 90610,
-          "start_frame": 2713,
-          "end_frame": 2718
+          "start_ms": 88895,
+          "end_ms": 89155,
+          "start_frame": 2667,
+          "end_frame": 2675
         },
         {
           "word": "2026.",
-          "start_ms": 90610,
-          "end_ms": 91039,
-          "start_frame": 2718,
-          "end_frame": 2731
+          "start_ms": 89155,
+          "end_ms": 89795,
+          "start_frame": 2675,
+          "end_frame": 2694
         }
       ]
     },
@@ -2059,217 +2059,217 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "thud",
-          "resolved_frame": 2944,
+          "resolved_frame": 2933,
           "matched_word": "6.2",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 400,
-      "start_frame": 2747,
+      "start_frame": 2717,
       "duration_frames": 419,
       "words": [
         {
           "word": "Insurance",
-          "start_ms": 91570,
-          "end_ms": 92394,
-          "start_frame": 2747,
-          "end_frame": 2772
+          "start_ms": 90565,
+          "end_ms": 90825,
+          "start_frame": 2717,
+          "end_frame": 2725
         },
         {
           "word": "never",
-          "start_ms": 92394,
-          "end_ms": 92852,
-          "start_frame": 2772,
-          "end_frame": 2786
+          "start_ms": 90825,
+          "end_ms": 91625,
+          "start_frame": 2725,
+          "end_frame": 2749
         },
         {
           "word": "followed",
-          "start_ms": 92852,
-          "end_ms": 93585,
-          "start_frame": 2786,
-          "end_frame": 2808
+          "start_ms": 91625,
+          "end_ms": 92085,
+          "start_frame": 2749,
+          "end_frame": 2763
         },
         {
           "word": "used",
-          "start_ms": 93585,
-          "end_ms": 93951,
-          "start_frame": 2808,
-          "end_frame": 2819
+          "start_ms": 92085,
+          "end_ms": 92345,
+          "start_frame": 2763,
+          "end_frame": 2770
         },
         {
           "word": "cars",
-          "start_ms": 93951,
-          "end_ms": 94317,
-          "start_frame": 2819,
-          "end_frame": 2830
+          "start_ms": 92345,
+          "end_ms": 92665,
+          "start_frame": 2770,
+          "end_frame": 2780
         },
         {
           "word": "back",
-          "start_ms": 94317,
-          "end_ms": 94683,
-          "start_frame": 2830,
-          "end_frame": 2840
+          "start_ms": 92665,
+          "end_ms": 92985,
+          "start_frame": 2780,
+          "end_frame": 2790
         },
         {
           "word": "down.",
-          "start_ms": 94683,
-          "end_ms": 95141,
-          "start_frame": 2840,
-          "end_frame": 2854
+          "start_ms": 92985,
+          "end_ms": 93305,
+          "start_frame": 2790,
+          "end_frame": 2799
         },
         {
           "word": "From",
-          "start_ms": 95141,
-          "end_ms": 95507,
-          "start_frame": 2854,
-          "end_frame": 2865
+          "start_ms": 94385,
+          "end_ms": 94425,
+          "start_frame": 2832,
+          "end_frame": 2833
         },
         {
           "word": "2019",
-          "start_ms": 95507,
-          "end_ms": 95873,
-          "start_frame": 2865,
-          "end_frame": 2876
+          "start_ms": 94425,
+          "end_ms": 94805,
+          "start_frame": 2833,
+          "end_frame": 2844
         },
         {
           "word": "through",
-          "start_ms": 95873,
-          "end_ms": 96514,
-          "start_frame": 2876,
-          "end_frame": 2895
+          "start_ms": 94805,
+          "end_ms": 95445,
+          "start_frame": 2844,
+          "end_frame": 2863
         },
         {
           "word": "2026,",
-          "start_ms": 96514,
-          "end_ms": 96972,
-          "start_frame": 2895,
-          "end_frame": 2909
+          "start_ms": 95445,
+          "end_ms": 96165,
+          "start_frame": 2863,
+          "end_frame": 2885
         },
         {
           "word": "it",
-          "start_ms": 96972,
-          "end_ms": 97155,
-          "start_frame": 2909,
-          "end_frame": 2915
+          "start_ms": 96885,
+          "end_ms": 96945,
+          "start_frame": 2907,
+          "end_frame": 2908
         },
         {
           "word": "compounded",
-          "start_ms": 97155,
-          "end_ms": 98071,
-          "start_frame": 2915,
-          "end_frame": 2942
+          "start_ms": 96945,
+          "end_ms": 97405,
+          "start_frame": 2908,
+          "end_frame": 2922
         },
         {
           "word": "at",
-          "start_ms": 98071,
-          "end_ms": 98254,
-          "start_frame": 2942,
-          "end_frame": 2948
+          "start_ms": 97405,
+          "end_ms": 97905,
+          "start_frame": 2922,
+          "end_frame": 2937
         },
         {
           "word": "6.2",
-          "start_ms": 98254,
-          "end_ms": 98529,
-          "start_frame": 2948,
-          "end_frame": 2956
+          "start_ms": 97905,
+          "end_ms": 98825,
+          "start_frame": 2937,
+          "end_frame": 2965
         },
         {
           "word": "percent",
-          "start_ms": 98529,
-          "end_ms": 99170,
-          "start_frame": 2956,
-          "end_frame": 2975
+          "start_ms": 98825,
+          "end_ms": 99125,
+          "start_frame": 2965,
+          "end_frame": 2974
         },
         {
           "word": "a",
-          "start_ms": 99170,
-          "end_ms": 99353,
-          "start_frame": 2975,
-          "end_frame": 2981
+          "start_ms": 99125,
+          "end_ms": 99305,
+          "start_frame": 2974,
+          "end_frame": 2979
         },
         {
           "word": "year—meaning",
-          "start_ms": 99353,
-          "end_ms": 100452,
-          "start_frame": 2981,
-          "end_frame": 3014
+          "start_ms": 99305,
+          "end_ms": 100305,
+          "start_frame": 2979,
+          "end_frame": 3009
         },
         {
           "word": "higher",
-          "start_ms": 100452,
-          "end_ms": 101001,
-          "start_frame": 3014,
-          "end_frame": 3030
+          "start_ms": 100305,
+          "end_ms": 100585,
+          "start_frame": 3009,
+          "end_frame": 3018
         },
         {
           "word": "rates",
-          "start_ms": 101001,
-          "end_ms": 101459,
-          "start_frame": 3030,
-          "end_frame": 3044
+          "start_ms": 100585,
+          "end_ms": 100945,
+          "start_frame": 3018,
+          "end_frame": 3028
         },
         {
           "word": "stacked",
-          "start_ms": 101459,
-          "end_ms": 102100,
-          "start_frame": 3044,
-          "end_frame": 3063
+          "start_ms": 100945,
+          "end_ms": 101345,
+          "start_frame": 3028,
+          "end_frame": 3040
         },
         {
           "word": "on",
-          "start_ms": 102100,
-          "end_ms": 102283,
-          "start_frame": 3063,
-          "end_frame": 3068
+          "start_ms": 101345,
+          "end_ms": 101705,
+          "start_frame": 3040,
+          "end_frame": 3051
         },
         {
           "word": "top",
-          "start_ms": 102283,
-          "end_ms": 102558,
-          "start_frame": 3068,
-          "end_frame": 3077
+          "start_ms": 101705,
+          "end_ms": 101885,
+          "start_frame": 3051,
+          "end_frame": 3057
         },
         {
           "word": "of",
-          "start_ms": 102558,
-          "end_ms": 102741,
-          "start_frame": 3077,
-          "end_frame": 3082
+          "start_ms": 101885,
+          "end_ms": 102025,
+          "start_frame": 3057,
+          "end_frame": 3061
         },
         {
           "word": "higher",
-          "start_ms": 102741,
-          "end_ms": 103290,
-          "start_frame": 3082,
-          "end_frame": 3099
+          "start_ms": 102025,
+          "end_ms": 102305,
+          "start_frame": 3061,
+          "end_frame": 3069
         },
         {
           "word": "rates",
-          "start_ms": 103290,
-          "end_ms": 103748,
-          "start_frame": 3099,
-          "end_frame": 3112
+          "start_ms": 102305,
+          "end_ms": 102705,
+          "start_frame": 3069,
+          "end_frame": 3081
         },
         {
           "word": "year",
-          "start_ms": 103748,
-          "end_ms": 104114,
-          "start_frame": 3112,
-          "end_frame": 3123
+          "start_ms": 102705,
+          "end_ms": 103205,
+          "start_frame": 3081,
+          "end_frame": 3096
         },
         {
           "word": "after",
-          "start_ms": 104114,
-          "end_ms": 104572,
-          "start_frame": 3123,
-          "end_frame": 3137
+          "start_ms": 103205,
+          "end_ms": 103605,
+          "start_frame": 3096,
+          "end_frame": 3108
         },
         {
           "word": "year.",
-          "start_ms": 104572,
-          "end_ms": 105030,
-          "start_frame": 3137,
-          "end_frame": 3151
+          "start_ms": 103605,
+          "end_ms": 103965,
+          "start_frame": 3108,
+          "end_frame": 3119
         }
       ]
     },
@@ -2333,217 +2333,217 @@
           "lead_ms": -150,
           "action": "annotate",
           "sfx_cue": "soft_click",
-          "resolved_frame": 3500,
+          "resolved_frame": 3501,
           "matched_word": "trapped",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 450,
-      "start_frame": 3165,
+      "start_frame": 3135,
       "duration_frames": 456,
       "words": [
         {
           "word": "Even",
-          "start_ms": 105510,
-          "end_ms": 105903,
-          "start_frame": 3165,
-          "end_frame": 3177
+          "start_ms": 104505,
+          "end_ms": 104645,
+          "start_frame": 3135,
+          "end_frame": 3139
         },
         {
           "word": "in",
-          "start_ms": 105903,
-          "end_ms": 106100,
-          "start_frame": 3177,
-          "end_frame": 3183
+          "start_ms": 104645,
+          "end_ms": 104745,
+          "start_frame": 3139,
+          "end_frame": 3142
         },
         {
           "word": "2026,",
-          "start_ms": 106100,
-          "end_ms": 106591,
-          "start_frame": 3183,
-          "end_frame": 3198
+          "start_ms": 104745,
+          "end_ms": 105425,
+          "start_frame": 3142,
+          "end_frame": 3163
         },
         {
           "word": "real",
-          "start_ms": 106591,
-          "end_ms": 106984,
-          "start_frame": 3198,
-          "end_frame": 3210
+          "start_ms": 105925,
+          "end_ms": 106225,
+          "start_frame": 3178,
+          "end_frame": 3187
         },
         {
           "word": "relief",
-          "start_ms": 106984,
-          "end_ms": 107574,
-          "start_frame": 3210,
-          "end_frame": 3227
+          "start_ms": 106225,
+          "end_ms": 106645,
+          "start_frame": 3187,
+          "end_frame": 3199
         },
         {
           "word": "barely",
-          "start_ms": 107574,
-          "end_ms": 108164,
-          "start_frame": 3227,
-          "end_frame": 3245
+          "start_ms": 106645,
+          "end_ms": 107165,
+          "start_frame": 3199,
+          "end_frame": 3215
         },
         {
           "word": "showed",
-          "start_ms": 108164,
-          "end_ms": 108754,
-          "start_frame": 3245,
-          "end_frame": 3263
+          "start_ms": 107165,
+          "end_ms": 107545,
+          "start_frame": 3215,
+          "end_frame": 3226
         },
         {
           "word": "up.",
-          "start_ms": 108754,
-          "end_ms": 109049,
-          "start_frame": 3263,
-          "end_frame": 3271
+          "start_ms": 107545,
+          "end_ms": 107765,
+          "start_frame": 3226,
+          "end_frame": 3233
         },
         {
           "word": "After",
-          "start_ms": 109049,
-          "end_ms": 109540,
-          "start_frame": 3271,
-          "end_frame": 3286
+          "start_ms": 108685,
+          "end_ms": 108785,
+          "start_frame": 3261,
+          "end_frame": 3264
         },
         {
           "word": "hitting",
-          "start_ms": 109540,
-          "end_ms": 110228,
-          "start_frame": 3286,
-          "end_frame": 3307
+          "start_ms": 108785,
+          "end_ms": 109045,
+          "start_frame": 3264,
+          "end_frame": 3271
         },
         {
           "word": "an",
-          "start_ms": 110228,
-          "end_ms": 110425,
-          "start_frame": 3307,
-          "end_frame": 3313
+          "start_ms": 109045,
+          "end_ms": 109145,
+          "start_frame": 3271,
+          "end_frame": 3274
         },
         {
           "word": "indexed",
-          "start_ms": 110425,
-          "end_ms": 111113,
-          "start_frame": 3313,
-          "end_frame": 3333
+          "start_ms": 109145,
+          "end_ms": 109525,
+          "start_frame": 3274,
+          "end_frame": 3286
         },
         {
           "word": "peak",
-          "start_ms": 111113,
-          "end_ms": 111506,
-          "start_frame": 3333,
-          "end_frame": 3345
+          "start_ms": 109525,
+          "end_ms": 109845,
+          "start_frame": 3286,
+          "end_frame": 3295
         },
         {
           "word": "of",
-          "start_ms": 111506,
-          "end_ms": 111703,
-          "start_frame": 3345,
-          "end_frame": 3351
+          "start_ms": 109845,
+          "end_ms": 110045,
+          "start_frame": 3295,
+          "end_frame": 3301
         },
         {
           "word": "156.3",
-          "start_ms": 111703,
-          "end_ms": 112194,
-          "start_frame": 3351,
-          "end_frame": 3366
+          "start_ms": 110045,
+          "end_ms": 111605,
+          "start_frame": 3301,
+          "end_frame": 3348
         },
         {
           "word": "in",
-          "start_ms": 112194,
-          "end_ms": 112391,
-          "start_frame": 3366,
-          "end_frame": 3372
+          "start_ms": 111605,
+          "end_ms": 111905,
+          "start_frame": 3348,
+          "end_frame": 3357
         },
         {
           "word": "2025,",
-          "start_ms": 112391,
-          "end_ms": 112882,
-          "start_frame": 3372,
-          "end_frame": 3386
+          "start_ms": 111905,
+          "end_ms": 112545,
+          "start_frame": 3357,
+          "end_frame": 3376
         },
         {
           "word": "premiums",
-          "start_ms": 112882,
-          "end_ms": 113668,
-          "start_frame": 3386,
-          "end_frame": 3410
+          "start_ms": 113805,
+          "end_ms": 113806,
+          "start_frame": 3414,
+          "end_frame": 3415
         },
         {
           "word": "only",
-          "start_ms": 113668,
-          "end_ms": 114061,
-          "start_frame": 3410,
-          "end_frame": 3422
+          "start_ms": 113805,
+          "end_ms": 114225,
+          "start_frame": 3414,
+          "end_frame": 3427
         },
         {
           "word": "nudged",
-          "start_ms": 114061,
-          "end_ms": 114651,
-          "start_frame": 3422,
-          "end_frame": 3440
+          "start_ms": 114225,
+          "end_ms": 114785,
+          "start_frame": 3427,
+          "end_frame": 3444
         },
         {
           "word": "down",
-          "start_ms": 114651,
-          "end_ms": 115044,
-          "start_frame": 3440,
-          "end_frame": 3451
+          "start_ms": 114785,
+          "end_ms": 115085,
+          "start_frame": 3444,
+          "end_frame": 3453
         },
         {
           "word": "a",
-          "start_ms": 115044,
-          "end_ms": 115241,
-          "start_frame": 3451,
-          "end_frame": 3457
+          "start_ms": 115085,
+          "end_ms": 115325,
+          "start_frame": 3453,
+          "end_frame": 3460
         },
         {
           "word": "fraction,",
-          "start_ms": 115241,
-          "end_ms": 116126,
-          "start_frame": 3457,
-          "end_frame": 3484
+          "start_ms": 115325,
+          "end_ms": 115725,
+          "start_frame": 3460,
+          "end_frame": 3472
         },
         {
           "word": "staying",
-          "start_ms": 116126,
-          "end_ms": 116814,
-          "start_frame": 3484,
-          "end_frame": 3504
+          "start_ms": 116845,
+          "end_ms": 116846,
+          "start_frame": 3505,
+          "end_frame": 3506
         },
         {
           "word": "trapped",
-          "start_ms": 116814,
-          "end_ms": 117502,
-          "start_frame": 3504,
-          "end_frame": 3525
+          "start_ms": 116845,
+          "end_ms": 117165,
+          "start_frame": 3505,
+          "end_frame": 3515
         },
         {
           "word": "far",
-          "start_ms": 117502,
-          "end_ms": 117797,
-          "start_frame": 3525,
-          "end_frame": 3534
+          "start_ms": 117165,
+          "end_ms": 117685,
+          "start_frame": 3515,
+          "end_frame": 3531
         },
         {
           "word": "above",
-          "start_ms": 117797,
-          "end_ms": 118288,
-          "start_frame": 3534,
-          "end_frame": 3549
+          "start_ms": 117685,
+          "end_ms": 118085,
+          "start_frame": 3531,
+          "end_frame": 3543
         },
         {
           "word": "pre-pandemic",
-          "start_ms": 118288,
-          "end_ms": 119467,
-          "start_frame": 3549,
-          "end_frame": 3584
+          "start_ms": 118085,
+          "end_ms": 118745,
+          "start_frame": 3543,
+          "end_frame": 3562
         },
         {
           "word": "levels.",
-          "start_ms": 119467,
-          "end_ms": 120155,
-          "start_frame": 3584,
-          "end_frame": 3605
+          "start_ms": 118745,
+          "end_ms": 119025,
+          "start_frame": 3562,
+          "end_frame": 3571
         }
       ]
     },
@@ -2577,210 +2577,210 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "paper_slide",
-          "resolved_frame": 3679,
+          "resolved_frame": 3642,
           "matched_word": "simple",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 400,
-      "start_frame": 3621,
+      "start_frame": 3590,
       "duration_frames": 287,
       "words": [
         {
           "word": "It",
-          "start_ms": 120685,
-          "end_ms": 120834,
-          "start_frame": 3621,
-          "end_frame": 3625
+          "start_ms": 119680,
+          "end_ms": 119760,
+          "start_frame": 3590,
+          "end_frame": 3593
         },
         {
           "word": "is",
-          "start_ms": 120834,
-          "end_ms": 120983,
-          "start_frame": 3625,
-          "end_frame": 3629
+          "start_ms": 119760,
+          "end_ms": 119880,
+          "start_frame": 3593,
+          "end_frame": 3596
         },
         {
           "word": "easy",
-          "start_ms": 120983,
-          "end_ms": 121280,
-          "start_frame": 3629,
-          "end_frame": 3638
+          "start_ms": 119880,
+          "end_ms": 120160,
+          "start_frame": 3596,
+          "end_frame": 3605
         },
         {
           "word": "to",
-          "start_ms": 121280,
-          "end_ms": 121429,
-          "start_frame": 3638,
-          "end_frame": 3643
+          "start_ms": 120160,
+          "end_ms": 120440,
+          "start_frame": 3605,
+          "end_frame": 3613
         },
         {
           "word": "chalk",
-          "start_ms": 121429,
-          "end_ms": 121801,
-          "start_frame": 3643,
-          "end_frame": 3654
+          "start_ms": 120440,
+          "end_ms": 120600,
+          "start_frame": 3613,
+          "end_frame": 3618
         },
         {
           "word": "all",
-          "start_ms": 121801,
-          "end_ms": 122024,
-          "start_frame": 3654,
-          "end_frame": 3661
+          "start_ms": 120600,
+          "end_ms": 120960,
+          "start_frame": 3618,
+          "end_frame": 3629
         },
         {
           "word": "of",
-          "start_ms": 122024,
-          "end_ms": 122173,
-          "start_frame": 3661,
-          "end_frame": 3665
+          "start_ms": 120960,
+          "end_ms": 121080,
+          "start_frame": 3629,
+          "end_frame": 3632
         },
         {
           "word": "this",
-          "start_ms": 122173,
-          "end_ms": 122470,
-          "start_frame": 3665,
-          "end_frame": 3674
+          "start_ms": 121080,
+          "end_ms": 121240,
+          "start_frame": 3632,
+          "end_frame": 3637
         },
         {
           "word": "up",
-          "start_ms": 122470,
-          "end_ms": 122619,
-          "start_frame": 3674,
-          "end_frame": 3679
+          "start_ms": 121240,
+          "end_ms": 121360,
+          "start_frame": 3637,
+          "end_frame": 3641
         },
         {
           "word": "to",
-          "start_ms": 122619,
-          "end_ms": 122768,
-          "start_frame": 3679,
-          "end_frame": 3683
+          "start_ms": 121360,
+          "end_ms": 121540,
+          "start_frame": 3641,
+          "end_frame": 3646
         },
         {
           "word": "simple",
-          "start_ms": 122768,
-          "end_ms": 123214,
-          "start_frame": 3683,
-          "end_frame": 3696
+          "start_ms": 121540,
+          "end_ms": 121800,
+          "start_frame": 3646,
+          "end_frame": 3654
         },
         {
           "word": "corporate",
-          "start_ms": 123214,
-          "end_ms": 123883,
-          "start_frame": 3696,
-          "end_frame": 3716
+          "start_ms": 121800,
+          "end_ms": 122320,
+          "start_frame": 3654,
+          "end_frame": 3670
         },
         {
           "word": "greed.",
-          "start_ms": 123883,
-          "end_ms": 124329,
-          "start_frame": 3716,
-          "end_frame": 3730
+          "start_ms": 122320,
+          "end_ms": 122700,
+          "start_frame": 3670,
+          "end_frame": 3681
         },
         {
           "word": "After",
-          "start_ms": 124329,
-          "end_ms": 124701,
-          "start_frame": 3730,
-          "end_frame": 3741
+          "start_ms": 123520,
+          "end_ms": 123640,
+          "start_frame": 3706,
+          "end_frame": 3709
         },
         {
           "word": "all,",
-          "start_ms": 124701,
-          "end_ms": 124998,
-          "start_frame": 3741,
-          "end_frame": 3750
+          "start_ms": 123640,
+          "end_ms": 123920,
+          "start_frame": 3709,
+          "end_frame": 3718
         },
         {
           "word": "millions",
-          "start_ms": 124998,
-          "end_ms": 125593,
-          "start_frame": 3750,
-          "end_frame": 3768
+          "start_ms": 124360,
+          "end_ms": 124840,
+          "start_frame": 3731,
+          "end_frame": 3745
         },
         {
           "word": "of",
-          "start_ms": 125593,
-          "end_ms": 125742,
-          "start_frame": 3768,
-          "end_frame": 3772
+          "start_ms": 124840,
+          "end_ms": 125040,
+          "start_frame": 3745,
+          "end_frame": 3751
         },
         {
           "word": "careful",
-          "start_ms": 125742,
-          "end_ms": 126262,
-          "start_frame": 3772,
-          "end_frame": 3788
+          "start_ms": 125040,
+          "end_ms": 125200,
+          "start_frame": 3751,
+          "end_frame": 3756
         },
         {
           "word": "drivers",
-          "start_ms": 126262,
-          "end_ms": 126782,
-          "start_frame": 3788,
-          "end_frame": 3803
+          "start_ms": 125200,
+          "end_ms": 125660,
+          "start_frame": 3756,
+          "end_frame": 3770
         },
         {
           "word": "are",
-          "start_ms": 126782,
-          "end_ms": 127005,
-          "start_frame": 3803,
-          "end_frame": 3810
+          "start_ms": 125660,
+          "end_ms": 125980,
+          "start_frame": 3770,
+          "end_frame": 3779
         },
         {
           "word": "paying",
-          "start_ms": 127005,
-          "end_ms": 127451,
-          "start_frame": 3810,
-          "end_frame": 3824
+          "start_ms": 125980,
+          "end_ms": 126140,
+          "start_frame": 3779,
+          "end_frame": 3784
         },
         {
           "word": "far",
-          "start_ms": 127451,
-          "end_ms": 127674,
-          "start_frame": 3824,
-          "end_frame": 3830
+          "start_ms": 126140,
+          "end_ms": 126580,
+          "start_frame": 3784,
+          "end_frame": 3797
         },
         {
           "word": "more",
-          "start_ms": 127674,
-          "end_ms": 127971,
-          "start_frame": 3830,
-          "end_frame": 3839
+          "start_ms": 126580,
+          "end_ms": 126920,
+          "start_frame": 3797,
+          "end_frame": 3808
         },
         {
           "word": "for",
-          "start_ms": 127971,
-          "end_ms": 128194,
-          "start_frame": 3839,
-          "end_frame": 3846
+          "start_ms": 126920,
+          "end_ms": 127240,
+          "start_frame": 3808,
+          "end_frame": 3817
         },
         {
           "word": "the",
-          "start_ms": 128194,
-          "end_ms": 128417,
-          "start_frame": 3846,
-          "end_frame": 3853
+          "start_ms": 127240,
+          "end_ms": 127360,
+          "start_frame": 3817,
+          "end_frame": 3821
         },
         {
           "word": "exact",
-          "start_ms": 128417,
-          "end_ms": 128789,
-          "start_frame": 3853,
-          "end_frame": 3864
+          "start_ms": 127360,
+          "end_ms": 127560,
+          "start_frame": 3821,
+          "end_frame": 3827
         },
         {
           "word": "same",
-          "start_ms": 128789,
-          "end_ms": 129086,
-          "start_frame": 3864,
-          "end_frame": 3873
+          "start_ms": 127560,
+          "end_ms": 128140,
+          "start_frame": 3827,
+          "end_frame": 3844
         },
         {
           "word": "coverage.",
-          "start_ms": 129086,
-          "end_ms": 129755,
-          "start_frame": 3873,
-          "end_frame": 3893
+          "start_ms": 128140,
+          "end_ms": 128580,
+          "start_frame": 3844,
+          "end_frame": 3857
         }
       ]
     },
@@ -2813,224 +2813,224 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "impact",
-          "resolved_frame": 3999,
+          "resolved_frame": 3955,
           "matched_word": "three",
           "match_status": "matched"
         }
       ],
       "pause_after_ms": 500,
-      "start_frame": 3907,
+      "start_frame": 3877,
       "duration_frames": 392,
       "words": [
         {
           "word": "But",
-          "start_ms": 130235,
-          "end_ms": 130463,
-          "start_frame": 3907,
-          "end_frame": 3914
+          "start_ms": 129230,
+          "end_ms": 129370,
+          "start_frame": 3877,
+          "end_frame": 3881
         },
         {
           "word": "follow",
-          "start_ms": 130463,
-          "end_ms": 130918,
-          "start_frame": 3914,
-          "end_frame": 3928
+          "start_ms": 129370,
+          "end_ms": 129710,
+          "start_frame": 3881,
+          "end_frame": 3891
         },
         {
           "word": "the",
-          "start_ms": 130918,
-          "end_ms": 131146,
-          "start_frame": 3928,
-          "end_frame": 3934
+          "start_ms": 129710,
+          "end_ms": 129890,
+          "start_frame": 3891,
+          "end_frame": 3897
         },
         {
           "word": "money",
-          "start_ms": 131146,
-          "end_ms": 131525,
-          "start_frame": 3934,
-          "end_frame": 3946
+          "start_ms": 129890,
+          "end_ms": 130110,
+          "start_frame": 3897,
+          "end_frame": 3903
         },
         {
           "word": "behind",
-          "start_ms": 131525,
-          "end_ms": 131980,
-          "start_frame": 3946,
-          "end_frame": 3959
+          "start_ms": 130110,
+          "end_ms": 130490,
+          "start_frame": 3903,
+          "end_frame": 3915
         },
         {
           "word": "that",
-          "start_ms": 131980,
-          "end_ms": 132284,
+          "start_ms": 130490,
+          "end_ms": 130690,
+          "start_frame": 3915,
+          "end_frame": 3921
+        },
+        {
+          "word": "renewal",
+          "start_ms": 130690,
+          "end_ms": 130890,
+          "start_frame": 3921,
+          "end_frame": 3927
+        },
+        {
+          "word": "bill,",
+          "start_ms": 130890,
+          "end_ms": 131250,
+          "start_frame": 3927,
+          "end_frame": 3938
+        },
+        {
+          "word": "and",
+          "start_ms": 131970,
+          "end_ms": 131971,
+          "start_frame": 3959,
+          "end_frame": 3960
+        },
+        {
+          "word": "three",
+          "start_ms": 131970,
+          "end_ms": 132290,
           "start_frame": 3959,
           "end_frame": 3969
         },
         {
-          "word": "renewal",
-          "start_ms": 132284,
-          "end_ms": 132815,
-          "start_frame": 3969,
-          "end_frame": 3984
-        },
-        {
-          "word": "bill,",
-          "start_ms": 132815,
-          "end_ms": 133194,
-          "start_frame": 3984,
-          "end_frame": 3996
-        },
-        {
-          "word": "and",
-          "start_ms": 133194,
-          "end_ms": 133422,
-          "start_frame": 3996,
-          "end_frame": 4003
-        },
-        {
-          "word": "three",
-          "start_ms": 133422,
-          "end_ms": 133801,
-          "start_frame": 4003,
-          "end_frame": 4014
-        },
-        {
           "word": "hidden",
-          "start_ms": 133801,
-          "end_ms": 134256,
-          "start_frame": 4014,
-          "end_frame": 4028
+          "start_ms": 132290,
+          "end_ms": 132610,
+          "start_frame": 3969,
+          "end_frame": 3978
         },
         {
           "word": "forces",
-          "start_ms": 134256,
-          "end_ms": 134711,
-          "start_frame": 4028,
-          "end_frame": 4041
+          "start_ms": 132610,
+          "end_ms": 132930,
+          "start_frame": 3978,
+          "end_frame": 3988
         },
         {
           "word": "emerge:",
-          "start_ms": 134711,
-          "end_ms": 135242,
-          "start_frame": 4041,
-          "end_frame": 4057
+          "start_ms": 132930,
+          "end_ms": 133330,
+          "start_frame": 3988,
+          "end_frame": 4000
         },
         {
           "word": "cars",
-          "start_ms": 135242,
-          "end_ms": 135546,
-          "start_frame": 4057,
-          "end_frame": 4066
+          "start_ms": 134150,
+          "end_ms": 134430,
+          "start_frame": 4024,
+          "end_frame": 4033
         },
         {
           "word": "built",
-          "start_ms": 135546,
-          "end_ms": 135925,
-          "start_frame": 4066,
-          "end_frame": 4078
+          "start_ms": 134430,
+          "end_ms": 134870,
+          "start_frame": 4033,
+          "end_frame": 4046
         },
         {
           "word": "to",
-          "start_ms": 135925,
-          "end_ms": 136077,
-          "start_frame": 4078,
-          "end_frame": 4082
+          "start_ms": 134870,
+          "end_ms": 135070,
+          "start_frame": 4046,
+          "end_frame": 4052
         },
         {
           "word": "total,",
-          "start_ms": 136077,
-          "end_ms": 136532,
-          "start_frame": 4082,
-          "end_frame": 4096
+          "start_ms": 135070,
+          "end_ms": 135310,
+          "start_frame": 4052,
+          "end_frame": 4059
         },
         {
           "word": "insurers",
-          "start_ms": 136532,
-          "end_ms": 137139,
-          "start_frame": 4096,
-          "end_frame": 4114
+          "start_ms": 136230,
+          "end_ms": 136231,
+          "start_frame": 4087,
+          "end_frame": 4088
         },
         {
           "word": "bleeding",
-          "start_ms": 137139,
-          "end_ms": 137746,
-          "start_frame": 4114,
-          "end_frame": 4132
+          "start_ms": 136230,
+          "end_ms": 136730,
+          "start_frame": 4087,
+          "end_frame": 4102
         },
         {
           "word": "cash,",
-          "start_ms": 137746,
-          "end_ms": 138125,
-          "start_frame": 4132,
-          "end_frame": 4144
+          "start_ms": 136730,
+          "end_ms": 137210,
+          "start_frame": 4102,
+          "end_frame": 4116
         },
         {
           "word": "and",
-          "start_ms": 138125,
-          "end_ms": 138353,
-          "start_frame": 4144,
-          "end_frame": 4151
+          "start_ms": 137930,
+          "end_ms": 138030,
+          "start_frame": 4138,
+          "end_frame": 4141
         },
         {
           "word": "a",
-          "start_ms": 138353,
-          "end_ms": 138505,
-          "start_frame": 4151,
-          "end_frame": 4155
+          "start_ms": 138030,
+          "end_ms": 138110,
+          "start_frame": 4141,
+          "end_frame": 4143
         },
         {
           "word": "rising",
-          "start_ms": 138505,
-          "end_ms": 138960,
-          "start_frame": 4155,
-          "end_frame": 4169
+          "start_ms": 138110,
+          "end_ms": 138490,
+          "start_frame": 4143,
+          "end_frame": 4155
         },
         {
           "word": "courtroom",
-          "start_ms": 138960,
-          "end_ms": 139643,
-          "start_frame": 4169,
-          "end_frame": 4189
+          "start_ms": 138490,
+          "end_ms": 138870,
+          "start_frame": 4155,
+          "end_frame": 4166
         },
         {
           "word": "tab",
-          "start_ms": 139643,
-          "end_ms": 139871,
-          "start_frame": 4189,
-          "end_frame": 4196
+          "start_ms": 138870,
+          "end_ms": 139410,
+          "start_frame": 4166,
+          "end_frame": 4182
         },
         {
           "word": "landing",
-          "start_ms": 139871,
-          "end_ms": 140402,
-          "start_frame": 4196,
-          "end_frame": 4212
+          "start_ms": 139410,
+          "end_ms": 139790,
+          "start_frame": 4182,
+          "end_frame": 4194
         },
         {
           "word": "right",
-          "start_ms": 140402,
-          "end_ms": 140781,
-          "start_frame": 4212,
-          "end_frame": 4223
+          "start_ms": 139790,
+          "end_ms": 140170,
+          "start_frame": 4194,
+          "end_frame": 4205
         },
         {
           "word": "in",
-          "start_ms": 140781,
-          "end_ms": 140933,
-          "start_frame": 4223,
-          "end_frame": 4228
+          "start_ms": 140170,
+          "end_ms": 140370,
+          "start_frame": 4205,
+          "end_frame": 4211
         },
         {
           "word": "your",
-          "start_ms": 140933,
-          "end_ms": 141237,
-          "start_frame": 4228,
-          "end_frame": 4237
+          "start_ms": 140370,
+          "end_ms": 140470,
+          "start_frame": 4211,
+          "end_frame": 4214
         },
         {
           "word": "driveway.",
-          "start_ms": 141237,
-          "end_ms": 141920,
-          "start_frame": 4237,
-          "end_frame": 4258
+          "start_ms": 140470,
+          "end_ms": 140710,
+          "start_frame": 4214,
+          "end_frame": 4221
         }
       ]
     }

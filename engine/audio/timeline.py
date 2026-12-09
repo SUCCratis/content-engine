@@ -14,6 +14,11 @@ from engine.audio.cue_aligner import align_storyboard_cues
 from engine.models import Beat, ChannelAudio, Storyboard, WordTiming
 
 
+# Bump when word_aligner changes what it does to a clip, so cached clips are re-processed once.
+# 2: trims unscripted speech after the last script word.
+ALIGN_VERSION = 2
+
+
 def _beat_cache_key(provider_name: str, channel_audio: ChannelAudio, text: str) -> str:
     if provider_name == "elevenlabs":
         voice = channel_audio.elevenlabs_voice_id
@@ -43,11 +48,23 @@ def synthesize_beat_cached(
         output_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(cached_mp3, output_path)
         meta = json.loads(cached_meta.read_text(encoding="utf-8"))
+        duration_ms = int(meta["duration_ms"])
         words = [WordTiming.model_validate(w) for w in meta.get("words", [])]
+        source = meta.get("timing_source", "native")
+        # Clips cached before the current alignment pass (estimated timings, or aligned
+        # before unscripted-tail trimming existed) are re-processed from the cached audio:
+        # no new TTS call, and the result is written back so it happens once per clip.
+        if provider.word_aligner is not None and (
+            source != "aligned" or meta.get("align_version") != ALIGN_VERSION
+        ):
+            words, source, duration_ms = provider.timed_words(text, cached_mp3, duration_ms)
+            shutil.copy2(cached_mp3, output_path)  # the cached clip may have been trimmed
+            _write_cache_meta(cached_meta, duration_ms, words, source)
         return SynthesizedBeat(
             audio_path=output_path,
-            duration_ms=int(meta["duration_ms"]),
+            duration_ms=duration_ms,
             words=words,
+            timing_source=source,
         )
 
     synth = provider.synthesize_beat(
@@ -56,17 +73,25 @@ def synthesize_beat_cached(
         channel_audio=channel_audio,
     )
     shutil.copy2(output_path, cached_mp3)
-    cached_meta.write_text(
+    _write_cache_meta(cached_meta, synth.duration_ms, synth.words, synth.timing_source)
+    return synth
+
+
+def _write_cache_meta(
+    path: Path, duration_ms: int, words: list[WordTiming], timing_source: str
+) -> None:
+    path.write_text(
         json.dumps(
             {
-                "duration_ms": synth.duration_ms,
-                "words": [w.model_dump(mode="json") for w in synth.words],
+                "duration_ms": duration_ms,
+                "timing_source": timing_source,
+                "align_version": ALIGN_VERSION if timing_source == "aligned" else None,
+                "words": [w.model_dump(mode="json") for w in words],
             },
             indent=2,
         ),
         encoding="utf-8",
     )
-    return synth
 
 
 def _create_silence_mp3(out_path: Path, duration_ms: int) -> None:

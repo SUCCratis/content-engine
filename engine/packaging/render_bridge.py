@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -29,6 +30,51 @@ def _run_remotion(cmd: list[str], cwd: Path) -> None:
         raise RuntimeError(
             f"Remotion command failed ({res.returncode}): {' '.join(cmd)}\n"
             f"STDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
+        )
+
+
+_PROGRESS_RE = re.compile(r"\b(Rendered|Encoded|Stitched)\s+(\d+)\s*/\s*(\d+)", re.IGNORECASE)
+
+
+def _run_remotion_with_progress(cmd: list[str], cwd: Path, label: str) -> None:
+    """Run `remotion render`, streaming its "Rendered N/M" / "Encoded N/M" lines into a progress bar."""
+    from collections import deque
+
+    from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
+
+    tail: deque[str] = deque(maxlen=60)  # kept for the error message
+    proc = subprocess.Popen(
+        cmd, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace", bufsize=1,
+    )
+    columns = (
+        TextColumn("[bold]{task.description}"), BarColumn(), MofNCompleteColumn(),
+        TextColumn("frames"), TimeElapsedColumn(), TimeRemainingColumn(),
+    )
+    with Progress(*columns) as progress:
+        tasks: dict[str, int] = {}
+        buf = ""
+        assert proc.stdout is not None
+        while True:
+            ch = proc.stdout.read(1)
+            if not ch:
+                break
+            if ch not in "\r\n":
+                buf += ch
+                continue
+            line, buf = buf.strip(), ""
+            if not line:
+                continue
+            tail.append(line)
+            m = _PROGRESS_RE.search(line)
+            if m:
+                phase, done, total = m.group(1).capitalize(), int(m.group(2)), int(m.group(3))
+                if phase not in tasks:
+                    tasks[phase] = progress.add_task(f"{label}: {phase.lower()}", total=total)
+                progress.update(tasks[phase], completed=done, total=total)
+    if proc.wait() != 0:
+        raise RuntimeError(
+            f"Remotion command failed ({proc.returncode}): {' '.join(cmd)}\n" + "\n".join(tail)
         )
 
 
@@ -326,7 +372,7 @@ def render_final_video(
     )
 
     npx = _resolve_npx()
-    _run_remotion(
+    _run_remotion_with_progress(
         [
             npx,
             "remotion",
@@ -338,6 +384,7 @@ def render_final_video(
             "--overwrite",
         ],
         cwd=settings.renderer_dir,
+        label="Render",
     )
     return final_mp4_path
 

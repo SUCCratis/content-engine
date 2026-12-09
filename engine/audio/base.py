@@ -6,6 +6,7 @@ import subprocess
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from engine.config import EngineSettings
 from engine.models import ChannelAudio, WordTiming
@@ -18,6 +19,9 @@ class SynthesizedBeat:
     audio_path: Path
     duration_ms: int
     words: list[WordTiming]
+    # "native" (TTS returned timestamps), "aligned" (measured by the word aligner),
+    # or "proportional" (estimated; the beat cache re-aligns these once an aligner exists).
+    timing_source: str = "native"
 
 
 def probe_duration_ms(media_path: Path) -> int:
@@ -59,6 +63,36 @@ class AudioProvider(ABC):
     """Abstract voice synthesis / alignment provider."""
 
     name: str = "base"
+    # Set by get_audio_provider for providers whose TTS returns no word timestamps.
+    word_aligner: Any = None
+
+    def timed_words(
+        self, text: str, audio_path: Path, duration_ms: int
+    ) -> tuple[list[WordTiming], str, int]:
+        """Word timings and the clip's (possibly shortened) duration.
+
+        With an aligner, timings are measured, and any unscripted speech the voice
+        added after the last script word is cut from `audio_path` in place.
+        Without one, timings are proportional estimates and the audio is untouched.
+        """
+        if self.word_aligner is not None:
+            words = self.word_aligner.align(text, audio_path, duration_ms)
+            if words is not None:
+                from engine.audio.word_aligner import _db_track, find_unscripted_tail, trim_audio
+
+                cut_ms = find_unscripted_tail(_db_track(audio_path), words[-1].end_ms)
+                if cut_ms is not None and cut_ms < duration_ms:
+                    print(
+                        f"    Trimmed {(duration_ms - cut_ms) / 1000:.1f}s of unscripted speech "
+                        f"after the script in {audio_path.name}"
+                    )
+                    trim_audio(audio_path, cut_ms)
+                    duration_ms = probe_duration_ms(audio_path)
+                    words = [
+                        w.model_copy(update={"end_ms": min(w.end_ms, duration_ms)}) for w in words
+                    ]
+                return words, "aligned", duration_ms
+        return proportional_word_timings(text, duration_ms), "proportional", duration_ms
 
     @abstractmethod
     def synthesize_beat(
@@ -72,6 +106,35 @@ class AudioProvider(ABC):
 
 class AudioProviderConfigError(RuntimeError):
     """AUDIO_PROVIDER names a provider whose required setting is missing or unknown."""
+
+
+_warned_no_aligner = False
+
+
+def get_word_aligner(settings: EngineSettings):
+    """WORD_ALIGNER: auto (Whisper if installed) | whisper (required) | off (proportional timing)."""
+    global _warned_no_aligner
+    from engine.audio.word_aligner import WhisperWordAligner, faster_whisper_available
+
+    mode = (settings.word_aligner or "auto").strip().lower()
+    if mode == "off":
+        return None
+    if mode not in {"auto", "whisper"}:
+        raise AudioProviderConfigError(f"Unknown WORD_ALIGNER={mode!r}. Use auto | whisper | off.")
+    if not faster_whisper_available():
+        if mode == "whisper":
+            raise AudioProviderConfigError(
+                "WORD_ALIGNER=whisper but faster-whisper is not installed. "
+                "Run: uv sync --extra dev --extra align"
+            )
+        if not _warned_no_aligner:
+            _warned_no_aligner = True
+            print(
+                "WARNING: faster-whisper not installed; word timings for this voice are estimated, "
+                "so cues may drift. Install with: uv sync --extra dev --extra align"
+            )
+        return None
+    return WhisperWordAligner(model_size=settings.whisper_model, device=settings.whisper_device)
 
 
 def get_audio_provider(settings: EngineSettings) -> AudioProvider:
@@ -101,17 +164,21 @@ def get_audio_provider(settings: EngineSettings) -> AudioProvider:
     if kind == "gemini_tts":
         from engine.audio.gemini_tts_provider import GeminiTTSProvider
 
-        return GeminiTTSProvider(
+        provider: AudioProvider = GeminiTTSProvider(
             api_key=_require(
                 settings.gemini_tts_api_key or settings.gemini_api_key,
                 "GEMINI_TTS_API_KEY (or GEMINI_API_KEY)",
             ),
             model=settings.gemini_tts_model,
         )
+        provider.word_aligner = get_word_aligner(settings)
+        return provider
     if kind == "local_file":
-        return LocalFileAudioProvider(
+        provider = LocalFileAudioProvider(
             source_path=Path(_require(settings.local_audio_path, "LOCAL_AUDIO_PATH"))
         )
+        provider.word_aligner = get_word_aligner(settings)
+        return provider
     raise AudioProviderConfigError(
         f"Unknown AUDIO_PROVIDER={kind!r}. Use edge_tts | elevenlabs | gemini_tts | local_file."
     )

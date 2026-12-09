@@ -10,7 +10,6 @@ from engine.audio.base import (
     AudioProvider,
     SynthesizedBeat,
     probe_duration_ms,
-    proportional_word_timings,
 )
 from engine.models import ChannelAudio
 
@@ -51,8 +50,10 @@ class LocalFileAudioProvider(AudioProvider):
             )
 
         duration_ms = probe_duration_ms(output_path)
+        words, source, duration_ms = self.timed_words(text, output_path, duration_ms)
         return SynthesizedBeat(
             audio_path=output_path,
             duration_ms=duration_ms,
-            words=proportional_word_timings(text, duration_ms),
+            words=words,
+            timing_source=source,
         )
