@@ -4,7 +4,11 @@
 Milestone 3B + Producer Task Sheet + Gemini TTS + Whisper word alignment — committed. Episode 1 (auto-insurance-m3a, chapter 1) audio is final; visuals wait on producer assets.
 
 ## Verified Working
-- `uv run pytest -v`: 35/35 passing (pipeline suite, `tests/test_gemini_tts.py`, `tests/test_word_aligner.py`).
+- `uv run pytest -v`: 39/39 passing (pipeline suite, `tests/test_gemini_tts.py`, `tests/test_word_aligner.py`, `tests/test_render_lock.py`).
+- GitHub: private repo `SUCCratis/content-engine`, `main` tracks `origin/main`.
+- Pre-render lock check (`ensure_output_replaceable` in `render_bridge.py`): if `final/video_16x9.mp4` is open in a player, the run fails immediately (before the audio/preview stages) with a clear message instead of an EPERM after the full render.
+- Empty Gemini TTS responses (no candidates/parts) are retried with backoff; after the last retry, `EmptyTTSResponse` names the finish reason.
+- `.gitattributes`: LF everywhere (CRLF for .ps1/.bat/.cmd), media marked binary; no more line-ending warnings.
 - `cd renderer; npx tsc --noEmit`: 0 errors (last checked before the aligner work; no renderer TS changes since).
 - `AUDIO_PROVIDER=gemini_tts`; key from `GEMINI_TTS_API_KEY`, falling back to `GEMINI_API_KEY`. Every cleanup rule is explained in `docs/audio-gemini-tts.md`.
 - `get_audio_provider()` never silently falls back to Edge-TTS (missing key/path or unknown provider raises `AudioProviderConfigError`); built only inside the `audio` stage. Audio stage uses the live channel YAML voice.
@@ -15,12 +19,8 @@ Milestone 3B + Producer Task Sheet + Gemini TTS + Whisper word alignment — com
 - Final video: `episodes/auto-insurance-m3a/final/video_16x9.mp4`, 142.3 s, 4,269 frames.
 
 ## Broken / Open Issues
-- Render fails at the last step with `EPERM ... rename` when `final/video_16x9.mp4` is open in a player (MPC-BE holds it until fully quit). Should be detected before rendering.
 - `align` extra pins `onnxruntime<1.24` on Python 3.10 (no cp310 wheels after that).
 - AGENTS.md lost the earlier handoff/hygiene rules (since 982a095). Confirm whether intentional.
-- Gemini response with `candidates=None` raises `TypeError` and is not retried.
-- `YOUR_TASKS.md` hero filenames render as `` `assets/b01_hook.mp4 (or .png)` ``.
-- No `.gitattributes`: LF/CRLF warnings on every commit.
 
 ## Next Concrete Task
-Producer: drop the 6 assets from `episodes/auto-insurance-m3a/YOUR_TASKS.md` into `assets/`, then `uv run python -m engine run episodes/auto-insurance-m3a --from previews --to render --demo-llm --no-open`. Engine: pre-render lock check for the final MP4, then the small fixes above.
+Producer: drop the 6 assets from `episodes/auto-insurance-m3a/YOUR_TASKS.md` into `assets/`, then `uv run python -m engine run episodes/auto-insurance-m3a --from previews --to render --demo-llm --no-open`. Engine: chapter 2+ so one run produces the full ~7-minute episode; then a `tech_shift` episode.

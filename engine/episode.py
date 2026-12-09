@@ -38,7 +38,11 @@ from engine.narrative import (
     write_script_md,
     write_task_sheet_md,
 )
-from engine.packaging.render_bridge import render_final_video, render_previews
+from engine.packaging.render_bridge import (
+    ensure_output_replaceable,
+    render_final_video,
+    render_previews,
+)
 from engine.research import research_and_verify
 from engine.router import load_channels
 
@@ -191,6 +195,10 @@ def run_episode_stages(
     )
 
     result_artifacts: dict[str, Any] = {"episode_dir": ep_dir}
+
+    # Check up front so a locked video fails now, not after the audio/preview stages.
+    if "render" in STAGES[i_start : i_end + 1]:
+        ensure_output_replaceable(ep_dir / "final" / "video_16x9.mp4")
 
     for stage in STAGES[i_start : i_end + 1]:
         console.print(f"[bold cyan]>>> Stage: {stage}[/bold cyan] ({slug})")

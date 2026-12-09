@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -76,6 +77,32 @@ def _run_remotion_with_progress(cmd: list[str], cwd: Path, label: str) -> None:
         raise RuntimeError(
             f"Remotion command failed ({proc.returncode}): {' '.join(cmd)}\n" + "\n".join(tail)
         )
+
+
+class OutputFileLockedError(RuntimeError):
+    """The output video is held open by another program (typically a video player)."""
+
+
+def ensure_output_replaceable(path: Path) -> None:
+    """Fail fast if `path` can't be replaced, before spending minutes on a render.
+
+    Remotion writes to a temp file and renames it over the output at the very end.
+    On Windows a player that has the old video open blocks that rename (EPERM), so
+    the whole render is lost at the last step. Renaming the file away and back is
+    the same operation, done up front.
+    """
+    path = Path(path)
+    if not path.exists():
+        return
+    probe = path.with_name(path.name + ".lockcheck")
+    try:
+        os.replace(path, probe)
+    except PermissionError as exc:
+        raise OutputFileLockedError(
+            f"{path} is open in another program (probably a video player). "
+            "Close it there (in MPC-BE, quit the app; closing the tab isn't enough) and re-run."
+        ) from exc
+    os.replace(probe, path)
 
 
 def stage_custom_scenes(custom_dir: Path | None, renderer_dir: Path) -> list[str]:
@@ -360,6 +387,7 @@ def render_final_video(
     """Render final 1920x1080 H.264 MP4 (only after previews & hard lint pass)."""
     final_mp4_path = Path(final_mp4_path)
     final_mp4_path.parent.mkdir(parents=True, exist_ok=True)
+    ensure_output_replaceable(final_mp4_path)
 
     _, props_path = _prepare_staged_props(
         settings=settings,

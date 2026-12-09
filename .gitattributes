@@ -1,0 +1,19 @@
+# Normalise line endings: LF in the repo and in working copies on every OS.
+# (Stops Git's "LF will be replaced by CRLF" warnings on Windows.)
+* text=auto eol=lf
+
+# PowerShell/batch scripts keep CRLF for Windows tools.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary media never gets line-ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp4 binary
+*.mov binary
+*.webm binary
+*.mp3 binary
+*.wav binary

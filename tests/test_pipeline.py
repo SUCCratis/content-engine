@@ -785,7 +785,7 @@ def test_your_tasks_sheet_zero_bloat_hex_stripping_and_checkbox_flip(tmp_path: P
     # 3. Initial checkboxes unchecked
     assert "Status:** 0/2 beat assets ready | Thumbnail: missing" in md1
     assert "- [ ] **`assets/b04_clip.png`**" in md1
-    assert "- [ ] **`assets/b01_hook_hero.mp4 (or .png)`**" in md1
+    assert "- [ ] **`assets/b01_hook_hero.mp4`** (or `.png` / `.mov` / `.webm`)" in md1
 
     # 4. Drop dummy assets and verify checkbox + counts flip automatically
     (ep_dir / "assets" / "b04_clip.png").write_bytes(b"PNG")
@@ -794,4 +794,4 @@ def test_your_tasks_sheet_zero_bloat_hex_stripping_and_checkbox_flip(tmp_path: P
     md2 = s2.out_path.read_text(encoding="utf-8")
     assert "Status:** 1/2 beat assets ready | Thumbnail: ready" in md2
     assert "- [x] **`assets/b04_clip.png`**" in md2
-    assert "- [ ] **`assets/b01_hook_hero.mp4 (or .png)`**" in md2
+    assert "- [ ] **`assets/b01_hook_hero.mp4`** (or `.png` / `.mov` / `.webm`)" in md2

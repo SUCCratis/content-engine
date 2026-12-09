@@ -202,3 +202,44 @@ def test_unknown_provider_fails_and_edge_default_still_works() -> None:
         get_audio_provider(_settings(audio_provider="gemini-tts"))
     assert get_audio_provider(_settings(audio_provider="edge_tts")).name == "edge_tts"
     assert get_audio_provider(_settings(audio_provider="")).name == "edge_tts"
+
+
+def test_empty_response_is_retried_then_succeeds(monkeypatch) -> None:
+    import engine.audio.gemini_tts_provider as mod
+
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    good = _FakeModels(b"\x00\x01" * 10)
+    responses = [
+        SimpleNamespace(candidates=None),  # no candidates at all
+        SimpleNamespace(candidates=[SimpleNamespace(content=None, finish_reason="OTHER")]),
+    ]
+
+    class _Flaky:
+        def generate_content(self, model, contents, config):
+            return responses.pop(0) if responses else good.generate_content(model, contents, config)
+
+    provider = GeminiTTSProvider.__new__(GeminiTTSProvider)
+    provider.model, provider.max_retries = "m", 4
+    provider._client = SimpleNamespace(models=_Flaky())
+    pcm, rate = provider._generate_pcm("Hello.", "Charon")
+    assert pcm == b"\x00\x01" * 10 and rate == 24000
+
+
+def test_empty_response_gives_up_with_clear_error(monkeypatch) -> None:
+    import engine.audio.gemini_tts_provider as mod
+
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+
+    class _AlwaysEmpty:
+        calls = 0
+
+        def generate_content(self, model, contents, config):
+            _AlwaysEmpty.calls += 1
+            return SimpleNamespace(candidates=[])
+
+    provider = GeminiTTSProvider.__new__(GeminiTTSProvider)
+    provider.model, provider.max_retries = "m", 2
+    provider._client = SimpleNamespace(models=_AlwaysEmpty())
+    with pytest.raises(mod.EmptyTTSResponse, match="no audio data"):
+        provider._generate_pcm("Hello.", "Charon")
+    assert _AlwaysEmpty.calls == 3

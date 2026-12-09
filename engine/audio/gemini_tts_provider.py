@@ -158,6 +158,23 @@ def pcm_to_mp3(pcm: bytes, rate: int, output_path: Path) -> None:
     subprocess.run(cmd, input=pcm, capture_output=True, check=True)
 
 
+class EmptyTTSResponse(RuntimeError):
+    """Gemini answered without audio (no candidates/parts). Usually transient, so it is retried."""
+
+
+def _extract_audio(resp) -> tuple[bytes, int]:
+    """The first inline audio blob in a response; EmptyTTSResponse if there is none."""
+    candidates = getattr(resp, "candidates", None) or []
+    for cand in candidates:
+        content = getattr(cand, "content", None)
+        for part in getattr(content, "parts", None) or []:
+            blob = getattr(part, "inline_data", None)
+            if blob is not None and blob.data:
+                return blob.data, _pcm_rate(blob.mime_type)
+    reason = getattr(candidates[0], "finish_reason", None) if candidates else "no candidates"
+    raise EmptyTTSResponse(f"Gemini TTS returned no audio data (finish_reason: {reason})")
+
+
 class GeminiTTSProvider(AudioProvider):
     """Synthesizes narration with Gemini native TTS (prebuilt voices + natural-language style)."""
 
@@ -188,13 +205,10 @@ class GeminiTTSProvider(AudioProvider):
                 resp = self._client.models.generate_content(
                     model=self.model, contents=prompt, config=config
                 )
-                for part in resp.candidates[0].content.parts:
-                    blob = getattr(part, "inline_data", None)
-                    if blob is not None and blob.data:
-                        return blob.data, _pcm_rate(blob.mime_type)
-                raise RuntimeError("Gemini TTS returned no audio data")
+                return _extract_audio(resp)
             except Exception as exc:  # noqa: BLE001 - SDK raises varied error types
-                if attempt >= self.max_retries or not any(t in str(exc) for t in _RETRYABLE):
+                retryable = isinstance(exc, EmptyTTSResponse) or any(t in str(exc) for t in _RETRYABLE)
+                if attempt >= self.max_retries or not retryable:
                     raise
                 time.sleep(delay)
                 delay *= 2

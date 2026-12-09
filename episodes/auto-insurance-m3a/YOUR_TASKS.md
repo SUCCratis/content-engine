@@ -22,12 +22,12 @@
 
 ## 2. Blender / Hero Visuals (`media_or_3d_hero`)
 
-- [ ] **`assets/b01_hook.mp4 (or .png)`**
+- [ ] **`assets/b01_hook.mp4`** (or `.png` / `.mov` / `.webm`)
   - **Export specs:** `1920x1080 | 30fps | ~12s | muted`
   - **Shot:** Daylight overhead editorial photograph showing a paper auto insurance renewal bill beside car keys, with subtle newsprint grain and a crimson ink underline circling the new monthly total.
   - **Plays over line:** "You have no speeding tickets, no fender-benders, and the exact same car sitting in your driveway. Yet you tear open your six-month insurance renewal, and the bill is hundreds of dollars higher."
 
-- [ ] **`assets/b12_bridge.mp4 (or .png)`**
+- [ ] **`assets/b12_bridge.mp4`** (or `.png` / `.mov` / `.webm`)
   - **Export specs:** `1920x1080 | 30fps | ~13s | muted`
   - **Shot:** Ink cutaway editorial illustration on warm paper divided into three clean vertical panels by thin divider rules: a damaged car bumper accented in ochre, a red-ink insurer ledger, and a courtroom gavel in blue.
   - **Plays over line:** "But follow the money behind that renewal bill, and three hidden forces emerge: cars built to total, insurers bleeding cash, and a rising courtroom tab landing right in your driveway."

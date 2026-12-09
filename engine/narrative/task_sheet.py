@@ -151,7 +151,7 @@ def scan_task_assets(storyboard: Storyboard, ep_dir: Path) -> TaskSheetSummary:
                     beat_id=b.id,
                     headline=b.headline,
                     shot_type=b.shot_type,
-                    expected_rel_path=f"assets/{b.id}.mp4 (or .png)",
+                    expected_rel_path=f"assets/{b.id}.mp4",
                     actual_rel_path=f"assets/{found.name}" if found else None,
                     ready=found is not None,
                     duration_sec=dur_s,
@@ -242,8 +242,11 @@ def write_task_sheet_md(storyboard: Storyboard, ep_dir: Path) -> TaskSheetSummar
     else:
         for item in summary.heroes:
             box = "[x]" if item.ready else "[ ]"
-            file_shown = item.actual_rel_path or item.expected_rel_path
-            lines.append(f"- {box} **`{file_shown}`**")
+            if item.actual_rel_path:
+                lines.append(f"- {box} **`{item.actual_rel_path}`**")
+            else:
+                # Keep the path copy-pasteable; alternatives go outside the code span.
+                lines.append(f"- {box} **`{item.expected_rel_path}`** (or `.png` / `.mov` / `.webm`)")
             lines.append(
                 f"  - **Export specs:** `1920x1080 | {storyboard.fps}fps | ~{item.duration_sec:.0f}s | muted`"
             )
