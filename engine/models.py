@@ -1,0 +1,362 @@
+"""Strict Pydantic v2 data contracts with per-claim provenance and documentary shotlist types."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+
+class VisualComponentType(str, Enum):
+    """Print Editorial Remotion visual primitives + escape hatches."""
+
+    EDITORIAL_HOOK = "EditorialHook"
+    STAT_CALLOUT = "StatCallout"
+    MULTI_SERIES_CHART = "MultiSeriesChart"
+    RANKED_BAR_BREAKDOWN = "RankedBarBreakdown"
+    SPLIT_LEDGER_COMPARISON = "SplitLedgerComparison"
+    EDITORIAL_CLIPPING = "EditorialClipping"
+    MEDIA_OR_3D_HERO = "MediaOr3DHero"
+    EDITORIAL_ARTIFACT = "EditorialArtifact"
+    CUSTOM_SCENE = "CustomScene"
+
+
+class ShotType(str, Enum):
+    """Fine-grained 4-7s documentary shotlist archetypes."""
+
+    DATA_CHART = "data_chart"
+    STAT_CALLOUT = "stat_callout"
+    EDITORIAL_CLIPPING = "editorial_clipping"
+    MEDIA_OR_3D_HERO = "media_or_3d_hero"
+
+
+class SfxCue(str, Enum):
+    """Restrained procedural SFX cues stored under renderer/public/sfx/."""
+
+    WHOOSH = "whoosh"
+    POP = "pop"
+    TICK = "tick"
+    RISER = "riser"
+    IMPACT = "impact"
+    PAPER_SLIDE = "paper_slide"
+    SOFT_CLICK = "soft_click"
+    THUD = "thud"
+
+
+class ChannelTheme(BaseModel):
+    """Semantic editorial brand tokens applied dynamically by the Remotion renderer."""
+
+    preset: Literal["print_editorial", "terminal_dark"] = "print_editorial"
+    bg: str = "#F4F1EA"
+    surface: str = "#EAE4D7"
+    ink: str = "#1A1918"
+    muted: str = "#6B665E"
+    rule: str = "#CFC8B8"
+    positive: str = "#1B6B46"
+    danger: str = "#C62E24"
+    warning: str = "#B87314"
+    highlight: str = "#1D4ED8"
+    font_serif: str = "Newsreader"
+    font_sans: str = "DM Sans"
+    font_mono: str = "IBM Plex Mono"
+    paper_grain: bool = True
+
+
+class ChannelAudio(BaseModel):
+    """Narration voice, cue lead-in, and real music ducking config for a channel."""
+
+    edge_voice: str = "en-US-AndrewNeural"
+    elevenlabs_voice_id: str = "pNInz6obpgDQGcFmaJgB"
+    rate: str = "+2%"
+    music_track_path: str = ""
+    music_duck_volume: float = 0.06
+    music_pause_volume: float = 0.16
+    sfx_intensity: float = 0.15
+    cue_lead_ms: int = -150
+
+
+class ChannelRouting(BaseModel):
+    """Semantic matching rules and RPM guardrails for routing trends."""
+
+    min_rpm: float = 10.0
+    similarity_threshold: float = 0.22
+    anchor_topics: list[str] = Field(default_factory=list)
+    blocked_topics: list[str] = Field(default_factory=list)
+
+
+class ChannelProfile(BaseModel):
+    """Declarative Channel Character loaded from channels/*.yaml."""
+
+    slug: str
+    name: str
+    tagline: str
+    editorial_lens: str
+    tone: str
+    target_audience: str
+    routing: ChannelRouting
+    theme: ChannelTheme = Field(default_factory=ChannelTheme)
+    audio: ChannelAudio = Field(default_factory=ChannelAudio)
+
+
+class RawSignal(BaseModel):
+    """Unscored signal collected from a live public trend source."""
+
+    signal_id: str
+    source: str
+    title: str
+    summary: str = ""
+    url: str = ""
+    raw_velocity: float = 1.0
+    outlier_ratio: float = 1.0
+    data_verifiability: float = 0.7
+    saturation_score: float = 0.5
+    tags: list[str] = Field(default_factory=list)
+    collected_at: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+
+
+class Opportunity(BaseModel):
+    """Scored content opportunity evaluated on traction and view-to-pay ratio."""
+
+    id: str
+    source: str
+    title: str
+    angle: str
+    summary: str = ""
+    url: str = ""
+    velocity_score: float
+    outlier_ratio: float
+    estimated_rpm: float
+    data_verifiability: float
+    saturation_score: float
+    composite_score: float
+    tags: list[str] = Field(default_factory=list)
+    collected_at: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+
+
+class RoutingDecision(BaseModel):
+    """Outcome of routing an Opportunity against active Channel Characters."""
+
+    opportunity_id: str
+    opportunity_title: str
+    status: Literal["matched_channel", "incubated", "rejected"]
+    channel_slug: str | None = None
+    similarity: float = 0.0
+    cluster_id: str | None = None
+    reason: str = ""
+
+
+class MetricValue(BaseModel):
+    """Strict 4-field metric separation with mandatory per-metric provenance."""
+
+    value: float
+    display_unit: str = ""
+    display_text: str
+    spoken_text: str
+    axis_subtitle: str = ""
+    source_name: str = ""
+    source_url: str = ""
+    dataset_or_date: str = ""
+
+
+class FactItem(BaseModel):
+    """Single verifiable numeric or documentary claim with per-claim provenance."""
+
+    id: str
+    claim: str
+    value: float | str
+    unit: str = ""
+    source_name: str
+    source_url: str = ""
+    dataset_or_date: str = ""
+    verified_by_code: bool = False
+
+
+class CitedSource(BaseModel):
+    """Retrieved external web/industry source from live Search Grounding."""
+
+    id: str
+    title: str
+    publisher: str
+    url: str
+    date: str = ""
+    key_findings: list[str] = Field(default_factory=list)
+
+
+class MechanismNode(BaseModel):
+    """Concrete causal mechanism grounded in a specific cited source or dataset."""
+
+    id: str
+    title: str
+    summary: str
+    named_entities: list[str] = Field(default_factory=list)
+    key_stat: str = ""
+    source_name: str
+    source_url: str
+    dataset_or_date: str = ""
+
+
+class ChartSeries(BaseModel):
+    """Structured dataset series with per-series provenance and computed CAGR/delta."""
+
+    id: str
+    title: str
+    series_id: str = ""
+    provider: str = ""
+    x_label: str = ""
+    y_label: str = ""
+    unit: str = ""
+    labels: list[str]
+    values: list[float]
+    secondary_label: str | None = None
+    secondary_unit: str = ""
+    secondary_values: list[float] | None = None
+    threshold_label: str | None = None
+    threshold_index: int | None = None
+    shared_axis: bool = False
+    rebased_to_100: bool = False
+    axis_subtitle: str = ""
+    total_pct_change: float | None = None
+    cagr_pct: float | None = None
+    source_name: str = ""
+    source_url: str = ""
+    dataset_or_date: str = ""
+
+
+class FactGraph(BaseModel):
+    """Format-agnostic, live-grounded research dossier with strict per-claim provenance."""
+
+    topic: str
+    hook_thesis: str
+    research_mode: str = "demo"
+    facts: list[FactItem]
+    series: list[ChartSeries] = Field(default_factory=list)
+    metrics: dict[str, MetricValue] = Field(default_factory=dict)
+    mechanisms: list[MechanismNode] = Field(default_factory=list)
+    cited_sources: list[CitedSource] = Field(default_factory=list)
+    causal_mechanisms: list[str] = Field(default_factory=list)
+    rejected_ungrounded_claims: list[str] = Field(default_factory=list)
+    verified_numbers: dict[str, str] = Field(default_factory=dict)
+    sources: list[dict[str, str]] = Field(default_factory=list)
+
+
+class WordTiming(BaseModel):
+    """Word-level audio timestamp aligned to video frames."""
+
+    word: str
+    start_ms: int
+    end_ms: int
+    start_frame: int = 0
+    end_frame: int = 0
+
+
+class CueSpec(BaseModel):
+    """Word-triggered animation keyframe inside a Beat."""
+
+    id: str
+    stage: int
+    trigger_phrase: str
+    sentence_index: int | None = None
+    word_index_hint: int | None = None
+    lead_ms: int = -150
+    action: str = "advance"
+    sfx_cue: SfxCue | None = None
+    resolved_frame: int | None = None
+    matched_word: str | None = None
+    match_status: Literal["pending", "matched", "fallback"] = "pending"
+
+
+class ChapterOutline(BaseModel):
+    """Multi-chapter documentary arc entry for 6-10 minute long-form planning."""
+
+    chapter_num: int
+    title: str
+    target_seconds: int
+    key_question: str
+    mechanisms_covered: list[str] = Field(default_factory=list)
+
+
+class ThumbnailConcept(BaseModel):
+    """Curiosity-gap YouTube thumbnail concept (single focal visual + 2-4 words)."""
+
+    concept_name: str
+    focal_visual: str
+    text_overlay: str
+    curiosity_gap: str
+    why_it_works: str
+
+
+class Beat(BaseModel):
+    """Fine-grained 4-7s documentary shot with its own per-claim provenance."""
+
+    id: str
+    act: Literal["hook", "act1", "act2", "act3", "payoff"]
+    chapter_label: str = ""
+    shot_type: ShotType = ShotType.DATA_CHART
+    narration: str
+    visual_component: VisualComponentType
+    headline: str
+    sublabel: str = ""
+    source_line: str = ""
+    source_name: str = ""
+    source_url: str = ""
+    dataset_or_date: str = ""
+    visual_direction: str = ""
+    target_seconds: float = 6.0
+    data_payload: dict[str, Any] = Field(default_factory=dict)
+    cues: list[CueSpec] = Field(default_factory=list)
+    pause_after_ms: int = 250
+    start_frame: int = 0
+    duration_frames: int = 150
+    words: list[WordTiming] = Field(default_factory=list)
+
+
+class CriticReport(BaseModel):
+    """Automated anti-AI rhetoric, pacing, provenance, and FactGraph consistency audit."""
+
+    passed: bool
+    score: float
+    issues_found: list[str] = Field(default_factory=list)
+    repairs_applied: list[str] = Field(default_factory=list)
+    antithesis_hits: list[str] = Field(default_factory=list)
+    sentence_length_stdev: float = 0.0
+    fact_leaks: list[str] = Field(default_factory=list)
+    lint_errors: list[str] = Field(default_factory=list)
+
+
+class ThumbnailSpec(BaseModel):
+    """FactGraph-locked Print Editorial thumbnail specification (1280x720)."""
+
+    headline: str
+    stat_badge: str
+    subtext: str
+    source_line: str = ""
+    chart_labels: list[str] = Field(default_factory=list)
+    chart_values: list[float] = Field(default_factory=list)
+    start_label: str = ""
+    end_label: str = ""
+    semantic_tone: Literal["danger", "positive", "warning"] = "danger"
+
+
+class Storyboard(BaseModel):
+    """Complete production contract with outline, shotlist, provenance, and thumbnail concepts."""
+
+    run_id: str
+    title: str
+    topic: str
+    channel_profile: ChannelProfile
+    writer_model_used: str = ""
+    chapter_outline: list[ChapterOutline] = Field(default_factory=list)
+    thumbnail_concepts: list[ThumbnailConcept] = Field(default_factory=list)
+    fps: int = 30
+    total_frames: int = 0
+    audio_file: str = ""
+    speech_intervals: list[tuple[int, int]] = Field(default_factory=list)
+    thumbnail_spec: ThumbnailSpec
+    beats: list[Beat]
+    critic_report: CriticReport | None = None

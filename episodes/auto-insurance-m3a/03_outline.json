@@ -1,0 +1,77 @@
+{
+  "episode_title": "Why Your Car Insurance Exploded 52.6% (And Isn't Coming Back Down)",
+  "writer_model_used": "gemini-4-hydrogen",
+  "chapters": [
+    {
+      "chapter_num": 1,
+      "title": "The 52.6% Shock",
+      "target_seconds": 90,
+      "key_question": "Why did U.S. motor vehicle insurance climb 52.6% from 2019 to 2026 while broader inflation cooled?",
+      "mechanisms_covered": [
+        "Motor Vehicle Insurance CPI 6.2% annual compound surge vs. overall CPI"
+      ]
+    },
+    {
+      "chapter_num": 2,
+      "title": "Totaled by Design",
+      "target_seconds": 85,
+      "key_question": "How did minor fender-benders turn into record-high total loss claims?",
+      "mechanisms_covered": [
+        "Total Loss Frequency Peak (CCC Intelligent Solutions)",
+        "Aluminum panels, specialized bonding agents, and embedded sensor repair complexity"
+      ]
+    },
+    {
+      "chapter_num": 3,
+      "title": "The Commercial Bleed",
+      "target_seconds": 85,
+      "key_question": "Why are commercial auto insurers posting structural underwriting losses even after raising rates?",
+      "mechanisms_covered": [
+        "Commercial Auto Underwriting Losses (AM Best)",
+        "Structural distress across the P&C insurance sector"
+      ]
+    },
+    {
+      "chapter_num": 4,
+      "title": "Social Inflation and the Legal Bill",
+      "target_seconds": 90,
+      "key_question": "How are courtroom trends and third-party litigation funding inflating every driver's policy?",
+      "mechanisms_covered": [
+        "Social Inflation and Excess Losses (Triple-I)",
+        "Third-party litigation funding and nuclear verdict spillover"
+      ]
+    },
+    {
+      "chapter_num": 5,
+      "title": "The New Floor for Premiums",
+      "target_seconds": 70,
+      "key_question": "If car prices stabilize, why won't insurance premiums return to 2019 levels?",
+      "mechanisms_covered": [
+        "Permanent reset in repair complexity, underwriting loss recovery, and litigation risk"
+      ]
+    }
+  ],
+  "thumbnail_concepts": [
+    {
+      "concept_name": "The Minor Fender-Bender",
+      "focal_visual": "Overhead studio editorial photograph on a warm paper (#F4F1EA) backdrop of a single slightly dented modern car bumper corner resting beside a heavy crimson (#C62E24) rubber stamp reading 'TOTAL LOSS' on a tactile #EAE4D7 manila claim folder, crisp daylight shadows, archival ink (#1A1918) callout lines.",
+      "text_overlay": "TOTALED FOR THIS?",
+      "curiosity_gap": "Juxtaposes minimal visible damage with a total-loss verdict, forcing viewers to wonder why modern cars are written off so easily.",
+      "why_it_works": "Triggers immediate personal recognition for any driver who has paid a rising deductible or seen a minor crash declared a write-off."
+    },
+    {
+      "concept_name": "The Runaway Policy",
+      "focal_visual": "Tactile print-editorial collage on textured warm newsprint (#F4F1EA) featuring an archival ink (#1A1918) technical cutaway of a sedan front bumper packed with micro-sensors and aluminum-panel callouts, layered over a torn #EAE4D7 renewal bill with a bold crimson (#C62E24) underline.",
+      "text_overlay": "THE 52.6% TRAP",
+      "curiosity_gap": "Pairs a verified, jarring percentage increase with hidden mechanical complexity inside an ordinary car bumper.",
+      "why_it_works": "Grounds the viewer's own bill shock in a concrete, unexpected physical cause rather than a generic price chart."
+    },
+    {
+      "concept_name": "The Courtroom Multiplier",
+      "focal_visual": "Minimalist Economist-style editorial illustration on warm paper (#F4F1EA) of a classic brass balance scale where a small #1A1918 ink-drawn sedan on the left is outweighed by a towering stack of #EAE4D7 legal briefs bound in crimson (#C62E24) ribbon on the right, set against a faint #CFC8B8 hairline grid.",
+      "text_overlay": "WHO PAYS THIS?",
+      "curiosity_gap": "Hints that legal and institutional forces\u2014not just bad driving\u2014are tipping the cost of every policy.",
+      "why_it_works": "Sparks curiosity about the hidden third-party litigation mechanism that most drivers have never heard of."
+    }
+  ]
+}

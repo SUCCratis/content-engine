@@ -1,0 +1,538 @@
+{
+  "topic": "Why US Auto Insurance Premiums Surged Since 2020",
+  "hook_thesis": "Motor Vehicle Insurance CPI climbed 52.6% from 2019 to 2026 (6.2% annual compound rate), outpacing broader consumer inflation.",
+  "research_mode": "live_grounded",
+  "facts": [
+    {
+      "id": "f_cusr0000sete",
+      "claim": "Motor Vehicle Insurance CPI rose +52.6% from 2019 to 2026 (+6.2% CAGR)",
+      "value": "+52.6%",
+      "unit": "%",
+      "source_name": "U.S. Bureau of Labor Statistics (BLS)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "BLS CUSR0000SETE (2019-01 to 2026-10)",
+      "verified_by_code": true
+    },
+    {
+      "id": "f_cusr0000setd",
+      "claim": "Motor Vehicle Maintenance & Repair CPI rose +54.0% from 2019 to 2026 (+6.4% CAGR)",
+      "value": "+54.0%",
+      "unit": "%",
+      "source_name": "Federal Reserve Economic Data (FRED)",
+      "source_url": "https://fred.stlouisfed.org/series/CUSR0000SETD",
+      "dataset_or_date": "FRED CUSR0000SETD (2019-01-01 to 2026-10-01)",
+      "verified_by_code": true
+    },
+    {
+      "id": "f_cusr0000seta02",
+      "claim": "Used Cars & Trucks CPI rose +29.1% from 2019 to 2026 (+3.7% CAGR)",
+      "value": "+29.1%",
+      "unit": "%",
+      "source_name": "Federal Reserve Economic Data (FRED)",
+      "source_url": "https://fred.stlouisfed.org/series/CUSR0000SETA02",
+      "dataset_or_date": "FRED CUSR0000SETA02 (2019-01-01 to 2026-10-01)",
+      "verified_by_code": true
+    },
+    {
+      "id": "f_cpiaucsl",
+      "claim": "Overall Consumer Price Index (CPI) rose +30.0% from 2019 to 2026 (+3.8% CAGR)",
+      "value": "+30.0%",
+      "unit": "%",
+      "source_name": "Federal Reserve Economic Data (FRED)",
+      "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
+      "dataset_or_date": "FRED CPIAUCSL (2019-01-01 to 2026-10-01)",
+      "verified_by_code": true
+    },
+    {
+      "id": "fact_1",
+      "claim": "Auto insurance rates climbed on average between February 2020 and late 2025/2026.",
+      "value": "55",
+      "unit": "percent",
+      "source_name": "Risk & Insurance",
+      "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "dataset_or_date": "February 2020 to late 2025/2026",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_2",
+      "claim": "Record-setting annualized spikes hit in April 2024.",
+      "value": "22.6",
+      "unit": "percent",
+      "source_name": "Captive.com",
+      "source_url": "https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion",
+      "dataset_or_date": "April 2024",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_3",
+      "claim": "Personal auto premiums were raised in 2023.",
+      "value": "14.4",
+      "unit": "percent",
+      "source_name": "Risk & Insurance",
+      "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "dataset_or_date": "2023",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_4",
+      "claim": "Personal auto premiums were raised in 2024.",
+      "value": "12.8",
+      "unit": "percent",
+      "source_name": "Risk & Insurance",
+      "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "dataset_or_date": "2024",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_5",
+      "claim": "The average loss per commercial auto claim escalated in 2025.",
+      "value": "31537",
+      "unit": "USD",
+      "source_name": "Risk & Insurance",
+      "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "dataset_or_date": "2025",
+      "verified_by_code": false
+    }
+  ],
+  "series": [
+    {
+      "id": "s_primary",
+      "title": "Motor Vehicle Insurance CPI",
+      "series_id": "CUSR0000SETE",
+      "provider": "BLS",
+      "x_label": "Year",
+      "y_label": "Index (Start = 100)",
+      "unit": "",
+      "labels": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "values": [
+        100.0,
+        95.4,
+        99.0,
+        106.8,
+        125.4,
+        147.7,
+        156.3,
+        152.6
+      ],
+      "secondary_label": "Motor Vehicle Maintenance & Repair CPI",
+      "secondary_unit": "",
+      "secondary_values": [
+        100.0,
+        103.4,
+        107.4,
+        116.3,
+        129.7,
+        137.6,
+        145.8,
+        154.0
+      ],
+      "threshold_label": "2024 Inflection",
+      "threshold_index": 5,
+      "shared_axis": true,
+      "rebased_to_100": true,
+      "axis_subtitle": "Both series rebased to 2019 = 100 — BLS CUSR0000SETE & FRED CUSR0000SETD",
+      "total_pct_change": 52.6,
+      "cagr_pct": 6.22,
+      "source_name": "U.S. Bureau of Labor Statistics (BLS) & Federal Reserve Economic Data (FRED)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "BLS CUSR0000SETE (2019-01 to 2026-10); FRED CUSR0000SETD (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "id": "s_comparison",
+      "title": "Cumulative Change (2019–2026)",
+      "series_id": "CUSR0000SETE,CUSR0000SETD,CUSR0000SETA02,CPIAUCSL",
+      "provider": "FRED/BLS",
+      "x_label": "Category",
+      "y_label": "% Change",
+      "unit": "%",
+      "labels": [
+        "Used Cars & Trucks CPI",
+        "Overall Consumer Price Index (CPI)",
+        "Motor Vehicle Insurance CPI",
+        "Motor Vehicle Maintenance & Repair CPI"
+      ],
+      "values": [
+        29.1,
+        30.0,
+        52.6,
+        54.0
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "Cumulative annual-average percentage change (2019–2026)",
+      "total_pct_change": null,
+      "cagr_pct": null,
+      "source_name": "U.S. Bureau of Labor Statistics & FRED (Python computed)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "BLS CUSR0000SETE (2019-01 to 2026-10); FRED CUSR0000SETD (2019-01-01 to 2026-10-01); FRED CUSR0000SETA02 (2019-01-01 to 2026-10-01); FRED CPIAUCSL (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "id": "bls_cusr0000sete",
+      "title": "Motor Vehicle Insurance CPI",
+      "series_id": "CUSR0000SETE",
+      "provider": "BLS",
+      "x_label": "Year",
+      "y_label": "pts",
+      "unit": "pts",
+      "labels": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "values": [
+        571.05,
+        544.62,
+        565.36,
+        609.95,
+        716.17,
+        843.21,
+        892.47,
+        871.33
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "",
+      "total_pct_change": 52.6,
+      "cagr_pct": 6.22,
+      "source_name": "U.S. Bureau of Labor Statistics (BLS)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "BLS CUSR0000SETE (2019-01 to 2026-10)"
+    },
+    {
+      "id": "fred_cusr0000setd",
+      "title": "Motor Vehicle Maintenance & Repair CPI",
+      "series_id": "CUSR0000SETD",
+      "provider": "FRED",
+      "x_label": "Year",
+      "y_label": "pts",
+      "unit": "pts",
+      "labels": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "values": [
+        296.0,
+        305.99,
+        317.94,
+        344.14,
+        383.83,
+        407.27,
+        431.44,
+        455.77
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "",
+      "total_pct_change": 54.0,
+      "cagr_pct": 6.36,
+      "source_name": "Federal Reserve Economic Data (FRED)",
+      "source_url": "https://fred.stlouisfed.org/series/CUSR0000SETD",
+      "dataset_or_date": "FRED CUSR0000SETD (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "id": "fred_cusr0000seta02",
+      "title": "Used Cars & Trucks CPI",
+      "series_id": "CUSR0000SETA02",
+      "provider": "FRED",
+      "x_label": "Year",
+      "y_label": "pts",
+      "unit": "pts",
+      "labels": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "values": [
+        139.77,
+        144.29,
+        182.52,
+        205.89,
+        191.18,
+        179.9,
+        184.95,
+        180.45
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "",
+      "total_pct_change": 29.1,
+      "cagr_pct": 3.72,
+      "source_name": "Federal Reserve Economic Data (FRED)",
+      "source_url": "https://fred.stlouisfed.org/series/CUSR0000SETA02",
+      "dataset_or_date": "FRED CUSR0000SETA02 (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "id": "fred_cpiaucsl",
+      "title": "Overall Consumer Price Index (CPI)",
+      "series_id": "CPIAUCSL",
+      "provider": "FRED",
+      "x_label": "Year",
+      "y_label": "pts",
+      "unit": "pts",
+      "labels": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "values": [
+        255.65,
+        258.86,
+        270.97,
+        292.63,
+        304.7,
+        313.7,
+        321.96,
+        332.4
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "",
+      "total_pct_change": 30.0,
+      "cagr_pct": 3.82,
+      "source_name": "Federal Reserve Economic Data (FRED)",
+      "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
+      "dataset_or_date": "FRED CPIAUCSL (2019-01-01 to 2026-10-01)"
+    }
+  ],
+  "metrics": {
+    "primary_start": {
+      "value": 571.05,
+      "display_unit": "pts",
+      "display_text": "571.0 pts",
+      "spoken_text": "571.0 points",
+      "axis_subtitle": "Both series rebased to 2019 = 100 — BLS CUSR0000SETE & FRED CUSR0000SETD",
+      "source_name": "U.S. Bureau of Labor Statistics (BLS)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "CUSR0000SETE (2019 avg)"
+    },
+    "primary_end": {
+      "value": 871.33,
+      "display_unit": "pts",
+      "display_text": "871.3 pts",
+      "spoken_text": "871.3 points",
+      "axis_subtitle": "Both series rebased to 2019 = 100 — BLS CUSR0000SETE & FRED CUSR0000SETD",
+      "source_name": "U.S. Bureau of Labor Statistics (BLS)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "CUSR0000SETE (2026 avg)"
+    },
+    "primary_pct": {
+      "value": 52.6,
+      "display_unit": "%",
+      "display_text": "+52.6%",
+      "spoken_text": "52.6 percent",
+      "axis_subtitle": "",
+      "source_name": "U.S. Bureau of Labor Statistics (BLS)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "BLS CUSR0000SETE (2019-01 to 2026-10)"
+    },
+    "primary_cagr": {
+      "value": 6.22,
+      "display_unit": "%",
+      "display_text": "+6.2%",
+      "spoken_text": "6.2 percent",
+      "axis_subtitle": "",
+      "source_name": "U.S. Bureau of Labor Statistics (BLS)",
+      "source_url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "BLS CUSR0000SETE (2019-01 to 2026-10)"
+    }
+  },
+  "mechanisms": [
+    {
+      "id": "mech_1",
+      "title": "Commercial Auto Underwriting Losses",
+      "summary": "U.S. commercial auto insurers posted severe underwriting losses driven by structural distress in the P&C sector.",
+      "named_entities": [
+        "AM Best",
+        "U.S. commercial auto insurers"
+      ],
+      "key_stat": "$4.9 billion in underwriting losses in 2024",
+      "source_name": "Risk & Insurance",
+      "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "dataset_or_date": "2024"
+    },
+    {
+      "id": "mech_2",
+      "title": "Total Loss Frequency Peak",
+      "summary": "Vehicle total loss frequency reached record levels due to repair complexities, aluminum panels, and specialized bonding agents.",
+      "named_entities": [
+        "CCC Intelligent Solutions"
+      ],
+      "key_stat": "23.1% total loss frequency",
+      "source_name": "CCC Intelligent Solutions",
+      "source_url": "https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record",
+      "dataset_or_date": "2026"
+    },
+    {
+      "id": "mech_3",
+      "title": "Social Inflation and Excess Losses",
+      "summary": "Auto and general liability insurers absorbed billions in excess losses driven by litigation trends and third-party litigation funding.",
+      "named_entities": [
+        "Triple-I",
+        "U.S. auto and general liability insurers"
+      ],
+      "key_stat": "$274.8 billion to $337 billion in excess losses",
+      "source_name": "Insurance Information Institute",
+      "source_url": "https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs",
+      "dataset_or_date": "2016 through 2025"
+    }
+  ],
+  "cited_sources": [
+    {
+      "id": "src_1",
+      "title": "Commercial Auto Underwriting Results Show Signs of Long-Awaited Improvement: AM Best",
+      "publisher": "Risk & Insurance",
+      "url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "date": "2025-2026",
+      "key_findings": [
+        "Commercial auto insurers posted $4.9 billion in underwriting losses in 2024."
+      ]
+    },
+    {
+      "id": "src_2",
+      "title": "CCC Crash Course Report Finds Higher Severity and Record",
+      "publisher": "CCC Intelligent Solutions",
+      "url": "https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record",
+      "date": "2026",
+      "key_findings": [
+        "Total loss frequency reached a historic high of 23.1%."
+      ]
+    },
+    {
+      "id": "src_3",
+      "title": "Rising Litigation Adds Pressure to Auto Liability Costs",
+      "publisher": "Insurance Information Institute",
+      "url": "https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs",
+      "date": "2026",
+      "key_findings": [
+        "Excess losses and related expenses from 2016 through 2025 reached up to $337 billion."
+      ]
+    },
+    {
+      "id": "src_4",
+      "title": "US Commercial Auto Insurers Struggle as Losses Top 10 Billion",
+      "publisher": "Captive.com",
+      "url": "https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion",
+      "date": "2025",
+      "key_findings": [
+        "Cumulative losses topped $10 billion over a short multi-year stretch."
+      ]
+    }
+  ],
+  "causal_mechanisms": [
+    "U.S. commercial auto insurers posted severe underwriting losses driven by structural distress in the P&C sector.",
+    "Vehicle total loss frequency reached record levels due to repair complexities, aluminum panels, and specialized bonding agents.",
+    "Auto and general liability insurers absorbed billions in excess losses driven by litigation trends and third-party litigation funding."
+  ],
+  "rejected_ungrounded_claims": [],
+  "verified_numbers": {
+    "primary_start": "571.0 pts",
+    "primary_end": "871.3 pts",
+    "primary_start_spoken": "571.0 points",
+    "primary_end_spoken": "871.3 points",
+    "primary_start_num": "571.05",
+    "primary_end_num": "871.33",
+    "primary_pct": "+52.6%",
+    "primary_pct_spoken": "52.6 percent",
+    "primary_cagr": "+6.2%",
+    "display_unit": "pts",
+    "start_year": "2019",
+    "end_year": "2026"
+  },
+  "sources": [
+    {
+      "name": "U.S. Bureau of Labor Statistics (BLS)",
+      "url": "https://data.bls.gov/timeseries/CUSR0000SETE",
+      "dataset_or_date": "BLS CUSR0000SETE (2019-01 to 2026-10)"
+    },
+    {
+      "name": "Federal Reserve Economic Data (FRED)",
+      "url": "https://fred.stlouisfed.org/series/CUSR0000SETD",
+      "dataset_or_date": "FRED CUSR0000SETD (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "name": "Federal Reserve Economic Data (FRED)",
+      "url": "https://fred.stlouisfed.org/series/CUSR0000SETA02",
+      "dataset_or_date": "FRED CUSR0000SETA02 (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "name": "Federal Reserve Economic Data (FRED)",
+      "url": "https://fred.stlouisfed.org/series/CPIAUCSL",
+      "dataset_or_date": "FRED CPIAUCSL (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "name": "Risk & Insurance",
+      "url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "dataset_or_date": "2025-2026"
+    },
+    {
+      "name": "CCC Intelligent Solutions",
+      "url": "https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record",
+      "dataset_or_date": "2026"
+    },
+    {
+      "name": "Insurance Information Institute",
+      "url": "https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs",
+      "dataset_or_date": "2026"
+    },
+    {
+      "name": "Captive.com",
+      "url": "https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion",
+      "dataset_or_date": "2025"
+    }
+  ]
+}

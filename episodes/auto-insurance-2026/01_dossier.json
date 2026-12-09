@@ -1,0 +1,167 @@
+{
+  "topic": "Why US Auto Insurance Premiums Surged Since 2020",
+  "hook_thesis": "US auto insurance premiums have surged dramatically since 2020 due to compounding vehicle complexity, soaring repair labor rates, and post-pandemic legal settlement inflation.",
+  "facts": [
+    {
+      "id": "f_primary_delta",
+      "claim": "Average Annual Premium rose from $1,070 in 2018 to $1,688 in 2024",
+      "value": "+57.8%",
+      "unit": "%",
+      "source_name": "Bureau of Labor Statistics (Python verified)",
+      "source_url": "",
+      "verified_by_code": true
+    },
+    {
+      "id": "f_1",
+      "claim": "Average US auto insurance expenditures rose significantly following pandemic-era driving resumptions.",
+      "value": "1688",
+      "unit": "$",
+      "source_name": "National Association of Insurance Commissioners",
+      "source_url": "",
+      "verified_by_code": true
+    },
+    {
+      "id": "f_2",
+      "claim": "Motor vehicle repair costs experienced unprecedented post-2020 inflation.",
+      "value": "20.5",
+      "unit": "%",
+      "source_name": "Bureau of Labor Statistics CPI",
+      "source_url": "",
+      "verified_by_code": true
+    },
+    {
+      "id": "f_3",
+      "claim": "Property and casualty insurers recorded substantial underwriting losses necessitating rate increases.",
+      "value": "26.9",
+      "unit": "$B",
+      "source_name": "A.M. Best",
+      "source_url": "",
+      "verified_by_code": true
+    }
+  ],
+  "series": [
+    {
+      "id": "s_primary",
+      "title": "Average Annual Premium",
+      "x_label": "Year",
+      "y_label": "$",
+      "unit": "$",
+      "labels": [
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "values": [
+        1070.0,
+        1071.0,
+        1059.0,
+        1075.0,
+        1189.0,
+        1373.0,
+        1688.0
+      ],
+      "secondary_label": "Repair CPI Index",
+      "secondary_unit": "pts",
+      "secondary_values": [
+        128.5,
+        131.2,
+        132.1,
+        138.4,
+        152.6,
+        168.9,
+        179.8
+      ],
+      "threshold_label": "Pandemic Reopening",
+      "threshold_index": 3,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "Average Annual Premium vs. Repair CPI Index",
+      "source_name": "Bureau of Labor Statistics"
+    },
+    {
+      "id": "s_comparison",
+      "title": "Cumulative Change (2018–2024)",
+      "x_label": "Metric",
+      "y_label": "% Change",
+      "unit": "%",
+      "labels": [
+        "Overall CPI",
+        "Medical Care",
+        "Auto Insurance"
+      ],
+      "values": [
+        21.5,
+        18.2,
+        57.8
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "Percentage change from 2018 to 2024",
+      "source_name": "Bureau of Labor Statistics (Python verified)"
+    }
+  ],
+  "metrics": {
+    "primary_start": {
+      "value": 1070.0,
+      "display_unit": "$",
+      "display_text": "$1,070",
+      "spoken_text": "1,070 dollars",
+      "axis_subtitle": "Average Annual Premium vs. Repair CPI Index"
+    },
+    "primary_end": {
+      "value": 1688.0,
+      "display_unit": "$",
+      "display_text": "$1,688",
+      "spoken_text": "1,688 dollars",
+      "axis_subtitle": "Average Annual Premium vs. Repair CPI Index"
+    },
+    "primary_delta": {
+      "value": 618.0,
+      "display_unit": "$",
+      "display_text": "+$618",
+      "spoken_text": "618 dollars",
+      "axis_subtitle": "Average Annual Premium vs. Repair CPI Index"
+    },
+    "primary_pct": {
+      "value": 57.8,
+      "display_unit": "%",
+      "display_text": "+57.8%",
+      "spoken_text": "57.8 percent",
+      "axis_subtitle": ""
+    }
+  },
+  "causal_mechanisms": [
+    "Advanced driver-assistance systems (ADAS) embedded in windshields and bumpers require specialized calibration and expensive sensor replacements after minor collisions, drastically raising average claim severities.",
+    "Severe technician shortages across US collision repair networks have lengthened repair cycle times, increasing the duration and expense of policyholder rental vehicle reimbursements.",
+    "A post-pandemic surge in aggressive litigation and third-party litigation funding has driven up bodily injury settlement sizes and legal defense costs for insurers."
+  ],
+  "verified_numbers": {
+    "primary_start": "$1,070",
+    "primary_end": "$1,688",
+    "primary_start_spoken": "1,070 dollars",
+    "primary_end_spoken": "1,688 dollars",
+    "primary_start_num": "1070.0",
+    "primary_end_num": "1688.0",
+    "primary_delta": "+$618",
+    "primary_pct": "+57.8%",
+    "primary_pct_spoken": "57.8 percent",
+    "display_unit": "$",
+    "start_year": "2018",
+    "end_year": "2024"
+  },
+  "sources": [
+    {
+      "name": "Bureau of Labor Statistics",
+      "url": ""
+    }
+  ]
+}

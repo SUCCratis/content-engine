@@ -1,0 +1,175 @@
+{
+  "run_id": "auto-insurance-2026",
+  "fps": 30,
+  "total_frames": 2497,
+  "beats": [
+    {
+      "beat_id": "b1_hook",
+      "visual_component": "EditorialHook",
+      "start_frame": 0,
+      "duration_frames": 639,
+      "pause_after_ms": 650,
+      "cues": [
+        {
+          "id": "b1_hook_c1",
+          "stage": 1,
+          "trigger_phrase": "household ledgers",
+          "matched_word": "household",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "show_context",
+          "sfx_cue": "whoosh",
+          "resolved_frame": 86,
+          "resolved_sec": 2.87
+        },
+        {
+          "id": "b1_hook_c2",
+          "stage": 2,
+          "trigger_phrase": "57.8 percent",
+          "matched_word": "57.8 percent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal_shock",
+          "sfx_cue": "impact",
+          "resolved_frame": 557,
+          "resolved_sec": 18.57
+        }
+      ]
+    },
+    {
+      "beat_id": "b2_act1",
+      "visual_component": "CustomScene",
+      "start_frame": 639,
+      "duration_frames": 687,
+      "pause_after_ms": 650,
+      "cues": [
+        {
+          "id": "b2_act1_c1",
+          "stage": 1,
+          "trigger_phrase": "painted plastic bumper",
+          "matched_word": "painted",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "show_baseline",
+          "sfx_cue": "tick",
+          "resolved_frame": 745,
+          "resolved_sec": 24.83
+        },
+        {
+          "id": "b2_act1_c2",
+          "stage": 2,
+          "trigger_phrase": "camera harness",
+          "matched_word": "camera",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal_mechanism",
+          "sfx_cue": "pop",
+          "resolved_frame": 948,
+          "resolved_sec": 31.6
+        },
+        {
+          "id": "b2_act1_c3",
+          "stage": 3,
+          "trigger_phrase": "four thousand two hundred dollars",
+          "matched_word": "four",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal_total",
+          "sfx_cue": "riser",
+          "resolved_frame": 1241,
+          "resolved_sec": 41.37
+        }
+      ]
+    },
+    {
+      "beat_id": "b3_act2",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 1326,
+      "duration_frames": 629,
+      "pause_after_ms": 650,
+      "cues": [
+        {
+          "id": "b3_act2_c1",
+          "stage": 1,
+          "trigger_phrase": "repair networks",
+          "matched_word": "repair",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw_baseline",
+          "sfx_cue": "tick",
+          "resolved_frame": 1392,
+          "resolved_sec": 46.4
+        },
+        {
+          "id": "b3_act2_c2",
+          "stage": 2,
+          "trigger_phrase": "pandemic reopening",
+          "matched_word": "pandemic",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "overlay_secondary",
+          "sfx_cue": "whoosh",
+          "resolved_frame": 1642,
+          "resolved_sec": 54.73
+        },
+        {
+          "id": "b3_act2_c3",
+          "stage": 3,
+          "trigger_phrase": "carrier portfolio",
+          "matched_word": "carrier",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "zoom_inflection",
+          "sfx_cue": "impact",
+          "resolved_frame": 1886,
+          "resolved_sec": 62.87
+        }
+      ]
+    },
+    {
+      "beat_id": "b4_payoff",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 1954,
+      "duration_frames": 543,
+      "pause_after_ms": 650,
+      "cues": [
+        {
+          "id": "b4_payoff_c1",
+          "stage": 1,
+          "trigger_phrase": "21.5 percent",
+          "matched_word": "21.5 percent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal_bar_0",
+          "sfx_cue": "tick",
+          "resolved_frame": 2107,
+          "resolved_sec": 70.23
+        },
+        {
+          "id": "b4_payoff_c2",
+          "stage": 2,
+          "trigger_phrase": "18.2 percent",
+          "matched_word": "18.2 percent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal_bar_1",
+          "sfx_cue": "tick",
+          "resolved_frame": 2237,
+          "resolved_sec": 74.57
+        },
+        {
+          "id": "b4_payoff_c3",
+          "stage": 3,
+          "trigger_phrase": "Auto insurance",
+          "matched_word": "Auto",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal_bar_2",
+          "sfx_cue": "impact",
+          "resolved_frame": 2289,
+          "resolved_sec": 76.3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+slug: tech_shift
+name: Tech Shift
+tagline: The economics and engineering behind modern tech.
+editorial_lens: >
+  Sharp systems-analyst breakdowns of AI infrastructure, semiconductors, cloud unit
+  economics, software business models, and hardware supply chains. Focus on scale,
+  bottlenecks, capex, and real operational numbers.
+tone: Crisp, technical-yet-accessible, kinetic, systems-minded
+target_audience: Engineers, founders, tech investors, and hardware/AI enthusiasts
+
+routing:
+  min_rpm: 12.0
+  similarity_threshold: 0.22
+  anchor_topics:
+    - artificial intelligence infrastructure and GPU compute costs
+    - semiconductor manufacturing, TSMC, and chip supply chains
+    - cloud computing economics and SaaS unit margins
+    - electric vehicle batteries, robotics, and hardware scaling
+    - AAA gaming budgets, platform economics, and developer tools
+    - open source monetization and cybersecurity incidents
+  blocked_topics:
+    - celebrity gossip
+    - children entertainment
+    - crypto meme coins
+
+theme:
+  preset: "terminal_dark"
+  bg: "#0D1014"
+  surface: "#151A22"
+  ink: "#F1F5F9"
+  muted: "#94A3B8"
+  rule: "#2B3340"
+  positive: "#22C55E"
+  danger: "#EF4444"
+  warning: "#F59E0B"
+  highlight: "#38BDF8"
+  font_serif: "Newsreader"
+  font_sans: "DM Sans"
+  font_mono: "IBM Plex Mono"
+  paper_grain: false
+
+audio:
+  edge_voice: "en-US-ChristopherNeural"
+  elevenlabs_voice_id: "ErXwobaYiN019PkySvjV"
+  rate: "+3%"
+  music_track_path: ""
+  music_duck_volume: 0.06
+  music_pause_volume: 0.16
+  sfx_intensity: 0.16
+  cue_lead_ms: -150

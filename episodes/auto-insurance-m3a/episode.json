@@ -1,0 +1,17 @@
+{
+  "slug": "auto-insurance-m3a",
+  "topic": "Why US Auto Insurance Premiums Surged Since 2020",
+  "channel_slug": "macro_signal",
+  "writer_model_used": "gemini-4-neon",
+  "created_at": "2026-12-09T11:36:03.885499+00:00",
+  "stages_completed": [
+    "dossier",
+    "script",
+    "validate-script",
+    "storyboard",
+    "audio",
+    "previews",
+    "render"
+  ],
+  "updated_at": "2026-12-09T12:21:33.819105+00:00"
+}

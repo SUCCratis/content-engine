@@ -1,0 +1,1642 @@
+{
+  "run_id": "auto-insurance-2026",
+  "title": "The Hidden Hardware Cost Driving US Auto Insurance",
+  "topic": "Why US Auto Insurance Premiums Surged Since 2020",
+  "channel_profile": {
+    "slug": "macro_signal",
+    "name": "Macro Signal",
+    "tagline": "Follow the hidden money behind the headlines.",
+    "editorial_lens": "Investigative, data-first macroeconomics and corporate forensics. Explain complex housing, inflation, debt, labor, and business shifts through verifiable numbers, print-editorial visual comparisons, and sharp analytical takeaways.\n",
+    "tone": "Analytical, authoritative, varied cadence, zero fluff, non-advisory",
+    "target_audience": "US & Tier-1 adults interested in economics, personal finance, housing, and business",
+    "routing": {
+      "min_rpm": 12.0,
+      "similarity_threshold": 0.22,
+      "anchor_topics": [
+        "housing affordability and mortgage rates",
+        "inflation, wages, and cost of living",
+        "corporate debt, retail bankruptcies, and earnings",
+        "labor market shifts and household savings",
+        "central bank policy, treasury yields, and credit cycles",
+        "consumer spending, rent prices, and city migration",
+        "auto insurance premiums and household bills"
+      ],
+      "blocked_topics": [
+        "celebrity gossip",
+        "gaming memes",
+        "crypto meme coins",
+        "personal investment advice"
+      ]
+    },
+    "theme": {
+      "preset": "print_editorial",
+      "bg": "#F4F1EA",
+      "surface": "#EAE4D7",
+      "ink": "#1A1918",
+      "muted": "#6B665E",
+      "rule": "#CFC8B8",
+      "positive": "#1B6B46",
+      "danger": "#C62E24",
+      "warning": "#B87314",
+      "highlight": "#1D4ED8",
+      "font_serif": "Newsreader",
+      "font_sans": "DM Sans",
+      "font_mono": "IBM Plex Mono",
+      "paper_grain": true
+    },
+    "audio": {
+      "edge_voice": "en-US-AndrewNeural",
+      "elevenlabs_voice_id": "pNInz6obpgDQGcFmaJgB",
+      "rate": "+2%",
+      "music_track_path": "",
+      "music_duck_volume": 0.06,
+      "music_pause_volume": 0.16,
+      "sfx_intensity": 0.15,
+      "cue_lead_ms": -150
+    }
+  },
+  "fps": 30,
+  "total_frames": 2497,
+  "audio_file": "",
+  "speech_intervals": [
+    [
+      0,
+      619
+    ],
+    [
+      639,
+      1306
+    ],
+    [
+      1326,
+      1935
+    ],
+    [
+      1954,
+      2477
+    ]
+  ],
+  "thumbnail_spec": {
+    "headline": "THE AUTO INSURANCE TRAP",
+    "stat_badge": "+57.8% SURGE",
+    "subtext": "Why minor fender benders now cost thousands to fix.",
+    "source_line": "Source: Bureau of Labor Statistics",
+    "chart_labels": [
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024"
+    ],
+    "chart_values": [
+      1070.0,
+      1071.0,
+      1059.0,
+      1075.0,
+      1189.0,
+      1373.0,
+      1688.0
+    ],
+    "start_label": "2018: $1,070",
+    "end_label": "2024: $1,688",
+    "semantic_tone": "danger"
+  },
+  "beats": [
+    {
+      "id": "b1_hook",
+      "act": "hook",
+      "chapter_label": "The Price Shift",
+      "narration": "Motorists across the country noticed a sharp shock to their household ledgers over recent years. Standard coverage that cost one thousand seventy dollars in 2018 shifted dramatically upward. By 2024, average annual premiums climbed to one thousand six hundred eighty-eight dollars, representing a nationwide surge of 57.8 percent.",
+      "visual_component": "EditorialHook",
+      "headline": "The Insurance Surge",
+      "sublabel": "Annual US Premiums",
+      "source_line": "Source: Bureau of Labor Statistics",
+      "data_payload": {
+        "kicker": "MACRO SIGNAL BRIEF",
+        "context_label": "2018 Baseline",
+        "context_stat": "$1,070",
+        "context_tone": "warning",
+        "reveal_label": "Average Annual Premium (2018–2024)",
+        "reveal_stat": "+57.8%",
+        "reveal_tone": "danger"
+      },
+      "cues": [
+        {
+          "id": "b1_hook_c1",
+          "stage": 1,
+          "trigger_phrase": "household ledgers",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "show_context",
+          "sfx_cue": "whoosh",
+          "resolved_frame": 86,
+          "matched_word": "household",
+          "match_status": "matched"
+        },
+        {
+          "id": "b1_hook_c2",
+          "stage": 2,
+          "trigger_phrase": "57.8 percent",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "reveal_shock",
+          "sfx_cue": "impact",
+          "resolved_frame": 557,
+          "matched_word": "57.8 percent",
+          "match_status": "matched"
+        }
+      ],
+      "pause_after_ms": 650,
+      "start_frame": 0,
+      "duration_frames": 639,
+      "words": [
+        {
+          "word": "Motorists",
+          "start_ms": 100,
+          "end_ms": 713,
+          "start_frame": 3,
+          "end_frame": 21
+        },
+        {
+          "word": "across",
+          "start_ms": 725,
+          "end_ms": 1093,
+          "start_frame": 22,
+          "end_frame": 33
+        },
+        {
+          "word": "the",
+          "start_ms": 1105,
+          "end_ms": 1203,
+          "start_frame": 33,
+          "end_frame": 36
+        },
+        {
+          "word": "country",
+          "start_ms": 1215,
+          "end_ms": 1546,
+          "start_frame": 36,
+          "end_frame": 46
+        },
+        {
+          "word": "noticed",
+          "start_ms": 1558,
+          "end_ms": 1913,
+          "start_frame": 47,
+          "end_frame": 57
+        },
+        {
+          "word": "a",
+          "start_ms": 1926,
+          "end_ms": 1966,
+          "start_frame": 58,
+          "end_frame": 59
+        },
+        {
+          "word": "sharp",
+          "start_ms": 1975,
+          "end_ms": 2355,
+          "start_frame": 59,
+          "end_frame": 71
+        },
+        {
+          "word": "shock",
+          "start_ms": 2367,
+          "end_ms": 2710,
+          "start_frame": 71,
+          "end_frame": 81
+        },
+        {
+          "word": "to",
+          "start_ms": 2723,
+          "end_ms": 2809,
+          "start_frame": 82,
+          "end_frame": 84
+        },
+        {
+          "word": "their",
+          "start_ms": 2821,
+          "end_ms": 2980,
+          "start_frame": 85,
+          "end_frame": 89
+        },
+        {
+          "word": "household",
+          "start_ms": 2992,
+          "end_ms": 3556,
+          "start_frame": 90,
+          "end_frame": 107
+        },
+        {
+          "word": "ledgers",
+          "start_ms": 3568,
+          "end_ms": 3948,
+          "start_frame": 107,
+          "end_frame": 118
+        },
+        {
+          "word": "over",
+          "start_ms": 3973,
+          "end_ms": 4206,
+          "start_frame": 119,
+          "end_frame": 126
+        },
+        {
+          "word": "recent",
+          "start_ms": 4218,
+          "end_ms": 4512,
+          "start_frame": 127,
+          "end_frame": 135
+        },
+        {
+          "word": "years",
+          "start_ms": 4524,
+          "end_ms": 4928,
+          "start_frame": 136,
+          "end_frame": 148
+        },
+        {
+          "word": "Standard",
+          "start_ms": 5283,
+          "end_ms": 5773,
+          "start_frame": 158,
+          "end_frame": 173
+        },
+        {
+          "word": "coverage",
+          "start_ms": 5785,
+          "end_ms": 6202,
+          "start_frame": 174,
+          "end_frame": 186
+        },
+        {
+          "word": "that",
+          "start_ms": 6214,
+          "end_ms": 6337,
+          "start_frame": 186,
+          "end_frame": 190
+        },
+        {
+          "word": "cost",
+          "start_ms": 6349,
+          "end_ms": 6753,
+          "start_frame": 190,
+          "end_frame": 203
+        },
+        {
+          "word": "one",
+          "start_ms": 6766,
+          "end_ms": 6950,
+          "start_frame": 203,
+          "end_frame": 208
+        },
+        {
+          "word": "thousand",
+          "start_ms": 6962,
+          "end_ms": 7379,
+          "start_frame": 209,
+          "end_frame": 221
+        },
+        {
+          "word": "seventy",
+          "start_ms": 7391,
+          "end_ms": 7746,
+          "start_frame": 222,
+          "end_frame": 232
+        },
+        {
+          "word": "dollars",
+          "start_ms": 7758,
+          "end_ms": 8162,
+          "start_frame": 233,
+          "end_frame": 245
+        },
+        {
+          "word": "in 2018",
+          "start_ms": 8175,
+          "end_ms": 9449,
+          "start_frame": 245,
+          "end_frame": 283
+        },
+        {
+          "word": "shifted",
+          "start_ms": 9462,
+          "end_ms": 9879,
+          "start_frame": 284,
+          "end_frame": 296
+        },
+        {
+          "word": "dramatically",
+          "start_ms": 9891,
+          "end_ms": 10455,
+          "start_frame": 297,
+          "end_frame": 314
+        },
+        {
+          "word": "upward",
+          "start_ms": 10467,
+          "end_ms": 10859,
+          "start_frame": 314,
+          "end_frame": 326
+        },
+        {
+          "word": "By 2024",
+          "start_ms": 11214,
+          "end_ms": 12378,
+          "start_frame": 336,
+          "end_frame": 371
+        },
+        {
+          "word": "average",
+          "start_ms": 12636,
+          "end_ms": 12967,
+          "start_frame": 379,
+          "end_frame": 389
+        },
+        {
+          "word": "annual",
+          "start_ms": 13040,
+          "end_ms": 13457,
+          "start_frame": 391,
+          "end_frame": 404
+        },
+        {
+          "word": "premiums",
+          "start_ms": 13469,
+          "end_ms": 14020,
+          "start_frame": 404,
+          "end_frame": 421
+        },
+        {
+          "word": "climbed",
+          "start_ms": 14033,
+          "end_ms": 14327,
+          "start_frame": 421,
+          "end_frame": 430
+        },
+        {
+          "word": "to",
+          "start_ms": 14339,
+          "end_ms": 14413,
+          "start_frame": 430,
+          "end_frame": 432
+        },
+        {
+          "word": "one",
+          "start_ms": 14425,
+          "end_ms": 14621,
+          "start_frame": 433,
+          "end_frame": 439
+        },
+        {
+          "word": "thousand",
+          "start_ms": 14633,
+          "end_ms": 15074,
+          "start_frame": 439,
+          "end_frame": 452
+        },
+        {
+          "word": "six",
+          "start_ms": 15087,
+          "end_ms": 15393,
+          "start_frame": 453,
+          "end_frame": 462
+        },
+        {
+          "word": "hundred",
+          "start_ms": 15405,
+          "end_ms": 15711,
+          "start_frame": 462,
+          "end_frame": 471
+        },
+        {
+          "word": "eighty-eight",
+          "start_ms": 15749,
+          "end_ms": 16166,
+          "start_frame": 472,
+          "end_frame": 485
+        },
+        {
+          "word": "dollars",
+          "start_ms": 16177,
+          "end_ms": 16643,
+          "start_frame": 485,
+          "end_frame": 499
+        },
+        {
+          "word": "representing",
+          "start_ms": 16974,
+          "end_ms": 17501,
+          "start_frame": 509,
+          "end_frame": 525
+        },
+        {
+          "word": "a",
+          "start_ms": 17513,
+          "end_ms": 17553,
+          "start_frame": 525,
+          "end_frame": 527
+        },
+        {
+          "word": "nationwide",
+          "start_ms": 17562,
+          "end_ms": 18248,
+          "start_frame": 527,
+          "end_frame": 547
+        },
+        {
+          "word": "surge",
+          "start_ms": 18261,
+          "end_ms": 18604,
+          "start_frame": 548,
+          "end_frame": 558
+        },
+        {
+          "word": "of",
+          "start_ms": 18616,
+          "end_ms": 18690,
+          "start_frame": 558,
+          "end_frame": 561
+        },
+        {
+          "word": "57.8 percent",
+          "start_ms": 18702,
+          "end_ms": 20283,
+          "start_frame": 561,
+          "end_frame": 608
+        }
+      ]
+    },
+    {
+      "id": "b2_act1",
+      "act": "act1",
+      "chapter_label": "Physical Mechanism",
+      "narration": "A decade ago, a low-speed fender bender meant replacing a simple painted plastic bumper cover. Today, that same bumper houses forward radar, four ultrasonic parking sensors, and a camera harness. These advanced driver-assistance systems require original equipment manufacturer parts plus mandatory shop recalibration, pushing a minor tap past four thousand two hundred dollars.",
+      "visual_component": "CustomScene",
+      "headline": "Bumper Economics",
+      "sublabel": "Sensor Complexity vs Old Costs",
+      "source_line": "Source: Bureau of Labor Statistics",
+      "data_payload": {
+        "custom_component": "AdasRepairDiagram",
+        "primary_pct": "+57.8%",
+        "start_year": "2018",
+        "end_year": "2024"
+      },
+      "cues": [
+        {
+          "id": "b2_act1_c1",
+          "stage": 1,
+          "trigger_phrase": "painted plastic bumper",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "show_baseline",
+          "sfx_cue": "tick",
+          "resolved_frame": 745,
+          "matched_word": "painted",
+          "match_status": "matched"
+        },
+        {
+          "id": "b2_act1_c2",
+          "stage": 2,
+          "trigger_phrase": "camera harness",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "reveal_mechanism",
+          "sfx_cue": "pop",
+          "resolved_frame": 948,
+          "matched_word": "camera",
+          "match_status": "matched"
+        },
+        {
+          "id": "b2_act1_c3",
+          "stage": 3,
+          "trigger_phrase": "four thousand two hundred dollars",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "reveal_total",
+          "sfx_cue": "riser",
+          "resolved_frame": 1241,
+          "matched_word": "four",
+          "match_status": "matched"
+        }
+      ],
+      "pause_after_ms": 650,
+      "start_frame": 639,
+      "duration_frames": 687,
+      "words": [
+        {
+          "word": "A",
+          "start_ms": 21390,
+          "end_ms": 21562,
+          "start_frame": 642,
+          "end_frame": 647
+        },
+        {
+          "word": "decade",
+          "start_ms": 21574,
+          "end_ms": 21905,
+          "start_frame": 647,
+          "end_frame": 657
+        },
+        {
+          "word": "ago",
+          "start_ms": 21917,
+          "end_ms": 22211,
+          "start_frame": 658,
+          "end_frame": 666
+        },
+        {
+          "word": "a",
+          "start_ms": 22468,
+          "end_ms": 22508,
+          "start_frame": 674,
+          "end_frame": 675
+        },
+        {
+          "word": "low-speed",
+          "start_ms": 22505,
+          "end_ms": 23044,
+          "start_frame": 675,
+          "end_frame": 691
+        },
+        {
+          "word": "fender",
+          "start_ms": 23057,
+          "end_ms": 23376,
+          "start_frame": 692,
+          "end_frame": 701
+        },
+        {
+          "word": "bender",
+          "start_ms": 23388,
+          "end_ms": 23658,
+          "start_frame": 702,
+          "end_frame": 710
+        },
+        {
+          "word": "meant",
+          "start_ms": 23682,
+          "end_ms": 23903,
+          "start_frame": 710,
+          "end_frame": 717
+        },
+        {
+          "word": "replacing",
+          "start_ms": 23914,
+          "end_ms": 24478,
+          "start_frame": 717,
+          "end_frame": 734
+        },
+        {
+          "word": "a",
+          "start_ms": 24490,
+          "end_ms": 24551,
+          "start_frame": 735,
+          "end_frame": 737
+        },
+        {
+          "word": "simple",
+          "start_ms": 24564,
+          "end_ms": 24968,
+          "start_frame": 737,
+          "end_frame": 749
+        },
+        {
+          "word": "painted",
+          "start_ms": 24981,
+          "end_ms": 25324,
+          "start_frame": 749,
+          "end_frame": 760
+        },
+        {
+          "word": "plastic",
+          "start_ms": 25336,
+          "end_ms": 25777,
+          "start_frame": 760,
+          "end_frame": 773
+        },
+        {
+          "word": "bumper",
+          "start_ms": 25790,
+          "end_ms": 26060,
+          "start_frame": 774,
+          "end_frame": 782
+        },
+        {
+          "word": "cover",
+          "start_ms": 26071,
+          "end_ms": 26414,
+          "start_frame": 782,
+          "end_frame": 792
+        },
+        {
+          "word": "Today",
+          "start_ms": 26769,
+          "end_ms": 27222,
+          "start_frame": 803,
+          "end_frame": 817
+        },
+        {
+          "word": "that",
+          "start_ms": 27308,
+          "end_ms": 27455,
+          "start_frame": 819,
+          "end_frame": 824
+        },
+        {
+          "word": "same",
+          "start_ms": 27467,
+          "end_ms": 27724,
+          "start_frame": 824,
+          "end_frame": 832
+        },
+        {
+          "word": "bumper",
+          "start_ms": 27737,
+          "end_ms": 28043,
+          "start_frame": 832,
+          "end_frame": 841
+        },
+        {
+          "word": "houses",
+          "start_ms": 28056,
+          "end_ms": 28424,
+          "start_frame": 842,
+          "end_frame": 853
+        },
+        {
+          "word": "forward",
+          "start_ms": 28436,
+          "end_ms": 28853,
+          "start_frame": 853,
+          "end_frame": 866
+        },
+        {
+          "word": "radar",
+          "start_ms": 28864,
+          "end_ms": 29366,
+          "start_frame": 866,
+          "end_frame": 881
+        },
+        {
+          "word": "four",
+          "start_ms": 29624,
+          "end_ms": 29771,
+          "start_frame": 889,
+          "end_frame": 893
+        },
+        {
+          "word": "ultrasonic",
+          "start_ms": 29784,
+          "end_ms": 30360,
+          "start_frame": 894,
+          "end_frame": 911
+        },
+        {
+          "word": "parking",
+          "start_ms": 30372,
+          "end_ms": 30727,
+          "start_frame": 911,
+          "end_frame": 922
+        },
+        {
+          "word": "sensors",
+          "start_ms": 30740,
+          "end_ms": 31340,
+          "start_frame": 922,
+          "end_frame": 940
+        },
+        {
+          "word": "and",
+          "start_ms": 31536,
+          "end_ms": 31659,
+          "start_frame": 946,
+          "end_frame": 950
+        },
+        {
+          "word": "a",
+          "start_ms": 31671,
+          "end_ms": 31720,
+          "start_frame": 950,
+          "end_frame": 952
+        },
+        {
+          "word": "camera",
+          "start_ms": 31732,
+          "end_ms": 32100,
+          "start_frame": 952,
+          "end_frame": 963
+        },
+        {
+          "word": "harness",
+          "start_ms": 32112,
+          "end_ms": 32651,
+          "start_frame": 963,
+          "end_frame": 980
+        },
+        {
+          "word": "These",
+          "start_ms": 33007,
+          "end_ms": 33252,
+          "start_frame": 990,
+          "end_frame": 998
+        },
+        {
+          "word": "advanced",
+          "start_ms": 33264,
+          "end_ms": 33668,
+          "start_frame": 998,
+          "end_frame": 1010
+        },
+        {
+          "word": "driver-assistance",
+          "start_ms": 33681,
+          "end_ms": 34514,
+          "start_frame": 1010,
+          "end_frame": 1035
+        },
+        {
+          "word": "systems",
+          "start_ms": 34526,
+          "end_ms": 34967,
+          "start_frame": 1036,
+          "end_frame": 1049
+        },
+        {
+          "word": "require",
+          "start_ms": 34980,
+          "end_ms": 35495,
+          "start_frame": 1049,
+          "end_frame": 1065
+        },
+        {
+          "word": "original",
+          "start_ms": 35519,
+          "end_ms": 36034,
+          "start_frame": 1066,
+          "end_frame": 1081
+        },
+        {
+          "word": "equipment",
+          "start_ms": 36046,
+          "end_ms": 36450,
+          "start_frame": 1081,
+          "end_frame": 1094
+        },
+        {
+          "word": "manufacturer",
+          "start_ms": 36463,
+          "end_ms": 37223,
+          "start_frame": 1094,
+          "end_frame": 1117
+        },
+        {
+          "word": "parts",
+          "start_ms": 37235,
+          "end_ms": 37578,
+          "start_frame": 1117,
+          "end_frame": 1127
+        },
+        {
+          "word": "plus",
+          "start_ms": 37590,
+          "end_ms": 37896,
+          "start_frame": 1128,
+          "end_frame": 1137
+        },
+        {
+          "word": "mandatory",
+          "start_ms": 37909,
+          "end_ms": 38522,
+          "start_frame": 1137,
+          "end_frame": 1156
+        },
+        {
+          "word": "shop",
+          "start_ms": 38534,
+          "end_ms": 38889,
+          "start_frame": 1156,
+          "end_frame": 1167
+        },
+        {
+          "word": "recalibration",
+          "start_ms": 38901,
+          "end_ms": 39747,
+          "start_frame": 1167,
+          "end_frame": 1192
+        },
+        {
+          "word": "pushing",
+          "start_ms": 40090,
+          "end_ms": 40433,
+          "start_frame": 1203,
+          "end_frame": 1213
+        },
+        {
+          "word": "a",
+          "start_ms": 40445,
+          "end_ms": 40494,
+          "start_frame": 1213,
+          "end_frame": 1215
+        },
+        {
+          "word": "minor",
+          "start_ms": 40507,
+          "end_ms": 40850,
+          "start_frame": 1215,
+          "end_frame": 1226
+        },
+        {
+          "word": "tap",
+          "start_ms": 40862,
+          "end_ms": 41132,
+          "start_frame": 1226,
+          "end_frame": 1234
+        },
+        {
+          "word": "past",
+          "start_ms": 41144,
+          "end_ms": 41499,
+          "start_frame": 1234,
+          "end_frame": 1245
+        },
+        {
+          "word": "four",
+          "start_ms": 41512,
+          "end_ms": 41794,
+          "start_frame": 1245,
+          "end_frame": 1254
+        },
+        {
+          "word": "thousand",
+          "start_ms": 41806,
+          "end_ms": 42210,
+          "start_frame": 1254,
+          "end_frame": 1266
+        },
+        {
+          "word": "two",
+          "start_ms": 42222,
+          "end_ms": 42418,
+          "start_frame": 1267,
+          "end_frame": 1273
+        },
+        {
+          "word": "hundred",
+          "start_ms": 42431,
+          "end_ms": 42676,
+          "start_frame": 1273,
+          "end_frame": 1280
+        },
+        {
+          "word": "dollars",
+          "start_ms": 42688,
+          "end_ms": 43178,
+          "start_frame": 1281,
+          "end_frame": 1295
+        }
+      ]
+    },
+    {
+      "id": "b3_act2",
+      "act": "act2",
+      "chapter_label": "Repair CPI",
+      "narration": "Severe technician shortages across collision repair networks lengthened repair cycle times. This operational bottleneck drove up policyholder rental vehicle reimbursements. Following the pandemic reopening, the repair consumer price index detached completely from historical baselines, accelerating severity across every major carrier portfolio.",
+      "visual_component": "MultiSeriesChart",
+      "headline": "The Repair CPI Divergence",
+      "sublabel": "Average Annual Premium vs. Repair CPI Index",
+      "source_line": "Source: Bureau of Labor Statistics",
+      "data_payload": {
+        "labels": [
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024"
+        ],
+        "values": [
+          1070.0,
+          1071.0,
+          1059.0,
+          1075.0,
+          1189.0,
+          1373.0,
+          1688.0
+        ],
+        "unit": "$",
+        "primary_label": "Average Annual Premium",
+        "primary_tone": "danger",
+        "secondary_label": "Repair CPI Index",
+        "secondary_unit": "pts",
+        "secondary_values": [
+          128.5,
+          131.2,
+          132.1,
+          138.4,
+          152.6,
+          168.9,
+          179.8
+        ],
+        "threshold_label": "Pandemic Reopening",
+        "threshold_index": 3,
+        "shared_axis": false,
+        "rebased_to_100": false,
+        "axis_subtitle": "Average Annual Premium vs. Repair CPI Index"
+      },
+      "cues": [
+        {
+          "id": "b3_act2_c1",
+          "stage": 1,
+          "trigger_phrase": "repair networks",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "draw_baseline",
+          "sfx_cue": "tick",
+          "resolved_frame": 1392,
+          "matched_word": "repair",
+          "match_status": "matched"
+        },
+        {
+          "id": "b3_act2_c2",
+          "stage": 2,
+          "trigger_phrase": "pandemic reopening",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "overlay_secondary",
+          "sfx_cue": "whoosh",
+          "resolved_frame": 1642,
+          "matched_word": "pandemic",
+          "match_status": "matched"
+        },
+        {
+          "id": "b3_act2_c3",
+          "stage": 3,
+          "trigger_phrase": "carrier portfolio",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "zoom_inflection",
+          "sfx_cue": "impact",
+          "resolved_frame": 1886,
+          "matched_word": "carrier",
+          "match_status": "matched"
+        }
+      ],
+      "pause_after_ms": 650,
+      "start_frame": 1326,
+      "duration_frames": 629,
+      "words": [
+        {
+          "word": "Severe",
+          "start_ms": 44288,
+          "end_ms": 44705,
+          "start_frame": 1329,
+          "end_frame": 1341
+        },
+        {
+          "word": "technician",
+          "start_ms": 44717,
+          "end_ms": 45183,
+          "start_frame": 1342,
+          "end_frame": 1355
+        },
+        {
+          "word": "shortages",
+          "start_ms": 45195,
+          "end_ms": 45710,
+          "start_frame": 1356,
+          "end_frame": 1371
+        },
+        {
+          "word": "across",
+          "start_ms": 45722,
+          "end_ms": 46090,
+          "start_frame": 1372,
+          "end_frame": 1383
+        },
+        {
+          "word": "collision",
+          "start_ms": 46102,
+          "end_ms": 46519,
+          "start_frame": 1383,
+          "end_frame": 1396
+        },
+        {
+          "word": "repair",
+          "start_ms": 46543,
+          "end_ms": 46923,
+          "start_frame": 1396,
+          "end_frame": 1408
+        },
+        {
+          "word": "networks",
+          "start_ms": 46935,
+          "end_ms": 47450,
+          "start_frame": 1408,
+          "end_frame": 1424
+        },
+        {
+          "word": "lengthened",
+          "start_ms": 47462,
+          "end_ms": 47964,
+          "start_frame": 1424,
+          "end_frame": 1439
+        },
+        {
+          "word": "repair",
+          "start_ms": 47977,
+          "end_ms": 48345,
+          "start_frame": 1439,
+          "end_frame": 1450
+        },
+        {
+          "word": "cycle",
+          "start_ms": 48357,
+          "end_ms": 48700,
+          "start_frame": 1451,
+          "end_frame": 1461
+        },
+        {
+          "word": "times",
+          "start_ms": 48712,
+          "end_ms": 49202,
+          "start_frame": 1461,
+          "end_frame": 1476
+        },
+        {
+          "word": "This",
+          "start_ms": 49557,
+          "end_ms": 49827,
+          "start_frame": 1487,
+          "end_frame": 1495
+        },
+        {
+          "word": "operational",
+          "start_ms": 49838,
+          "end_ms": 50475,
+          "start_frame": 1495,
+          "end_frame": 1514
+        },
+        {
+          "word": "bottleneck",
+          "start_ms": 50488,
+          "end_ms": 51015,
+          "start_frame": 1515,
+          "end_frame": 1530
+        },
+        {
+          "word": "drove",
+          "start_ms": 51027,
+          "end_ms": 51309,
+          "start_frame": 1531,
+          "end_frame": 1539
+        },
+        {
+          "word": "up",
+          "start_ms": 51321,
+          "end_ms": 51444,
+          "start_frame": 1540,
+          "end_frame": 1543
+        },
+        {
+          "word": "policyholder",
+          "start_ms": 51456,
+          "end_ms": 52326,
+          "start_frame": 1544,
+          "end_frame": 1570
+        },
+        {
+          "word": "rental",
+          "start_ms": 52338,
+          "end_ms": 52644,
+          "start_frame": 1570,
+          "end_frame": 1579
+        },
+        {
+          "word": "vehicle",
+          "start_ms": 52657,
+          "end_ms": 53061,
+          "start_frame": 1580,
+          "end_frame": 1592
+        },
+        {
+          "word": "reimbursements",
+          "start_ms": 53074,
+          "end_ms": 53871,
+          "start_frame": 1592,
+          "end_frame": 1616
+        },
+        {
+          "word": "Following",
+          "start_ms": 54226,
+          "end_ms": 54741,
+          "start_frame": 1627,
+          "end_frame": 1642
+        },
+        {
+          "word": "the",
+          "start_ms": 54753,
+          "end_ms": 54839,
+          "start_frame": 1643,
+          "end_frame": 1645
+        },
+        {
+          "word": "pandemic",
+          "start_ms": 54851,
+          "end_ms": 55427,
+          "start_frame": 1646,
+          "end_frame": 1663
+        },
+        {
+          "word": "reopening",
+          "start_ms": 55439,
+          "end_ms": 55966,
+          "start_frame": 1663,
+          "end_frame": 1679
+        },
+        {
+          "word": "the",
+          "start_ms": 56138,
+          "end_ms": 56224,
+          "start_frame": 1684,
+          "end_frame": 1687
+        },
+        {
+          "word": "repair",
+          "start_ms": 56236,
+          "end_ms": 56579,
+          "start_frame": 1687,
+          "end_frame": 1697
+        },
+        {
+          "word": "consumer",
+          "start_ms": 56591,
+          "end_ms": 57032,
+          "start_frame": 1698,
+          "end_frame": 1711
+        },
+        {
+          "word": "price",
+          "start_ms": 57044,
+          "end_ms": 57350,
+          "start_frame": 1711,
+          "end_frame": 1720
+        },
+        {
+          "word": "index",
+          "start_ms": 57363,
+          "end_ms": 57780,
+          "start_frame": 1721,
+          "end_frame": 1733
+        },
+        {
+          "word": "detached",
+          "start_ms": 57792,
+          "end_ms": 58258,
+          "start_frame": 1734,
+          "end_frame": 1748
+        },
+        {
+          "word": "completely",
+          "start_ms": 58270,
+          "end_ms": 58821,
+          "start_frame": 1748,
+          "end_frame": 1765
+        },
+        {
+          "word": "from",
+          "start_ms": 58834,
+          "end_ms": 58981,
+          "start_frame": 1765,
+          "end_frame": 1769
+        },
+        {
+          "word": "historical",
+          "start_ms": 58993,
+          "end_ms": 59569,
+          "start_frame": 1770,
+          "end_frame": 1787
+        },
+        {
+          "word": "baselines",
+          "start_ms": 59581,
+          "end_ms": 60280,
+          "start_frame": 1787,
+          "end_frame": 1808
+        },
+        {
+          "word": "accelerating",
+          "start_ms": 60562,
+          "end_ms": 61187,
+          "start_frame": 1817,
+          "end_frame": 1836
+        },
+        {
+          "word": "severity",
+          "start_ms": 61199,
+          "end_ms": 61726,
+          "start_frame": 1836,
+          "end_frame": 1852
+        },
+        {
+          "word": "across",
+          "start_ms": 61738,
+          "end_ms": 62228,
+          "start_frame": 1852,
+          "end_frame": 1867
+        },
+        {
+          "word": "every",
+          "start_ms": 62363,
+          "end_ms": 62608,
+          "start_frame": 1871,
+          "end_frame": 1878
+        },
+        {
+          "word": "major",
+          "start_ms": 62620,
+          "end_ms": 63000,
+          "start_frame": 1879,
+          "end_frame": 1890
+        },
+        {
+          "word": "carrier",
+          "start_ms": 63012,
+          "end_ms": 63429,
+          "start_frame": 1890,
+          "end_frame": 1903
+        },
+        {
+          "word": "portfolio",
+          "start_ms": 63441,
+          "end_ms": 64127,
+          "start_frame": 1903,
+          "end_frame": 1924
+        }
+      ]
+    },
+    {
+      "id": "b4_payoff",
+      "act": "payoff",
+      "chapter_label": "Comparative CPI",
+      "narration": "Broader economic inflation failed to match this trajectory. Overall consumer prices rose 21.5 percent over the period. Medical care costs ticked up 18.2 percent. Auto insurance outpaced both dramatically, driven by silicon and sensors embedded where steel used to be.",
+      "visual_component": "RankedBarBreakdown",
+      "headline": "Inflation Benchmarks",
+      "sublabel": "Comparing Category Growth",
+      "source_line": "Source: Bureau of Labor Statistics",
+      "data_payload": {
+        "items": [
+          {
+            "label": "Overall CPI",
+            "value": 21.5,
+            "tone": "positive"
+          },
+          {
+            "label": "Medical Care",
+            "value": 18.2,
+            "tone": "warning"
+          },
+          {
+            "label": "Auto Insurance",
+            "value": 57.8,
+            "tone": "danger"
+          }
+        ],
+        "unit": "%"
+      },
+      "cues": [
+        {
+          "id": "b4_payoff_c1",
+          "stage": 1,
+          "trigger_phrase": "21.5 percent",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "reveal_bar_0",
+          "sfx_cue": "tick",
+          "resolved_frame": 2107,
+          "matched_word": "21.5 percent",
+          "match_status": "matched"
+        },
+        {
+          "id": "b4_payoff_c2",
+          "stage": 2,
+          "trigger_phrase": "18.2 percent",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "reveal_bar_1",
+          "sfx_cue": "tick",
+          "resolved_frame": 2237,
+          "matched_word": "18.2 percent",
+          "match_status": "matched"
+        },
+        {
+          "id": "b4_payoff_c3",
+          "stage": 3,
+          "trigger_phrase": "Auto insurance",
+          "sentence_index": null,
+          "word_index_hint": null,
+          "lead_ms": -150,
+          "action": "reveal_bar_2",
+          "sfx_cue": "impact",
+          "resolved_frame": 2289,
+          "matched_word": "Auto",
+          "match_status": "matched"
+        }
+      ],
+      "pause_after_ms": 650,
+      "start_frame": 1954,
+      "duration_frames": 543,
+      "words": [
+        {
+          "word": "Broader",
+          "start_ms": 65242,
+          "end_ms": 65671,
+          "start_frame": 1957,
+          "end_frame": 1970
+        },
+        {
+          "word": "economic",
+          "start_ms": 65683,
+          "end_ms": 66198,
+          "start_frame": 1970,
+          "end_frame": 1986
+        },
+        {
+          "word": "inflation",
+          "start_ms": 66210,
+          "end_ms": 66749,
+          "start_frame": 1986,
+          "end_frame": 2002
+        },
+        {
+          "word": "failed",
+          "start_ms": 66762,
+          "end_ms": 67093,
+          "start_frame": 2003,
+          "end_frame": 2013
+        },
+        {
+          "word": "to",
+          "start_ms": 67105,
+          "end_ms": 67166,
+          "start_frame": 2013,
+          "end_frame": 2015
+        },
+        {
+          "word": "match",
+          "start_ms": 67178,
+          "end_ms": 67497,
+          "start_frame": 2015,
+          "end_frame": 2025
+        },
+        {
+          "word": "this",
+          "start_ms": 67509,
+          "end_ms": 67644,
+          "start_frame": 2025,
+          "end_frame": 2029
+        },
+        {
+          "word": "trajectory",
+          "start_ms": 67656,
+          "end_ms": 68269,
+          "start_frame": 2030,
+          "end_frame": 2048
+        },
+        {
+          "word": "Overall",
+          "start_ms": 68623,
+          "end_ms": 69113,
+          "start_frame": 2059,
+          "end_frame": 2073
+        },
+        {
+          "word": "consumer",
+          "start_ms": 69126,
+          "end_ms": 69616,
+          "start_frame": 2074,
+          "end_frame": 2088
+        },
+        {
+          "word": "prices",
+          "start_ms": 69628,
+          "end_ms": 70057,
+          "start_frame": 2089,
+          "end_frame": 2102
+        },
+        {
+          "word": "rose",
+          "start_ms": 70069,
+          "end_ms": 70351,
+          "start_frame": 2102,
+          "end_frame": 2111
+        },
+        {
+          "word": "21.5 percent",
+          "start_ms": 70364,
+          "end_ms": 72031,
+          "start_frame": 2111,
+          "end_frame": 2161
+        },
+        {
+          "word": "over",
+          "start_ms": 72042,
+          "end_ms": 72238,
+          "start_frame": 2161,
+          "end_frame": 2167
+        },
+        {
+          "word": "the",
+          "start_ms": 72251,
+          "end_ms": 72325,
+          "start_frame": 2168,
+          "end_frame": 2170
+        },
+        {
+          "word": "period",
+          "start_ms": 72337,
+          "end_ms": 72815,
+          "start_frame": 2170,
+          "end_frame": 2184
+        },
+        {
+          "word": "Medical",
+          "start_ms": 73170,
+          "end_ms": 73599,
+          "start_frame": 2195,
+          "end_frame": 2208
+        },
+        {
+          "word": "care",
+          "start_ms": 73611,
+          "end_ms": 73844,
+          "start_frame": 2208,
+          "end_frame": 2215
+        },
+        {
+          "word": "costs",
+          "start_ms": 73856,
+          "end_ms": 74236,
+          "start_frame": 2216,
+          "end_frame": 2227
+        },
+        {
+          "word": "ticked",
+          "start_ms": 74248,
+          "end_ms": 74481,
+          "start_frame": 2227,
+          "end_frame": 2234
+        },
+        {
+          "word": "up",
+          "start_ms": 74493,
+          "end_ms": 74640,
+          "start_frame": 2235,
+          "end_frame": 2239
+        },
+        {
+          "word": "18.2 percent",
+          "start_ms": 74702,
+          "end_ms": 76087,
+          "start_frame": 2241,
+          "end_frame": 2283
+        },
+        {
+          "word": "Auto",
+          "start_ms": 76442,
+          "end_ms": 76810,
+          "start_frame": 2293,
+          "end_frame": 2304
+        },
+        {
+          "word": "insurance",
+          "start_ms": 76822,
+          "end_ms": 77288,
+          "start_frame": 2305,
+          "end_frame": 2319
+        },
+        {
+          "word": "outpaced",
+          "start_ms": 77312,
+          "end_ms": 77827,
+          "start_frame": 2319,
+          "end_frame": 2335
+        },
+        {
+          "word": "both",
+          "start_ms": 77839,
+          "end_ms": 78109,
+          "start_frame": 2335,
+          "end_frame": 2343
+        },
+        {
+          "word": "dramatically",
+          "start_ms": 78121,
+          "end_ms": 78746,
+          "start_frame": 2344,
+          "end_frame": 2362
+        },
+        {
+          "word": "driven",
+          "start_ms": 78991,
+          "end_ms": 79248,
+          "start_frame": 2370,
+          "end_frame": 2377
+        },
+        {
+          "word": "by",
+          "start_ms": 79261,
+          "end_ms": 79420,
+          "start_frame": 2378,
+          "end_frame": 2383
+        },
+        {
+          "word": "silicon",
+          "start_ms": 79432,
+          "end_ms": 79971,
+          "start_frame": 2383,
+          "end_frame": 2399
+        },
+        {
+          "word": "and",
+          "start_ms": 79984,
+          "end_ms": 80070,
+          "start_frame": 2400,
+          "end_frame": 2402
+        },
+        {
+          "word": "sensors",
+          "start_ms": 80082,
+          "end_ms": 80584,
+          "start_frame": 2402,
+          "end_frame": 2418
+        },
+        {
+          "word": "embedded",
+          "start_ms": 80609,
+          "end_ms": 81111,
+          "start_frame": 2418,
+          "end_frame": 2433
+        },
+        {
+          "word": "where",
+          "start_ms": 81148,
+          "end_ms": 81283,
+          "start_frame": 2434,
+          "end_frame": 2438
+        },
+        {
+          "word": "steel",
+          "start_ms": 81295,
+          "end_ms": 81638,
+          "start_frame": 2439,
+          "end_frame": 2449
+        },
+        {
+          "word": "used",
+          "start_ms": 81650,
+          "end_ms": 81871,
+          "start_frame": 2450,
+          "end_frame": 2456
+        },
+        {
+          "word": "to",
+          "start_ms": 81883,
+          "end_ms": 81957,
+          "start_frame": 2456,
+          "end_frame": 2459
+        },
+        {
+          "word": "be",
+          "start_ms": 81969,
+          "end_ms": 82214,
+          "start_frame": 2459,
+          "end_frame": 2466
+        }
+      ]
+    }
+  ],
+  "critic_report": {
+    "passed": true,
+    "score": 10.0,
+    "issues_found": [],
+    "repairs_applied": [],
+    "antithesis_hits": [],
+    "sentence_length_stdev": 6.38,
+    "fact_leaks": [],
+    "lint_errors": []
+  }
+}

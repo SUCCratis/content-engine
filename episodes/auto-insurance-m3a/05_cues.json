@@ -1,0 +1,259 @@
+{
+  "run_id": "auto-insurance-m3a",
+  "fps": 30,
+  "total_frames": 3942,
+  "beats": [
+    {
+      "beat_id": "b01_hook",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 0,
+      "duration_frames": 308,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b01_hook_c1",
+          "stage": 1,
+          "trigger_phrase": "hundreds of dollars higher",
+          "matched_word": "hundreds",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 246,
+          "resolved_sec": 8.2
+        }
+      ]
+    },
+    {
+      "beat_id": "b02_headline_number",
+      "visual_component": "StatCallout",
+      "start_frame": 308,
+      "duration_frames": 301,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b02_headline_number_c1",
+          "stage": 1,
+          "trigger_phrase": "52.6 percent nationwide",
+          "matched_word": "52.6 percent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "punch",
+          "sfx_cue": "thud",
+          "resolved_frame": 516,
+          "resolved_sec": 17.2
+        }
+      ]
+    },
+    {
+      "beat_id": "b03_cpi_comparison",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 609,
+      "duration_frames": 376,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b03_cpi_comparison_c1",
+          "stage": 1,
+          "trigger_phrase": "nearly twice as fast",
+          "matched_word": "nearly",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 918,
+          "resolved_sec": 30.6
+        }
+      ]
+    },
+    {
+      "beat_id": "b04_gap_meaning",
+      "visual_component": "EditorialClipping",
+      "start_frame": 984,
+      "duration_frames": 304,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b04_gap_meaning_c1",
+          "stage": 1,
+          "trigger_phrase": "inflation wave never broke",
+          "matched_word": "inflation",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 1215,
+          "resolved_sec": 40.5
+        }
+      ]
+    },
+    {
+      "beat_id": "b05_2020_dip",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 1287,
+      "duration_frames": 351,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b05_2020_dip_c1",
+          "stage": 1,
+          "trigger_phrase": "empty pandemic highways",
+          "matched_word": "empty",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "annotate",
+          "sfx_cue": "soft_click",
+          "resolved_frame": 1388,
+          "resolved_sec": 46.27
+        }
+      ]
+    },
+    {
+      "beat_id": "b06_2023_surge",
+      "visual_component": "StatCallout",
+      "start_frame": 1638,
+      "duration_frames": 285,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b06_2023_surge_c1",
+          "stage": 1,
+          "trigger_phrase": "14.4 percent in a single year",
+          "matched_word": "14.4 percent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "stamp",
+          "sfx_cue": "impact",
+          "resolved_frame": 1776,
+          "resolved_sec": 59.2
+        }
+      ]
+    },
+    {
+      "beat_id": "b07_april_2024_peak",
+      "visual_component": "EditorialClipping",
+      "start_frame": 1922,
+      "duration_frames": 336,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b07_april_2024_peak_c1",
+          "stage": 1,
+          "trigger_phrase": "record 22.6 percent",
+          "matched_word": "record",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "whoosh",
+          "resolved_frame": 2051,
+          "resolved_sec": 68.37
+        }
+      ]
+    },
+    {
+      "beat_id": "b08_used_cars_paradox",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 2257,
+      "duration_frames": 318,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b08_used_cars_paradox_c1",
+          "stage": 1,
+          "trigger_phrase": "cooled back down",
+          "matched_word": "cooled",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 2403,
+          "resolved_sec": 80.1
+        }
+      ]
+    },
+    {
+      "beat_id": "b09_cagr_pace",
+      "visual_component": "StatCallout",
+      "start_frame": 2574,
+      "duration_frames": 352,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b09_cagr_pace_c1",
+          "stage": 1,
+          "trigger_phrase": "6.2 percent a year",
+          "matched_word": "6.2 percent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "thud",
+          "resolved_frame": 2750,
+          "resolved_sec": 91.67
+        }
+      ]
+    },
+    {
+      "beat_id": "b10_2026_plateau",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 2926,
+      "duration_frames": 408,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b10_2026_plateau_c1",
+          "stage": 1,
+          "trigger_phrase": "trapped far above pre-pandemic levels",
+          "matched_word": "trapped",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "annotate",
+          "sfx_cue": "soft_click",
+          "resolved_frame": 3240,
+          "resolved_sec": 108.0
+        }
+      ]
+    },
+    {
+      "beat_id": "b11_greedy_myth",
+      "visual_component": "EditorialClipping",
+      "start_frame": 3334,
+      "duration_frames": 255,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b11_greedy_myth_c1",
+          "stage": 1,
+          "trigger_phrase": "simple corporate greed",
+          "matched_word": "simple",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 3381,
+          "resolved_sec": 112.7
+        }
+      ]
+    },
+    {
+      "beat_id": "b12_bridge",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 3589,
+      "duration_frames": 353,
+      "pause_after_ms": 500,
+      "cues": [
+        {
+          "id": "b12_bridge_c1",
+          "stage": 1,
+          "trigger_phrase": "three hidden forces emerge",
+          "matched_word": "three",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 3665,
+          "resolved_sec": 122.17
+        }
+      ]
+    }
+  ]
+}

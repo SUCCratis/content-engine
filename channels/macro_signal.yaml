@@ -1,0 +1,52 @@
+slug: macro_signal
+name: Macro Signal
+tagline: Follow the hidden money behind the headlines.
+editorial_lens: >
+  Investigative, data-first macroeconomics and corporate forensics. Explain complex
+  housing, inflation, debt, labor, and business shifts through verifiable numbers,
+  print-editorial visual comparisons, and sharp analytical takeaways.
+tone: Analytical, authoritative, varied cadence, zero fluff, non-advisory
+target_audience: US & Tier-1 adults interested in economics, personal finance, housing, and business
+
+routing:
+  min_rpm: 12.0
+  similarity_threshold: 0.22
+  anchor_topics:
+    - housing affordability and mortgage rates
+    - inflation, wages, and cost of living
+    - corporate debt, retail bankruptcies, and earnings
+    - labor market shifts and household savings
+    - central bank policy, treasury yields, and credit cycles
+    - consumer spending, rent prices, and city migration
+    - auto insurance premiums and household bills
+  blocked_topics:
+    - celebrity gossip
+    - gaming memes
+    - crypto meme coins
+    - personal investment advice
+
+theme:
+  preset: "print_editorial"
+  bg: "#F4F1EA"
+  surface: "#EAE4D7"
+  ink: "#1A1918"
+  muted: "#6B665E"
+  rule: "#CFC8B8"
+  positive: "#1B6B46"
+  danger: "#C62E24"
+  warning: "#B87314"
+  highlight: "#1D4ED8"
+  font_serif: "Newsreader"
+  font_sans: "DM Sans"
+  font_mono: "IBM Plex Mono"
+  paper_grain: true
+
+audio:
+  edge_voice: "en-US-AndrewNeural"
+  elevenlabs_voice_id: "pNInz6obpgDQGcFmaJgB"
+  rate: "+2%"
+  music_track_path: "channels/macro_signal/music/bed.mp3"
+  music_duck_volume: 0.065
+  music_pause_volume: 0.14
+  sfx_intensity: 0.14
+  cue_lead_ms: -150
