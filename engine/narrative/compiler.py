@@ -44,8 +44,11 @@ def assemble_script_prompt(
     channel: ChannelProfile,
     producer_note: str = "",
     target_minutes: int = 7,
-    chapter: int = 1,
+    chapter: int | None = 1,
     chapter_outline: list[ChapterOutline] | None = None,
+    prior_context: str = "",
+    start_beat_num: int = 1,
+    total_chapters: int | None = None,
 ) -> str:
     """Assemble the exact full prompt package used for both API auto-writing and 02_script_prompt.md."""
     macro_summary = []
@@ -72,10 +75,11 @@ def assemble_script_prompt(
 
     outline_block = ""
     scope_rule = (
-        "2. MINIMUM MECHANISM DEPTH: Explain 2 to 3 distinct causal mechanisms from the dossier using REAL NAMED ENTITIES "
-        "(companies, studies, named states, named hardware). Do NOT spend half the chapter repeating one CPI percentage."
+        "2. TIGHT PACING & MECHANISM ENTRY (NO REPETITIVE PADDING): Keep Chapter 1 tight (~45s, 4–6 beats max if writing the intro). "
+        "Deliver the hook + core macro divergence ONCE—NEVER restate the same percentage five ways or explain basic compounding math. "
+        "Enter Mechanism #1 from the dossier using REAL NAMED ENTITIES before 0:50."
     )
-    if chapter_outline:
+    if chapter_outline and chapter is not None:
         active_ch = next((c for c in chapter_outline if c.chapter_num == chapter), chapter_outline[0])
         later_chs = [c for c in chapter_outline if c.chapter_num > active_ch.chapter_num]
         active_mechs = "; ".join(active_ch.mechanisms_covered) if active_ch.mechanisms_covered else "Macro setup & core puzzle"
@@ -95,13 +99,34 @@ def assemble_script_prompt(
                 outline_lines.append(
                     f"- Chapter {lc.chapter_num}: {lc.title} (~{lc.target_seconds}s) — {lc.key_question} [RESERVED: {lmechs}]"
                 )
+            ch_pace_note = (
+                "Keep Chapter 1 crisp at ~45 seconds (6–8 tight beats, ~105–125 spoken words) so viewers reach Mechanism #1 before 0:50—never pad one macro percentage across 2 minutes!"
+                if active_ch.chapter_num == 1
+                else f"Stay crisp and information-dense inside Chapter {active_ch.chapter_num} (~{active_ch.target_seconds}s)."
+            )
             scope_rule = (
-                f"2. STRICT CHAPTER SCOPE (NO SPOILERS FOR CHAPTERS {later_chs[0].chapter_num}–{later_chs[-1].chapter_num}): "
-                f"Stay strictly inside Chapter {active_ch.chapter_num}'s assigned arc ({active_ch.title}). "
+                f"2. STRICT CHAPTER SCOPE & NO REPETITIVE PADDING (NO SPOILERS FOR CHAPTERS {later_chs[0].chapter_num}–{later_chs[-1].chapter_num}): "
+                f"Stay strictly inside Chapter {active_ch.chapter_num}'s assigned arc ({active_ch.title}). {ch_pace_note} "
                 "Do NOT dump stats, carrier combined ratios, or underwriting turnarounds reserved for later chapters inside Chapter 1! "
                 "In your closing bridge beat, TEASE the upcoming chapters' questions without giving away their numbers or punchlines."
             )
         outline_block = "\n" + "\n".join(outline_lines) + "\n"
+    elif chapter_outline and chapter is None:
+        outline_lines = [
+            f"FULL MULTI-CHAPTER EPISODE OUTLINE (~{target_minutes} minutes total — WRITE ALL CHAPTERS SEQUENTIALLY):"
+        ]
+        for ch in chapter_outline:
+            cmechs = "; ".join(ch.mechanisms_covered) if ch.mechanisms_covered else ch.key_question
+            outline_lines.append(
+                f"- Chapter {ch.chapter_num}: {ch.title} (~{ch.target_seconds}s) — {ch.key_question} [Mechanisms: {cmechs}]"
+            )
+        outline_block = "\n" + "\n".join(outline_lines) + "\n"
+        scope_rule = (
+            "2. TIGHT MULTI-CHAPTER PACING & MECHANISM ENTRY (NO REPETITIVE PADDING): "
+            "Keep Chapter 1 tight at ~45 seconds (6–8 beats) so viewers enter Mechanism #1 before 0:50. "
+            "Deliver the hook + core macro divergence ONCE—never restate the same percentage across multiple chapters. "
+            "Write every chapter sequentially to reach the full target runtime."
+        )
 
     art_direction_block = format_channel_art_direction(channel)
 
@@ -111,7 +136,59 @@ def assemble_script_prompt(
         else ""
     )
 
-    return f"""You are writing Chapter {chapter} (~90 seconds spoken, part of a {target_minutes}-minute documentary) for "{channel.name}" ({channel.tagline}).
+    prior_block = (
+        f"\n=== PRIOR CHAPTERS ALREADY WRITTEN (DO NOT REPEAT — CONTINUE SEAMLESSLY) ===\n"
+        f"{prior_context.strip()}\n"
+        "Do NOT re-introduce the episode or re-state numbers already delivered above. "
+        "Pick up directly from the prior chapter's closing bridge.\n"
+        if prior_context.strip()
+        else ""
+    )
+
+    if chapter is None:
+        chapter_role_line = f"the FULL {target_minutes}-minute documentary (Chapters 1–{len(chapter_outline) if chapter_outline else 5})"
+        act_rule = "Use `act=hook` on beat 1, `act=act1` for Chapter 1, `act=act2` / `act=act3` for middle chapters, and `act=payoff` for the final chapter."
+        title_rule = "# <Punchy Documentary Title>\n\n"
+        example_chapter = "Chapter 1"
+    else:
+        active_sec = next(
+            (c.target_seconds for c in (chapter_outline or []) if c.chapter_num == chapter),
+            45 if chapter == 1 else 90,
+        )
+        if chapter == 1:
+            chapter_target_hint = (
+                "~45 seconds spoken (6–8 tight beats, ~105–125 spoken words total; "
+                "deliver hook + core macro divergence ONCE and enter Mechanism #1 before 0:50)"
+            )
+            act_rule = "Use `act=hook` on beat 1 and `act=act1` on the remaining Chapter 1 beats."
+        else:
+            min_beats = max(6, round(active_sec / 6.5))
+            max_beats = max(8, round(active_sec / 5.0))
+            min_words = int(active_sec * 2.3)
+            max_words = int(active_sec * 2.6)
+            chapter_target_hint = (
+                f"~{active_sec} seconds spoken ({min_beats}–{max_beats} beats, "
+                f"~{min_words}–{max_words} spoken words total)"
+            )
+            is_final = total_chapters is not None and chapter >= total_chapters
+            if is_final:
+                act_rule = "Use `act=payoff` for this final chapter's beats."
+            elif chapter >= 4:
+                act_rule = "Use `act=act3` for this chapter's beats."
+            else:
+                act_rule = "Use `act=act2` for this chapter's beats."
+        chapter_role_line = f"Chapter {chapter} ({chapter_target_hint}, part of a {target_minutes}-minute documentary)"
+        title_rule = (
+            "# <Punchy Documentary Title>\n\n"
+            if chapter == 1
+            else "(Output ONLY `## Beat: ...` blocks — do NOT emit a `# Title` line.)\n\n"
+        )
+        example_chapter = f"Chapter {chapter}"
+
+    b_first = f"b{start_beat_num:02d}"
+    b_second = f"b{start_beat_num + 1:02d}"
+
+    return f"""You are writing {chapter_role_line} for "{channel.name}" ({channel.tagline}).
 Editorial lens: {channel.editorial_lens.strip()}
 
 === CHANNEL ART DIRECTION (STRICTLY ENFORCE IN EVERY VisualDirection) ===
@@ -130,23 +207,30 @@ Cited Industry / News Sources:
 
 Verified Facts:
 {json.dumps(facts_summary, indent=2)}
-{outline_block}{producer_block}
+{outline_block}{prior_block}{producer_block}
 === NON-NEGOTIABLE DOCUMENTARY WRITING RULES ===
 1. CONCRETE OPENING HOOK (Sentence 1): Open immediately with concrete human or dollar stakes (a real driver, a real renewal bill, a named insurer, or a real state). NEVER use abstract AI throat-clearing: "household ledgers", "macroeconomic baselines", "shifted dramatically upward", "sharp shock", "stark trajectory", "cost structure fractured", "unprecedented pace", "welcome back", "let's dive in".
 {scope_rule}
-3. STRICT PER-BEAT PROVENANCE: Every single beat MUST cite its OWN exact `Source:`, `SourceURL:`, and `DatasetOrDate:` from the dossier above. NEVER attribute an AAA/CCC repair study or insurer underwriting loss to the Bureau of Labor Statistics!
+3. STRICT PER-BEAT PROVENANCE & ZERO INVENTED NUMBERS: Every single beat MUST cite its OWN exact `Source:`, `SourceURL:`, and `DatasetOrDate:` from the dossier above. NEVER attribute an AAA/CCC repair study or insurer underwriting loss to the Bureau of Labor Statistics! NEVER invent any dollar figure, percentage, carrier loss, or study not in the Grounded Dossier above.
 4. PLAIN-ENGLISH JARGON TRANSLATION: Whenever you introduce a technical finance, insurance, or macro term (such as "combined ratio", "underwriting loss", "CAGR", "loss severity", or "reinsurance"), immediately translate it into plain English in one short phrase on first use (e.g., "a 103 percent combined ratio—meaning it paid out a dollar and three cents for every dollar collected").
 5. EXPLICIT TIME CUES ON YEAR SHIFTS: Keep chronology crystal clear. Whenever narration shifts backward or forward in time (e.g., jumping from 2024 data back to 2023 figures, or from 2020 to 2026), state the explicit year aloud in that sentence ("Back in 2023...", "By early 2024...") so listeners never lose track of the timeline.
-6. BREATHING ROOM & STAT DENSITY (NO MACHINE-GUN NUMBERS): Aim for at most ONE key statistic per beat, and include 2 to 3 narrative/explanatory beats with ZERO new statistics so major figures have room to land. Never stack 15+ figures into 75–90 seconds.
+6. ANTI-LLM NATURAL VOICE, BREATHING ROOM & VISUAL GROUNDING:
+   - Use natural spoken contractions (`it's`, `here's`, `that's`, `didn't`, `won't`). Avoid stiff uncontracted phrasing (`"it is not"`, `"here is the"`, `"it is easy to"`).
+   - STRICTLY BAN AI transitional clichés: `"rewind the tape"`, `"budget emergencies"`, `"hidden forces emerge"`, `"chalk all of this up to"`, `"vanished fast"`, `"follow the money"`.
+   - NEVER explain basic math to finance viewers (ban filler like `"meaning higher rates stacked on top of higher rates year after year"`).
+   - Narration MUST ONLY reference items, categories, or headlines actually visible in THAT beat's graphic—never mention items absent from the on-screen visual.
+   - Aim for at most ONE key statistic per beat, and include narrative/explanatory beats so key facts land cleanly without machine-gunning 15+ figures in 75 seconds.
 7. SPOKEN-FIRST ENGLISH FOR TTS:
    - Write natural spoken English. NEVER include `=`, parentheses `()`, base-period strings like `1982-84`, or `"jump of plus X%"`.
    - Spell out single-digit counts before nouns ("four ultrasonic sensors", "two states", "three carriers") so TTS never blurs "4" with "for" or "2" with "to".
    - Mix crisp 4-8 word punchy sentences with 14-22 word analytical sentences for human rhythm.
-8. SHOTLIST PACING (4 to 7 seconds per beat, ~10 to 12 beats for Chapter {chapter}):
+8. SHOTLIST PACING & REAL PRIMARY-SOURCE ARTIFACTS (`4 to 7 seconds per beat`):
+   - Number beat IDs sequentially starting at `{b_first}_<short_slug>` (then `{b_second}_...`). {act_rule}
+   - NEVER emit two consecutive beats with the same `shot=` type; limit `media_or_3d_hero` to 1–2 beats per chapter.
    - Alternate cleanly across these 4 shot types (`shot=`):
      - `data_chart` (verified FRED/BLS time-series or comparison bars)
      - `stat_callout` (brief kinetic single-figure punch)
-     - `editorial_clipping` (real article, rate filing, or study excerpt placed in `assets/`)
+     - `editorial_clipping` (REAL primary-source artifacts only: actual SERFF rate filings, real insurer earnings/combined-ratio tables, real CCC/AAA report pages, or real redacted consumer bills with actual numbers — NEVER blank `■■■■` forms or fabricated CSS newspaper mockups)
      - `media_or_3d_hero` (1-2 signature beats for a real photo, editorial illustration, or Blender 3D clip)
    - Every `VisualDirection:` MUST strictly match the Channel Art Direction above.
    - Emit ONLY 1 `[CUE ...]` line per beat referencing an exact verbatim phrase from THAT beat's narration (never repeat cues from other beats).
@@ -154,10 +238,8 @@ Verified Facts:
 === REQUIRED OUTPUT FORMAT (PURE MARKDOWN, NO OUTER CODE FENCES) ===
 Output ONLY clean Markdown following this exact structure:
 
-# <Punchy Documentary Title>
-
-## Beat: b01_hook | shot=media_or_3d_hero | act=hook | pause=350ms | duration=6s
-Chapter: Chapter {chapter} — <Short Chapter Name>
+{title_rule}## Beat: {b_first}_hook | shot=media_or_3d_hero | act={'hook' if (chapter is None or chapter == 1) else ('payoff' if total_chapters and chapter >= total_chapters else 'act2')} | pause=350ms | duration=6s
+Chapter: {example_chapter} — <Short Chapter Name>
 Headline: <Short Editorial Headline>
 Source: <Exact Source Name from Dossier>
 SourceURL: <Exact URL from Dossier>
@@ -168,7 +250,7 @@ VisualDirection: <Concrete 1-sentence direction strictly honoring the Channel Ar
 
 [CUE stage=1 action=reveal sfx=impact]: <exact verbatim phrase from this beat's narration>
 
-## Beat: b02_... | shot=data_chart | act=act1 | pause=450ms | duration=7s
+## Beat: {b_second}_... | shot=data_chart | act={'act1' if (chapter is None or chapter == 1) else ('payoff' if total_chapters and chapter >= total_chapters else 'act2')} | pause=450ms | duration=7s
 ...
 """
 
@@ -185,23 +267,37 @@ def generate_outline_and_thumbnails(
             ChapterOutline(
                 chapter_num=1,
                 title="The Sticker Shock vs. The Real Bill",
-                target_seconds=90,
-                key_question="Why did monthly costs double while headlines focused on sticker prices?",
-                mechanisms_covered=[m.title for m in facts.mechanisms[:2]],
+                target_seconds=45,
+                key_question="Why did monthly bills jump while broader inflation cooled?",
+                mechanisms_covered=[facts.mechanisms[0].title] if facts.mechanisms else ["Macro setup"],
             ),
             ChapterOutline(
                 chapter_num=2,
-                title="How the Structural Mechanism Locked In",
-                target_seconds=160,
-                key_question="What keeps prices sticky even after the initial shock fades?",
-                mechanisms_covered=[m.title for m in facts.mechanisms],
+                title=facts.mechanisms[0].title if facts.mechanisms else "Mechanism 1: Structural Cost Shift",
+                target_seconds=90,
+                key_question="What first structural shift pushed base costs higher?",
+                mechanisms_covered=[facts.mechanisms[0].title] if facts.mechanisms else ["Mechanism 1"],
             ),
             ChapterOutline(
                 chapter_num=3,
-                title="What Actually Breaks the Freeze",
-                target_seconds=170,
-                key_question="Which ratio has to move before affordability normalizes?",
-                mechanisms_covered=["Income catch-up vs. rate normalization"],
+                title=facts.mechanisms[1].title if len(facts.mechanisms) > 1 else "Mechanism 2: Repair & Severity",
+                target_seconds=90,
+                key_question="Why did minor incidents turn into outsized claims?",
+                mechanisms_covered=[facts.mechanisms[1].title] if len(facts.mechanisms) > 1 else ["Mechanism 2"],
+            ),
+            ChapterOutline(
+                chapter_num=4,
+                title=facts.mechanisms[2].title if len(facts.mechanisms) > 2 else "Mechanism 3: Spillover & Litigation",
+                target_seconds=95,
+                key_question="Which third force keeps upward pressure on every bill?",
+                mechanisms_covered=[facts.mechanisms[2].title] if len(facts.mechanisms) > 2 else ["Mechanism 3"],
+            ),
+            ChapterOutline(
+                chapter_num=5,
+                title="The New Structural Floor",
+                target_seconds=70,
+                key_question="Why won't bills return to 2019 baselines even when inflation cools?",
+                mechanisms_covered=["Permanent cost floor & recovery"],
             ),
         ]
         concepts = [
@@ -237,14 +333,16 @@ def generate_outline_and_thumbnails(
         "THUMBNAIL RULES (NON-NEGOTIABLE):\n"
         "1) Strictly BAN chart-card summaries that spoil the answer.\n"
         "2) Each thumbnail concept MUST have ONE concrete focal visual and a 2-to-4 word curiosity-gap text overlay.\n"
-        "3) CHANNEL ART DIRECTION: Strictly honor the channel's visual theme and palette below.\n"
-        "4) STRICT NUMBER GROUNDING: Any dollar ($) or percentage (%) figure in text_overlay MUST exist in the "
+        "3) SEMANTIC CLARITY & OPENING PAYOFF: Every percentage or dollar overlay MUST unambiguously modify the right noun "
+        "(e.g., never stack '+52.6%' directly over 'BUILT TO TOTAL', which reads like 52.6% of cars are totaled), and the thumbnail hook must pay off inside the opening minute (no bait-and-switch).\n"
+        "4) CHANNEL ART DIRECTION: Strictly honor the channel's visual theme and palette below.\n"
+        "5) STRICT NUMBER GROUNDING: Any dollar ($) or percentage (%) figure in text_overlay MUST exist in the "
         "Grounded Dossier Numbers below. NEVER invent unverified dollar figures (like '$4,000'). "
         "If no punchy grounded number fits, use a non-numeric curiosity hook (e.g., 'TOTALED FOR THIS?', 'THE HIDDEN BILL')."
     )
     user_prompt = (
         f"Topic: {facts.topic}\n"
-        f"Target Documentary Length: {target_minutes} minutes (~{target_minutes * 60} seconds across 4-5 chapters)\n"
+        f"Target Documentary Length: {target_minutes} minutes (~{target_minutes * 60} seconds across 5 chapters)\n"
         f"Verified Hook Thesis: {facts.hook_thesis}\n"
         f"Verified Mechanisms:\n{mechs_text}\n\n"
         f"Grounded Dossier Numbers:\n"
@@ -253,8 +351,11 @@ def generate_outline_and_thumbnails(
         f"Channel Art Direction:\n{art_direction}\n\n"
         "Return:\n"
         "1) A crisp episode_title.\n"
-        "2) 4-5 ChapterOutlines totaling roughly the target duration, with Chapter 1 set to ~90 seconds.\n"
-        "3) 3 distinct ThumbnailConcepts strictly matching the Channel Art Direction and Grounded Dossier Numbers."
+        "2) 5 ChapterOutlines (Chapters 1–5) totaling roughly the target duration (~360–420s for 7 min): "
+        "Chapter 1 MUST be strictly 45 seconds (40–50s: hook + core macro divergence + fast transition into Mechanism #1 before 0:50), "
+        "Chapters 2–4 MUST each cover one distinct dossier mechanism (~80–100s each), and "
+        "Chapter 5 MUST synthesize the structural floor (~65–80s).\n"
+        "3) 3 distinct ThumbnailConcepts strictly matching the Channel Art Direction, Semantic Clarity, and Grounded Dossier Numbers."
     )
     draft = writer_llm.complete_json(sys_prompt, user_prompt, _OutlineAndThumbnailsDraft)
 
@@ -269,7 +370,13 @@ def generate_outline_and_thumbnails(
         )
         draft = writer_llm.complete_json(sys_prompt, repair_prompt, _OutlineAndThumbnailsDraft)
 
-    return draft.episode_title, draft.chapters, draft.thumbnail_concepts
+    chapters_sorted = sorted(draft.chapters, key=lambda c: c.chapter_num)
+    if chapters_sorted and chapters_sorted[0].chapter_num == 1:
+        ch1 = chapters_sorted[0]
+        if ch1.target_seconds > 50 or ch1.target_seconds < 35:
+            chapters_sorted[0] = ch1.model_copy(update={"target_seconds": 45})
+
+    return draft.episode_title, chapters_sorted, draft.thumbnail_concepts
 
 
 def write_auto_script_md(
@@ -292,6 +399,152 @@ def write_auto_script_md(
     out_script_path.parent.mkdir(parents=True, exist_ok=True)
     out_script_path.write_text(cleaned.rstrip() + "\n", encoding="utf-8")
     return writer_llm.last_model_used
+
+
+_BEAT_HDR_LINE_RE = re.compile(r"^(##\s+Beat:\s*)([^\s|]+)(.*)$", re.IGNORECASE)
+
+
+def _normalize_chapter_beats(
+    chapter_md: str,
+    seen_beat_ids: set[str],
+    next_beat_num: int,
+) -> tuple[str, int, list[str], str]:
+    """Strip stray `# Title` lines, ensure unique beat IDs, and extract headlines + closing narration."""
+    lines_out: list[str] = []
+    headlines: list[str] = []
+    last_narration_lines: list[str] = []
+    in_beat = False
+    beat_count = 0
+
+    for raw_line in chapter_md.splitlines():
+        stripped = raw_line.strip()
+        if not in_beat and stripped.startswith("# "):
+            continue
+
+        m_hdr = _BEAT_HDR_LINE_RE.match(stripped)
+        if m_hdr:
+            in_beat = True
+            beat_count += 1
+            raw_id = m_hdr.group(2)
+            rest = m_hdr.group(3)
+            bid = raw_id
+            if bid in seen_beat_ids:
+                suffix = re.sub(r"^b\d+_", "", raw_id)
+                bid = f"b{next_beat_num + beat_count - 1:02d}_{suffix}" if suffix else f"b{next_beat_num + beat_count - 1:02d}"
+                while bid in seen_beat_ids:
+                    bid = f"{bid}_{beat_count}"
+            seen_beat_ids.add(bid)
+            last_narration_lines = []
+            lines_out.append(f"{m_hdr.group(1)}{bid}{rest}")
+            continue
+
+        if stripped.startswith("Headline:"):
+            headlines.append(stripped.split(":", 1)[1].strip())
+        elif (
+            in_beat
+            and stripped
+            and not stripped.startswith(
+                (
+                    "Chapter:",
+                    "Sublabel:",
+                    "Source:",
+                    "SourceURL:",
+                    "DatasetOrDate:",
+                    "VisualDirection:",
+                    "CustomComponent:",
+                    "AssetFile:",
+                    "[CUE ",
+                )
+            )
+        ):
+            last_narration_lines.append(stripped)
+
+        lines_out.append(raw_line)
+
+    cleaned_md = "\n".join(lines_out).strip()
+    last_narration = " ".join(last_narration_lines).strip()
+    return cleaned_md, beat_count, headlines, last_narration
+
+
+def write_multi_chapter_script_md(
+    facts: FactGraph,
+    channel: ChannelProfile,
+    writer_llm: LLMProvider,
+    chapters: list[ChapterOutline],
+    episode_title: str,
+    out_script_path: Path,
+    out_prompt_path: Path | None = None,
+    producer_note: str = "",
+    target_minutes: int = 7,
+) -> tuple[str, list[str]]:
+    """Sequentially generate all chapters via writer_llm and stitch into a single 03_script.md."""
+    ordered_chapters = sorted(chapters, key=lambda c: c.chapter_num)
+    sys_prompt = (
+        "You are a senior investigative documentary scriptwriter for The Economist, FT, and Vox. "
+        "Output ONLY clean Markdown matching the requested beat format, with zero outer code fences."
+    )
+
+    next_beat_num = 1
+    seen_beat_ids: set[str] = set()
+    prior_summaries: list[str] = []
+    chapter_blocks: list[str] = []
+    prompt_blocks: list[str] = []
+    models_used: list[str] = []
+
+    for ch in ordered_chapters:
+        prompt_text = assemble_script_prompt(
+            facts=facts,
+            channel=channel,
+            producer_note=producer_note,
+            target_minutes=target_minutes,
+            chapter=ch.chapter_num,
+            chapter_outline=ordered_chapters,
+            prior_context="\n\n".join(prior_summaries),
+            start_beat_num=next_beat_num,
+            total_chapters=len(ordered_chapters),
+        )
+        prompt_blocks.append(prompt_text)
+
+        raw = writer_llm.complete_text(system_prompt=sys_prompt, user_prompt=prompt_text)
+        cleaned = strip_script_wrappers(raw)
+        if "## Beat:" not in cleaned:
+            retry_prompt = (
+                f"{prompt_text}\n\n"
+                "YOUR PREVIOUS RESPONSE CONTAINED NO `## Beat: ...` BLOCKS. "
+                "Output ONLY valid Markdown `## Beat: ...` blocks now."
+            )
+            raw = writer_llm.complete_text(system_prompt=sys_prompt, user_prompt=retry_prompt)
+            cleaned = strip_script_wrappers(raw)
+
+        if writer_llm.last_model_used:
+            models_used.append(writer_llm.last_model_used)
+
+        norm_md, beat_count, headlines, last_narration = _normalize_chapter_beats(
+            cleaned, seen_beat_ids=seen_beat_ids, next_beat_num=next_beat_num
+        )
+        next_beat_num += max(beat_count, 1)
+        if norm_md:
+            chapter_blocks.append(norm_md)
+
+        hl_str = "; ".join(headlines[:6]) if headlines else ch.title
+        summary_entry = (
+            f"Chapter {ch.chapter_num} ({ch.title}) — Covered: {hl_str}\n"
+            f"Closing beat narration: {last_narration}"
+        )
+        prior_summaries.append(summary_entry)
+
+    full_script = f"# {episode_title}\n\n" + "\n\n".join(chapter_blocks).rstrip() + "\n"
+    out_script_path = Path(out_script_path)
+    out_script_path.parent.mkdir(parents=True, exist_ok=True)
+    out_script_path.write_text(full_script, encoding="utf-8")
+
+    if out_prompt_path is not None:
+        out_prompt_path = Path(out_prompt_path)
+        out_prompt_path.parent.mkdir(parents=True, exist_ok=True)
+        out_prompt_path.write_text("\n\n---\n\n".join(prompt_blocks).rstrip() + "\n", encoding="utf-8")
+
+    last_model = models_used[-1] if models_used else writer_llm.last_model_used
+    return last_model, models_used
 
 
 def _extract_beat_date_span(beat: Beat, facts: FactGraph) -> str:
@@ -440,6 +693,7 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
                     "secondary_values": None,
                     "threshold_label": f"{primary_series.labels[dip_idx]} Dip: {dip_val:.1f}",
                     "threshold_index": dip_idx,
+                    "reveal_through_index": dip_idx,
                     "shared_axis": True,
                     "rebased_to_100": True,
                     "date_span": date_span,
@@ -460,6 +714,7 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
                     "secondary_values": None,
                     "threshold_label": f"{primary_series.labels[peak_idx]} Peak: {peak_val:.1f}",
                     "threshold_index": peak_idx,
+                    "start_drawn_index": max(0, peak_idx - 1),
                     "shared_axis": True,
                     "rebased_to_100": True,
                     "zoom_tail": True,
@@ -513,9 +768,16 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
         elif b.shot_type == ShotType.STAT_CALLOUT:
             comp = VisualComponentType.STAT_CALLOUT
             hero_stat = _extract_beat_hero_stat(b, vn.get("primary_pct", ""))
+            clean_src = b.source_name.split("(")[0].strip() if b.source_name else ""
+            context_label = (
+                f"{clean_src} · {date_span}"
+                if clean_src and date_span
+                else (date_span or b.chapter_label)
+            )
             payload = {
                 "hero_stat": hero_stat,
                 "hero_label": b.headline,
+                "context_label": context_label,
                 "date_span": date_span,
                 "reveal_stat": hero_stat,
                 "reveal_label": b.headline,

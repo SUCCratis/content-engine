@@ -124,6 +124,19 @@ export const MainComposition: React.FC<StoryboardProps> = ({
           ))
       )}
 
+      {/* Subtle Paper-Slide Transition SFX Across Shot-Type Changes */}
+      {beats.map((beat, idx) =>
+        idx > 0 && beat.shot_type !== beats[idx - 1].shot_type ? (
+          <Sequence
+            key={`trans_${beat.id}`}
+            from={Math.max(0, beat.start_frame)}
+            durationInFrames={24}
+          >
+            <Audio src={staticFile("sfx/paper_slide.wav")} volume={sfxVol * 0.45} />
+          </Sequence>
+        ) : null
+      )}
+
       {/* Beat Visual Sequences (zero global slide-deck chrome, zero burned-in captions) */}
       {beats.map((beat) => (
         <Sequence

@@ -199,6 +199,18 @@ def cmd_status(settings: EngineSettings, episode_dir: Path, open_file: bool = Fa
     return 0
 
 
+def _parse_chapter_arg(value: str) -> int | None:
+    """Parse --chapter: 'all' -> None, positive integer string -> int."""
+    clean = value.strip().lower()
+    if clean == "all":
+        return None
+    if clean.isdigit() and int(clean) >= 1:
+        return int(clean)
+    raise argparse.ArgumentTypeError(
+        f"Invalid --chapter '{value}': expected positive integer (e.g. 1) or 'all'."
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="content-engine",
@@ -239,8 +251,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_run.add_argument("--no-open", action="store_true", help="Do not auto-open 03_script.md in OS editor")
     p_run.add_argument("--target-minutes", type=int, default=7, help="Target full documentary length in minutes")
-    p_run.add_argument("--chapter", type=int, default=1, help="Chapter number to script")
+    p_run.add_argument(
+        "--chapter",
+        type=_parse_chapter_arg,
+        default=None,
+        help="Chapter number to script (e.g. 1) or 'all' for full multi-chapter episode (default: all)",
+    )
     p_run.add_argument("--demo-llm", action="store_true", help="Force offline DemoProvider")
+    p_run.add_argument(
+        "--ignore-critic",
+        action="store_true",
+        help="Continue past validate-script even if adversarial critic returns REVISE/SCRAP",
+    )
 
     p_demo = sub.add_parser("demo", help="Run reproducible ~60s housing demo")
     p_demo.add_argument("--channel", default="macro_signal")
@@ -282,6 +304,7 @@ def main(argv: list[str] | None = None) -> int:
             no_open=args.no_open,
             target_minutes=args.target_minutes,
             chapter=args.chapter,
+            ignore_critic=args.ignore_critic,
         )
         return 0
     if args.command == "demo":

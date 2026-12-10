@@ -5,12 +5,46 @@ import { FONTS } from "../fonts";
 import { EditorialSourceFootnote } from "../theme";
 import { Beat, ChannelTheme, cueLocalFrame, formatCleanTick, semanticColor } from "../types";
 
+const DIGIT_WORDS: Record<number, string[]> = {
+  20: ["twenty"],
+  30: ["thirty"],
+  40: ["forty"],
+  50: ["fifty"],
+  60: ["sixty"],
+  70: ["seventy"],
+  80: ["eighty"],
+  90: ["ninety"],
+};
+
+function findBarWordTrigger(beat: Beat, value: number, maxFrame: number): number | null {
+  const words = beat.words || [];
+  if (!words.length) {
+    return null;
+  }
+  const rounded = Math.round(Math.abs(value));
+  const numStr = String(rounded);
+  const exactFloat = Math.abs(value).toFixed(1);
+  const altWords = DIGIT_WORDS[rounded] || [];
+
+  for (const w of words) {
+    const clean = (w.word || "").toLowerCase().replace(/[^a-z0-9.]/g, "");
+    if (!clean) continue;
+    if (clean === numStr || clean === exactFloat || altWords.includes(clean)) {
+      const local = Math.round(w.start_frame - beat.start_frame);
+      if (local >= 8 && local <= maxFrame) {
+        return local;
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Balanced, full-frame Print Editorial horizontal bar breakdown:
- * - Clean nice() X-axis scale (0%, 20%, 40%, 60%)
- * - Proportionally centered across the frame (never stranded skinny in top-left)
- * - Explicit date span (e.g., 2019–2026)
- * - Zero faint pre-reveal ghost text; tight cue-synced hero bar punch
+ * - Clean nice() X-axis scale (0%, 20%, 40%, 60%) animated smoothly from frame 0
+ * - Tabular proportional DM Sans numerals (zero slashed zeroes or decimal gaps)
+ * - Bar timing matched to spoken word timestamps so no bar freezes for 10 seconds
+ * - Explicit date span and per-beat source attribution only
  */
 export const RankedBarBreakdown: React.FC<{
   beat: Beat;
@@ -36,24 +70,33 @@ export const RankedBarBreakdown: React.FC<{
   const axisMax = Math.max(1, nice.max);
   const ticks = nice.ticks;
 
-  const cue1 = cueLocalFrame(beat, 1, 0.36);
+  const cue1 = cueLocalFrame(beat, 1, 0.72);
+  const heroTrigger = Math.min(beat.duration_frames - 24, Math.max(24, cue1));
   const hasMultiCues = (beat.cues || []).length >= items.length;
 
-  // Compute crisp, non-lagging trigger frame for each bar
-  const triggerFrames = items.map((_, idx) => {
+  // Match baseline bar entrance to its spoken word in beat.words so it never freezes for 10s
+  const triggerFrames = items.map((item, idx) => {
     if (hasMultiCues) {
       return cueLocalFrame(beat, idx + 1, (idx + 1) / (items.length + 1));
     }
-    // Single-cue beat: baseline bars enter swiftly at beat start, hero final bar punches right on cue1
     if (idx === items.length - 1) {
-      return Math.min(beat.duration_frames - 24, Math.max(12, cue1));
+      return heroTrigger;
     }
-    return 6 + idx * 8;
+    const maxBeforeHero = Math.max(20, heroTrigger - 14);
+    const spokenTrigger = findBarWordTrigger(beat, item.value, maxBeforeHero);
+    if (spokenTrigger !== null) {
+      return spokenTrigger;
+    }
+    return Math.max(18, Math.min(maxBeforeHero, Math.round(heroTrigger * ((idx + 1) / items.length))));
   });
 
-  const barHeight = items.length <= 2 ? 66 : items.length === 3 ? 54 : 44;
+  const barHeight = items.length <= 2 ? 68 : items.length === 3 ? 54 : 44;
   const barGap = items.length <= 2 ? 56 : items.length === 3 ? 42 : 30;
   const headIn = spring({ frame: frame + 6, fps, config: { damping: 18, stiffness: 130 } });
+  const scaleIn = interpolate(frame, [0, 18], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <div
@@ -94,6 +137,7 @@ export const RankedBarBreakdown: React.FC<{
             fontWeight: 500,
             color: theme.muted,
             marginTop: 8,
+            fontVariantNumeric: "tabular-nums",
           }}
         >
           {subtitle}
@@ -114,7 +158,7 @@ export const RankedBarBreakdown: React.FC<{
           paddingBottom: 48,
         }}
       >
-        {/* Clean Aligned Vertical Scale Gridlines */}
+        {/* Clean Aligned Vertical Scale Gridlines animated smoothly over frames 0..18 */}
         {ticks.map((tv, ti) => {
           const leftPct = (tv / axisMax) * 100;
           return (
@@ -127,7 +171,9 @@ export const RankedBarBreakdown: React.FC<{
                 bottom: 44,
                 width: ti === 0 ? 2.5 : 1.2,
                 backgroundColor: ti === 0 ? theme.ink : theme.rule,
-                opacity: ti === 0 ? 1 : 0.75,
+                opacity: (ti === 0 ? 1 : 0.75) * scaleIn,
+                transform: `scaleY(${scaleIn})`,
+                transformOrigin: "bottom center",
               }}
             />
           );
@@ -190,9 +236,9 @@ export const RankedBarBreakdown: React.FC<{
                     <span
                       style={{
                         marginLeft: 18,
-                        fontFamily: FONTS.mono,
-                        fontSize: items.length <= 2 ? 36 : 32,
-                        fontWeight: 700,
+                        fontFamily: FONTS.sans,
+                        fontSize: items.length <= 2 ? 38 : 34,
+                        fontWeight: 800,
                         color: barColor,
                         fontVariantNumeric: "tabular-nums",
                         whiteSpace: "nowrap",
@@ -216,6 +262,8 @@ export const RankedBarBreakdown: React.FC<{
             bottom: 44,
             height: 2,
             backgroundColor: theme.ink,
+            transform: `scaleX(${scaleIn})`,
+            transformOrigin: "left center",
           }}
         />
         {ticks.map((tv, ti) => {
@@ -228,10 +276,12 @@ export const RankedBarBreakdown: React.FC<{
                 left: `${leftPct}%`,
                 bottom: 6,
                 transform: ti === 0 ? "none" : "translateX(-50%)",
-                fontFamily: FONTS.mono,
-                fontSize: 21,
+                fontFamily: FONTS.sans,
+                fontSize: 22,
                 fontWeight: 600,
                 color: theme.ink,
+                fontVariantNumeric: "tabular-nums",
+                opacity: scaleIn,
               }}
             >
               {formatCleanTick(tv, unit)}

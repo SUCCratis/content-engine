@@ -216,6 +216,7 @@ def write_task_sheet_md(storyboard: Storyboard, ep_dir: Path) -> TaskSheetSummar
         f"- **Already automated by Remotion:** {summary.automated_count} chart/stat beats (no action needed).",
         "",
         "## 1. Screenshots / Clippings (`editorial_clipping`)",
+        "_Capture real primary-source artifacts (regulatory filings, earnings tables, primary studies, or real redacted documents with verified numbers)—never fabricated mockups._",
         "",
     ]
 

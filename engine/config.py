@@ -29,6 +29,7 @@ class EngineSettings:
     audio_provider: str
     elevenlabs_api_key: str
     local_audio_path: str
+    llm_critic_model: str = "gemini-4-hydrogen"
     gemini_tts_model: str = "gemini-3.8-flash-tts"
     # Optional separate key for Gemini TTS; empty means reuse gemini_api_key.
     gemini_tts_api_key: str = ""
@@ -72,6 +73,9 @@ class EngineSettings:
             llm_writer_model=os.getenv("LLM_WRITER_MODEL", "gemini-4-neon").strip(),
             llm_writer_fallback_model=os.getenv(
                 "LLM_WRITER_FALLBACK_MODEL", "gemini-4-hydrogen"
+            ).strip(),
+            llm_critic_model=os.getenv(
+                "LLM_CRITIC_MODEL", "gemini-4-hydrogen"
             ).strip(),
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),

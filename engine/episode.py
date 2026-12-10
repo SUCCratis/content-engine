@@ -21,8 +21,9 @@ from engine.audio import (
 )
 from engine.config import EngineSettings
 from engine.llm import DemoProvider, get_llm_provider
-from engine.models import ChapterOutline, FactGraph, Storyboard, ThumbnailConcept
+from engine.models import Beat, ChapterOutline, CueSpec, FactGraph, SfxCue, ShotType, Storyboard, ThumbnailConcept, VisualComponentType
 from engine.narrative import (
+    EditorialGateError,
     HardLintError,
     TaskSheetSummary,
     assemble_script_prompt,
@@ -34,7 +35,9 @@ from engine.narrative import (
     parse_script_md_strict,
     write_asset_briefs_md,
     write_auto_script_md,
+    write_critic_report_md,
     write_manual_script_stub,
+    write_multi_chapter_script_md,
     write_script_md,
     write_task_sheet_md,
 )
@@ -150,7 +153,8 @@ def run_episode_stages(
     script_mode: Literal["ask", "auto", "manual"] | None = None,
     no_open: bool = False,
     target_minutes: int = 7,
-    chapter: int = 1,
+    chapter: int | None = None,
+    ignore_critic: bool = False,
 ) -> dict[str, Any]:
     """Execute one or more contiguous stages in episodes/<slug>/ cleanly from disk artifacts."""
     ep_dir = Path(episode_dir)
@@ -176,10 +180,12 @@ def run_episode_stages(
 
     fast_llm = DemoProvider() if force_demo_llm else get_llm_provider(settings, role="fast")
     writer_llm = DemoProvider() if force_demo_llm else get_llm_provider(settings, role="writer")
+    critic_llm = DemoProvider() if force_demo_llm else get_llm_provider(settings, role="critic")
     dossier_path = ep_dir / "01_dossier.json"
     prompt_path = ep_dir / "02_script_prompt.md"
     outline_path = ep_dir / "03_outline.json"
     script_path = ep_dir / "03_script.md"
+    critic_report_path = ep_dir / "03_critic_report.md"
     storyboard_path = ep_dir / "04_storyboard.json"
     briefs_path = ep_dir / "04_asset_briefs.md"
     cues_path = ep_dir / "05_cues.json"
@@ -274,39 +280,116 @@ def run_episode_stages(
             }
             outline_path.write_text(json.dumps(outline_payload, indent=2), encoding="utf-8")
 
-            prompt_text = assemble_script_prompt(
-                facts=facts,
-                channel=channel,
-                producer_note=producer_note,
-                target_minutes=target_minutes,
-                chapter=chapter,
-                chapter_outline=chapters,
-            )
-            prompt_path.write_text(prompt_text, encoding="utf-8")
-
             if storyboard_path.exists():
                 storyboard_path.unlink()
 
             if writer_llm.name == "demo":
-                demo_sb = compile_storyboard(slug, facts, channel, writer_llm)
-                write_script_md(demo_sb, script_path)
-                used_model = "demo"
+                if chapter is None:
+                    prompt_text = assemble_script_prompt(
+                        facts=facts,
+                        channel=channel,
+                        producer_note=producer_note,
+                        target_minutes=target_minutes,
+                        chapter=None,
+                        chapter_outline=chapters,
+                    )
+                    prompt_path.write_text(prompt_text, encoding="utf-8")
+                    base_demo = compile_storyboard(slug, facts, channel, writer_llm)
+                    demo_beats: list[Beat] = []
+                    primary_src = facts.series[0].source_name if facts.series else "U.S. Bureau of Labor Statistics (BLS)"
+                    primary_url = facts.series[0].source_url if facts.series else ""
+                    primary_ds = facts.series[0].dataset_or_date if facts.series else ""
+                    shot_cycle = [ShotType.MEDIA_OR_3D_HERO, ShotType.DATA_CHART, ShotType.STAT_CALLOUT, ShotType.EDITORIAL_CLIPPING]
+                    comp_cycle = [
+                        VisualComponentType.MEDIA_OR_3D_HERO,
+                        VisualComponentType.MULTI_SERIES_CHART,
+                        VisualComponentType.STAT_CALLOUT,
+                        VisualComponentType.EDITORIAL_CLIPPING,
+                    ]
+                    for ch_idx, ch in enumerate(chapters):
+                        b_num = ch_idx + 1
+                        st = shot_cycle[ch_idx % len(shot_cycle)]
+                        vc = comp_cycle[ch_idx % len(comp_cycle)]
+                        act_val = "hook" if ch_idx == 0 else ("payoff" if ch_idx == len(chapters) - 1 else "act2")
+                        demo_beats.append(
+                            Beat(
+                                id=f"b{b_num:02d}_ch{ch.chapter_num}",
+                                act=act_val,  # type: ignore[arg-type]
+                                chapter_label=f"Chapter {ch.chapter_num} — {ch.title}",
+                                shot_type=st,
+                                narration=f"{ch.key_question} Here's what the verified numbers show.",
+                                visual_component=vc,
+                                headline=ch.title,
+                                source_name=primary_src,
+                                source_url=primary_url,
+                                dataset_or_date=primary_ds,
+                                visual_direction=f"Warm paper #F4F1EA print editorial visual for {ch.title} with #1A1918 ink.",
+                                target_seconds=float(ch.target_seconds),
+                                cues=[CueSpec(id=f"b{b_num:02d}_c1", stage=1, trigger_phrase="verified numbers", action="reveal", sfx_cue=SfxCue.TICK)],
+                            )
+                        )
+                    demo_sb = base_demo.model_copy(
+                        update={
+                            "title": ep_title,
+                            "chapter_outline": chapters,
+                            "thumbnail_concepts": thumb_concepts,
+                            "beats": demo_beats,
+                        }
+                    )
+                    write_script_md(demo_sb, script_path)
+                    used_model = "demo"
+                else:
+                    prompt_text = assemble_script_prompt(
+                        facts=facts,
+                        channel=channel,
+                        producer_note=producer_note,
+                        target_minutes=target_minutes,
+                        chapter=chapter,
+                        chapter_outline=chapters,
+                    )
+                    prompt_path.write_text(prompt_text, encoding="utf-8")
+                    demo_sb = compile_storyboard(slug, facts, channel, writer_llm)
+                    write_script_md(demo_sb, script_path)
+                    used_model = "demo"
             else:
-                used_model = write_auto_script_md(
-                    facts=facts,
-                    channel=channel,
-                    writer_llm=writer_llm,
-                    out_script_path=script_path,
-                    prompt_text=prompt_text,
-                )
+                if chapter is None:
+                    used_model, _ = write_multi_chapter_script_md(
+                        facts=facts,
+                        channel=channel,
+                        writer_llm=writer_llm,
+                        chapters=chapters,
+                        episode_title=ep_title,
+                        out_script_path=script_path,
+                        out_prompt_path=prompt_path,
+                        producer_note=producer_note,
+                        target_minutes=target_minutes,
+                    )
+                else:
+                    prompt_text = assemble_script_prompt(
+                        facts=facts,
+                        channel=channel,
+                        producer_note=producer_note,
+                        target_minutes=target_minutes,
+                        chapter=chapter,
+                        chapter_outline=chapters,
+                    )
+                    prompt_path.write_text(prompt_text, encoding="utf-8")
+                    used_model = write_auto_script_md(
+                        facts=facts,
+                        channel=channel,
+                        writer_llm=writer_llm,
+                        out_script_path=script_path,
+                        prompt_text=prompt_text,
+                    )
 
             _update_meta(ep_dir, writer_model_used=used_model)
             result_artifacts["script_prompt"] = prompt_path
             result_artifacts["script"] = script_path
             result_artifacts["writer_model_used"] = used_model
+            beat_cnt = script_path.read_text(encoding="utf-8").count("## Beat:")
             console.print(
                 f"    Wrote [green]{script_path.name}[/green] via [bold cyan]{used_model}[/bold cyan] "
-                f"(outline={len(chapters)} chapters, thumbnail_concepts={len(thumb_concepts)})"
+                f"(outline={len(chapters)} chapters, beats={beat_cnt}, thumbnail_concepts={len(thumb_concepts)})"
             )
 
         elif stage == "validate-script":
@@ -343,22 +426,49 @@ def run_episode_stages(
                     }
                 )
 
-            # Audit + auto-sanitize homophones/metadata + hard lint provenance & spoken rules
+            # Audit + pre-flight PASS/FAIL + adversarial LLM editorial critic
             reviewed_sb = audit_and_repair_storyboard(
                 sb,
                 facts=facts,
                 llm=fast_llm,
+                critic_llm=critic_llm,
                 hard_fail=True,
             )
             lint_storyboard_hard(reviewed_sb, facts=facts, fail_fast=True, check_provenance=True)
             storyboard_path.write_text(reviewed_sb.model_dump_json(indent=2), encoding="utf-8")
             result_artifacts["validated_storyboard"] = storyboard_path
+
             cr = reviewed_sb.critic_report
+            assert cr is not None
+            write_critic_report_md(cr, critic_report_path, title=reviewed_sb.title)
+            result_artifacts["critic_report"] = critic_report_path
+
             console.print(
-                f"    Script validated: [green]{len(reviewed_sb.beats)} beats[/green] | "
-                f"Critic: {cr.score if cr else 10.0}/10 | stdev={cr.sentence_length_stdev if cr else 0.0} | "
-                f"0 provenance/spoken lint errors"
+                f"    Pre-flight: [green]{cr.preflight_status}[/green] | [green]{len(reviewed_sb.beats)} beats[/green] | "
+                f"stdev={cr.sentence_length_stdev} | 0 provenance/spoken lint errors"
             )
+            verdict_color = "green" if cr.verdict == "SHIP" else ("dim" if cr.verdict == "SKIPPED" else "bold red")
+            model_tag = f" ({cr.critic_model_used})" if cr.critic_model_used else ""
+            console.print(
+                f"    Editorial Critic{model_tag}: [{verdict_color}]VERDICT: {cr.verdict}[/{verdict_color}]"
+            )
+            if cr.verdict != "SKIPPED":
+                for dim in cr.scorecard:
+                    st_col = "green" if dim.status == "PASS" else "red"
+                    console.print(f"      - {dim.dimension}: [{st_col}]{dim.status}[/{st_col}] — {dim.justification}")
+                for item in cr.execution_queue:
+                    sev_col = "bold red" if item.severity == "BLOCKER" else "yellow"
+                    console.print(f"      [{sev_col}][{item.severity}][/{sev_col}] {item.beat_id} | {item.problem} -> {item.exact_fix}")
+
+            if cr.verdict in {"REVISE", "SCRAP"} and end_stage != "validate-script" and not ignore_critic:
+                _mark_stage_done(ep_dir, stage)
+                ep_rel = f"episodes/{slug}"
+                console.print(
+                    f"    [bold yellow]Halted by Editorial Critic Gate.[/bold yellow] Review [cyan]{critic_report_path}[/cyan]\n"
+                    f"    Edit {ep_rel}/03_script.md and run: [bold cyan]uv run python -m engine run {ep_rel} --from validate-script --no-open[/bold cyan]\n"
+                    f"    Or override gate with:          [bold cyan]uv run python -m engine run {ep_rel} --from validate-script --ignore-critic --no-open[/bold cyan]"
+                )
+                raise EditorialGateError(cr, critic_report_path)
 
         elif stage == "storyboard":
             facts = FactGraph.model_validate_json(dossier_path.read_text(encoding="utf-8"))

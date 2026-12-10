@@ -318,11 +318,41 @@ class Beat(BaseModel):
     words: list[WordTiming] = Field(default_factory=list)
 
 
+CriticDimensionName = Literal[
+    "Click & Hook (First 15s)",
+    "Writing, Info Density & Pacing",
+    "Spoken Voice & Anti-AI Phrasing",
+    "Visual & Primary-Source Plan / YPP Risk",
+]
+
+
+class CriticDimension(BaseModel):
+    """One adversarial editorial evaluation dimension with PASS/FAIL + justification."""
+
+    dimension: CriticDimensionName
+    status: Literal["PASS", "FAIL"]
+    justification: str
+
+
+class CriticActionItem(BaseModel):
+    """Concrete prioritized beat/thumbnail revision item from the adversarial critic."""
+
+    severity: Literal["BLOCKER", "POLISH"]
+    beat_id: str
+    problem: str
+    exact_fix: str
+
+
 class CriticReport(BaseModel):
-    """Automated anti-AI rhetoric, pacing, provenance, and FactGraph consistency audit."""
+    """Deterministic hygiene pre-flight (PASS/FAIL) + adversarial LLM editorial verdict."""
 
     passed: bool
-    score: float
+    score: float = 0.0
+    preflight_status: Literal["PASS", "FAIL"] = "PASS"
+    verdict: Literal["SHIP", "REVISE", "SCRAP", "SKIPPED"] = "SKIPPED"
+    critic_model_used: str = ""
+    scorecard: list[CriticDimension] = Field(default_factory=list)
+    execution_queue: list[CriticActionItem] = Field(default_factory=list)
     issues_found: list[str] = Field(default_factory=list)
     repairs_applied: list[str] = Field(default_factory=list)
     antithesis_hits: list[str] = Field(default_factory=list)

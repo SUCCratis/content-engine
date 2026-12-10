@@ -172,6 +172,7 @@ def parse_script_md_strict(
     current_meta: dict | None = None
     narration_lines: list[str] = []
     cues: list[CueSpec] = []
+    seen_ids: set[str] = set()
 
     def _flush() -> None:
         nonlocal current_meta, narration_lines, cues
@@ -179,6 +180,9 @@ def parse_script_md_strict(
             return
         bid = current_meta["id"]
         line_no = current_meta["line_no"]
+        if bid in seen_ids:
+            parse_errors.append(f"Line {line_no} ({bid}): Duplicate beat ID '{bid}' — every beat must have a unique ID.")
+        seen_ids.add(bid)
         base = existing_by_id.get(bid)
         narration = " ".join(ln.strip() for ln in narration_lines if ln.strip()).strip()
         if not narration:

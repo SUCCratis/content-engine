@@ -217,14 +217,14 @@ def stage_music_bed(
         # Look for any user-dropped .mp3 or .wav in channels/<slug>/music/ (preferring non-default files)
         for ext in (".mp3", ".wav"):
             for f in sorted(music_dir.glob(f"*{ext}")):
-                if f.name != "default_editorial_bed.wav":
+                if f.name not in {"default_editorial_bed.wav", "default_editorial_bed_v2.wav"}:
                     chosen = f
                     break
             if chosen is not None:
                 break
 
     if chosen is None:
-        chosen = ensure_ambient_music_bed(music_dir / "default_editorial_bed.wav")
+        chosen = ensure_ambient_music_bed(music_dir / "default_editorial_bed_v2.wav")
 
     staged_bed = public_run_dir / f"music_bed{chosen.suffix.lower()}"
     shutil.copy2(chosen, staged_bed)
@@ -323,6 +323,9 @@ def render_previews(
     """Fast pre-render QA gate: render peak-cue PNG of EVERY beat + thumbnail.png."""
     previews_dir = Path(previews_dir)
     previews_dir.mkdir(parents=True, exist_ok=True)
+    for old_png in previews_dir.glob("*.png"):
+        if old_png.is_file():
+            old_png.unlink()
 
     staged_sb, props_path = _prepare_staged_props(
         settings=settings,

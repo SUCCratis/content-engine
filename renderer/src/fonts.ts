@@ -8,7 +8,7 @@ const newsreader = loadNewsreader("normal", {
 });
 
 const dmSans = loadDMSans("normal", {
-  weights: ["400", "500", "700"],
+  weights: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 

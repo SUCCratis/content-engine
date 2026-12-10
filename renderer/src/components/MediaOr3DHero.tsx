@@ -11,10 +11,25 @@ import {
 import { FONTS } from "../fonts";
 import { Beat, ChannelTheme, cueLocalFrame } from "../types";
 
+function hasSubstantialWordOverlap(headline: string, cuePhrase: string): boolean {
+  const headWords = new Set(
+    (headline || "")
+      .toLowerCase()
+      .match(/[a-z]{4,}/g) || []
+  );
+  const cueWords = (cuePhrase || "").toLowerCase().match(/[a-z]{4,}/g) || [];
+  if (!cueWords.length) {
+    return false;
+  }
+  const shared = cueWords.filter((w) => headWords.has(w)).length;
+  return shared / cueWords.length >= 0.5;
+}
+
 /**
  * MediaOr3DHero (`media_or_3d_hero` beats):
  * - Supports dropped-in editorial photos, illustrations, or Blender MP4 clips (<OffthreadVideo> muted by default).
- * - Clean full-bleed or framed presentation with minimal kinetic editorial title overlay and ZERO global slide chrome.
+ * - Long video hero clips (>= 210 frames) fade the lower-third out after ~3.5s so hero visuals play unobstructed.
+ * - Deduplicates repetitive cue phrases that largely echo `beat.headline`.
  * - When asset is not yet in assets/: renders a clean Warm Paper production slate with beat ID, headline,
  *   visual direction, and expected drop-in filename.
  */
@@ -41,6 +56,24 @@ export const MediaOr3DHero: React.FC<{
   const expectedPath: string =
     beat.data_payload?.expected_asset_path || `assets/${beat.id}.png or .mp4`;
   const direction: string = beat.visual_direction || beat.data_payload?.caption || "";
+
+  // Fade lower-third out on longer video clips (>= 210 frames) so hero animations play cleanly
+  let cardFadeOut = 1;
+  if (assetKind === "video" && beat.duration_frames >= 210) {
+    const holdFrames = Math.round(3.5 * fps);
+    const fadeStart = Math.max(holdFrames, Math.min(holdFrames, cue1 - 22));
+    cardFadeOut = interpolate(frame, [fadeStart, fadeStart + 18], [1, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+  }
+  const cardOpacity = titleIn * cardFadeOut;
+
+  const firstCuePhrase = beat.cues?.[0]?.trigger_phrase || "";
+  const showCueSubLabel =
+    Boolean(firstCuePhrase) &&
+    cuePop > 0.05 &&
+    !hasSubstantialWordOverlap(beat.headline, firstCuePhrase);
 
   if (assetFile) {
     return (
@@ -76,53 +109,55 @@ export const MediaOr3DHero: React.FC<{
         )}
 
         {/* Minimal High-Contrast Editorial Title Strip (Warm Paper Card) */}
-        <div
-          style={{
-            position: "absolute",
-            left: 88,
-            bottom: 72,
-            maxWidth: 1120,
-            backgroundColor: `${theme.bg}EB`,
-            borderLeft: `6px solid ${theme.danger}`,
-            padding: "22px 32px",
-            boxShadow: "0 12px 32px rgba(26, 25, 24, 0.16)",
-            opacity: titleIn,
-            transform: `translateY(${(1 - titleIn) * 16}px)`,
-          }}
-        >
+        {cardOpacity > 0.01 && (
           <div
             style={{
-              fontFamily: FONTS.serif,
-              fontSize: 48,
-              fontWeight: 700,
-              color: theme.ink,
-              lineHeight: 1.08,
+              position: "absolute",
+              left: 88,
+              bottom: 72,
+              maxWidth: 1120,
+              backgroundColor: `${theme.bg}EB`,
+              borderLeft: `6px solid ${theme.danger}`,
+              padding: "22px 32px",
+              boxShadow: "0 12px 32px rgba(26, 25, 24, 0.16)",
+              opacity: cardOpacity,
+              transform: `translateY(${(1 - titleIn) * 16}px)`,
             }}
           >
-            {beat.headline}
-          </div>
-          {cuePop > 0.05 && beat.cues?.[0]?.trigger_phrase && (
             <div
               style={{
-                marginTop: 10,
-                fontFamily: FONTS.mono,
-                fontSize: 22,
+                fontFamily: FONTS.serif,
+                fontSize: 48,
                 fontWeight: 700,
-                color: theme.danger,
-                textTransform: "uppercase",
-                letterSpacing: 1,
-                opacity: cuePop,
+                color: theme.ink,
+                lineHeight: 1.08,
               }}
             >
-              {beat.cues[0].trigger_phrase}
+              {beat.headline}
             </div>
-          )}
-        </div>
+            {showCueSubLabel && (
+              <div
+                style={{
+                  marginTop: 10,
+                  fontFamily: FONTS.mono,
+                  fontSize: 22,
+                  fontWeight: 700,
+                  color: theme.danger,
+                  textTransform: "uppercase",
+                  letterSpacing: 1,
+                  opacity: cuePop,
+                }}
+              >
+                {firstCuePhrase}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }
 
-  // Clean Warm Paper Missing-Asset Production Slate (pure narrative/hero beat: zero boilerplate footer)
+  // Clean Warm Paper Missing-Asset Production Slate
   return (
     <div
       style={{
@@ -150,7 +185,6 @@ export const MediaOr3DHero: React.FC<{
           opacity: titleIn,
         }}
       >
-        {/* Top Slate Bar */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div
             style={{
@@ -179,7 +213,6 @@ export const MediaOr3DHero: React.FC<{
           </div>
         </div>
 
-        {/* Headline + Visual Direction */}
         <div style={{ maxWidth: 1460 }}>
           <div
             style={{
@@ -215,7 +248,6 @@ export const MediaOr3DHero: React.FC<{
           </div>
         </div>
 
-        {/* Bottom Expected Drop-In Path */}
         <div
           style={{
             display: "flex",

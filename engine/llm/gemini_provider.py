@@ -60,7 +60,7 @@ class GeminiProvider(LLMProvider):
         api_key: str,
         model: str = "gemini-3.5-flash-lite",
         fallback_model: str | None = None,
-        role: Literal["fast", "writer"] = "fast",
+        role: Literal["fast", "writer", "critic"] = "fast",
         embed_model: str = "text-embedding-004",
         client: Any | None = None,
     ) -> None:

@@ -1,26 +1,20 @@
 # Project State
 
 ## Current Milestone
-Milestone 3B + Producer Task Sheet + Gemini TTS + Whisper word alignment — committed. Episode 1 (auto-insurance-m3a, chapter 1) audio is final; visuals wait on producer assets.
+Multi-Chapter Scripting (Chapters 1–5) + Adversarial Critic Gate (`gemini-4-hydrogen`) + Audit Guardrails — implemented and verified.
 
 ## Verified Working
-- `uv run pytest -v`: 39/39 passing (pipeline suite, `tests/test_gemini_tts.py`, `tests/test_word_aligner.py`, `tests/test_render_lock.py`).
-- GitHub: private repo `SUCCratis/content-engine`, `main` tracks `origin/main`.
-- Pre-render lock check (`ensure_output_replaceable` in `render_bridge.py`): if `final/video_16x9.mp4` is open in a player, the run fails immediately (before the audio/preview stages) with a clear message instead of an EPERM after the full render.
-- Empty Gemini TTS responses (no candidates/parts) are retried with backoff; after the last retry, `EmptyTTSResponse` names the finish reason.
-- `AGENTS.md` updated: handoff rules restored (commit/push only on request), parallel-chat rule (main chat owns STATE.md), tools & plugins, audio invariant #7, asset provenance rule.
-- `.gitattributes`: LF everywhere (CRLF for .ps1/.bat/.cmd), media marked binary; no more line-ending warnings.
-- `cd renderer; npx tsc --noEmit`: 0 errors (last checked before the aligner work; no renderer TS changes since).
-- `AUDIO_PROVIDER=gemini_tts`; key from `GEMINI_TTS_API_KEY`, falling back to `GEMINI_API_KEY`. Every cleanup rule is explained in `docs/audio-gemini-tts.md`.
-- `get_audio_provider()` never silently falls back to Edge-TTS (missing key/path or unknown provider raises `AudioProviderConfigError`); built only inside the `audio` stage. Audio stage uses the live channel YAML voice.
-- Word timing (`engine/audio/word_aligner.py`, faster-whisper `base.en` on CPU, optional `align` extra): script words get measured times; `WORD_ALIGNER=auto|whisper|off`. On auto-insurance-m3a all 12 clips aligned, 12/12 cues matched, cue frames moved -0.47 s to +1.07 s vs estimates.
-- Unscripted-tail trim (`find_unscripted_tail`): Gemini's off-script "Except the..." after b04 was cut; only b04 flagged of 12. Verified by transcribing 0:43-0:50 of the final video.
-- Cache meta stores `timing_source` + `align_version` (`ALIGN_VERSION=2` in `timeline.py`); older clips re-processed once with no TTS calls.
-- Final render shows a rich progress bar (`_run_remotion_with_progress` in `render_bridge.py`), confirmed on a real render.
-- Final video: `episodes/auto-insurance-m3a/final/video_16x9.mp4`, 142.3 s, 4,269 frames.
+- `uv run pytest -v`: 44/44 passing (zero live LLM/TTS calls; includes `test_multi_chapter_scripting_and_validation` and `test_task_sheet_channel_agnostic_and_critic_dimension_strict`).
+- `cd renderer; npx tsc --noEmit`: 0 errors.
+- Multi-chapter scripting (`engine/narrative/compiler.py`, `script_io.py`, `critic.py`, `cli.py`, `episode.py`):
+  - `--chapter` defaults to `all` (`None`), generating 5 chapters sequentially with rolling prior context, unique beat IDs, duplicate-ID validation, and per-chapter pacing breakdown in `build_adversarial_critic_prompt()`.
+  - `CriticDimension.dimension` locked to exact 4 `Literal` dimension names (`engine/models.py`).
+  - `engine/narrative/task_sheet.py` uses channel-agnostic artifact guidance; `AGENTS.md` updated with `--chapter` default and docs/domain-agnostic guardrails.
+- `episodes/auto-insurance-m3a/` script & storyboard (`03_script.md`, `04_storyboard.json`, `04_asset_briefs.md`, `YOUR_TASKS.md`) passed `gemini-4-hydrogen` Critic Gate with `VERDICT: SHIP` (4/4 `PASS`, 60 beats, 6m 21s total, 47.5s Chapter 1).
 
 ## Broken / Open Issues
 - `align` extra pins `onnxruntime<1.24` on Python 3.10 (no cp310 wheels after that).
+- Old pre-polish files in `episodes/auto-insurance-m3a/assets/` (`b01_hook.mp4`, `b04_gap_meaning.png`, `b07_april_2024_peak.png`, `b11_greedy_myth.png`, `b12_bridge.mp4`) do not match the new 60-beat IDs and must be archived/remade before rendering.
 
 ## Next Concrete Task
-Producer: drop the 6 assets from `episodes/auto-insurance-m3a/YOUR_TASKS.md` into `assets/`, then `uv run python -m engine run episodes/auto-insurance-m3a --from previews --to render --demo-llm --no-open`. Engine: chapter 2+ so one run produces the full ~7-minute episode; then a `tech_shift` episode.
+Archive/replace stale assets in `episodes/auto-insurance-m3a/assets/` per `YOUR_TASKS.md` (30 drop-ins + thumbnail), run `--stage audio` to lock beat timings, then `--stage previews` and `--stage render`.

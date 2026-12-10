@@ -7,7 +7,8 @@ import { Beat, ChannelTheme, cueLocalFrame, semanticColor } from "../types";
 /**
  * EditorialClipping (`editorial_clipping` beats):
  * - When dropped-in image exists in assets/: renders tactile Warm Paper matted clipping card
- *   with slow camera drift + cue-synced crimson/ochre highlighter bar or margin bracket.
+ *   with stronger editorial Ken Burns pan/push-in + cue-synced crimson headline accent rule.
+ * - Never stamps redundant floating red pills over custom clippings unless `force_badge === true`.
  * - When missing: renders a clean Warm Paper production slate showing beat ID, headline,
  *   visual direction, and exact expected drop-in filename.
  */
@@ -20,15 +21,26 @@ export const EditorialClipping: React.FC<{
 
   const cue1 = cueLocalFrame(beat, 1, 0.34);
   const headIn = spring({ frame: frame + 6, fps, config: { damping: 18, stiffness: 130 } });
-  const driftScale = interpolate(frame, [0, beat.duration_frames], [1.0, 1.032], {
+  const driftScale = interpolate(frame, [0, beat.duration_frames], [1.0, 1.052], {
+    extrapolateRight: "clamp",
+  });
+  const driftPanX = interpolate(frame, [0, beat.duration_frames], [0, -10], {
     extrapolateRight: "clamp",
   });
   const hlPop =
     frame >= cue1
       ? spring({ frame: frame - cue1, fps, config: { damping: 16, stiffness: 125 } })
       : 0;
+  const accentRuleWidthPct =
+    frame >= cue1
+      ? interpolate(frame, [cue1, cue1 + 16], [0, 100], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : 0;
 
   const assetFile: string = beat.data_payload?.asset_file || "";
+  const forceBadge: boolean = Boolean(beat.data_payload?.force_badge);
   const expectedPath: string =
     beat.data_payload?.expected_asset_path || `assets/${beat.id}.png`;
   const direction: string = beat.visual_direction || beat.data_payload?.caption || "";
@@ -50,9 +62,10 @@ export const EditorialClipping: React.FC<{
         boxSizing: "border-box",
       }}
     >
-      {/* Top Serif Headline */}
+      {/* Top Serif Headline + Cue-Synced Crimson Editorial Accent Rule */}
       <div
         style={{
+          position: "relative",
           paddingBottom: 14,
           borderBottom: `2px solid ${theme.ink}`,
           opacity: headIn,
@@ -70,6 +83,18 @@ export const EditorialClipping: React.FC<{
         >
           {beat.headline}
         </div>
+        {accentRuleWidthPct > 0 && (
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              bottom: -2,
+              width: `${accentRuleWidthPct}%`,
+              height: 4,
+              backgroundColor: theme.danger,
+            }}
+          />
+        )}
       </div>
 
       {/* Tactile Print Clipping Stage OR Warm Paper Production Slate */}
@@ -96,7 +121,7 @@ export const EditorialClipping: React.FC<{
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
-                transform: `scale(${driftScale})`,
+                transform: `translateX(${driftPanX}px) scale(${driftScale})`,
               }}
             />
             {hlBox && hlPop > 0.02 ? (
@@ -121,16 +146,17 @@ export const EditorialClipping: React.FC<{
                       backgroundColor: hlColor,
                       color: "#FFFFFF",
                       padding: "5px 14px",
-                      fontFamily: FONTS.mono,
+                      fontFamily: FONTS.sans,
                       fontSize: 19,
                       fontWeight: 700,
+                      fontVariantNumeric: "tabular-nums",
                     }}
                   >
                     {hlBox.label}
                   </div>
                 )}
               </div>
-            ) : hlLabel && hlPop > 0.02 ? (
+            ) : forceBadge && hlLabel && hlPop > 0.02 ? (
               <div
                 style={{
                   position: "absolute",
@@ -139,9 +165,10 @@ export const EditorialClipping: React.FC<{
                   backgroundColor: theme.danger,
                   color: "#FFFFFF",
                   padding: "12px 24px",
-                  fontFamily: FONTS.mono,
+                  fontFamily: FONTS.sans,
                   fontSize: 32,
                   fontWeight: 700,
+                  fontVariantNumeric: "tabular-nums",
                   opacity: hlPop,
                   transform: `translateY(${(1 - hlPop) * 14}px)`,
                   boxShadow: "0 8px 22px rgba(26, 25, 24, 0.22)",

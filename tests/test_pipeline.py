@@ -803,3 +803,573 @@ def test_your_tasks_sheet_zero_bloat_hex_stripping_and_checkbox_flip(tmp_path: P
     assert "Status:** 1/2 beat assets ready | Thumbnail: ready" in md2
     assert "- [x] **`assets/b04_clip.png`**" in md2
     assert "- [ ] **`assets/b01_hook_hero.mp4`** (or `.png` / `.mov` / `.webm`)" in md2
+
+
+def test_progressive_chart_payloads_preserve_timing_and_critic_flags_ai_phrases() -> None:
+    from engine.models import ChartSeries
+    from engine.narrative.compiler import assemble_script_prompt, bind_storyboard_data_payloads
+    from engine.narrative.critic import audit_and_repair_storyboard
+
+    settings = EngineSettings.load(Path(__file__).resolve().parent.parent)
+    macro = {c.slug: c for c in load_channels(settings.channels_dir)}["macro_signal"]
+
+    series = ChartSeries(
+        id="fred_ins",
+        title="Motor Vehicle Insurance CPI",
+        series_id="CUSR0000SETE",
+        labels=["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+        values=[100.0, 95.4, 99.0, 106.8, 125.4, 147.7, 156.3, 152.6],
+        unit="",
+        total_pct_change=52.6,
+        cagr_pct=6.2,
+        rebased_to_100=True,
+        source_name="U.S. Bureau of Labor Statistics (BLS)",
+    )
+    facts = FactGraph(
+        topic="Auto Insurance",
+        hook_thesis="Rates rose 52.6 percent.",
+        research_mode="live_grounded",
+        facts=[],
+        series=[series],
+        verified_numbers={"primary_pct": "+52.6%", "start_year": "2019", "end_year": "2026"},
+    )
+    existing_words = [WordTiming(word="dip", start_ms=500, end_ms=800, start_frame=15, end_frame=24)]
+    existing_cues = [
+        CueSpec(
+            id="c_dip",
+            stage=1,
+            trigger_phrase="95.4",
+            action="reveal",
+            resolved_frame=45,
+            matched_word="95.4",
+            match_status="matched",
+        )
+    ]
+    sb = Storyboard(
+        run_id="prog_test",
+        title="Test",
+        topic="Auto Insurance",
+        channel_profile=macro,
+        total_frames=600,
+        thumbnail_spec=ThumbnailSpec(headline="TEST", stat_badge="+52.6%", subtext="Why bills rose"),
+        beats=[
+            Beat(
+                id="b02_stat",
+                act="act1",
+                shot_type=ShotType.STAT_CALLOUT,
+                narration="It is not just one policy, up 52.6 percent. Rewind the tape.",
+                visual_component=VisualComponentType.STAT_CALLOUT,
+                headline="Up 52.6 Percent",
+                source_name="U.S. Bureau of Labor Statistics (BLS)",
+                dataset_or_date="2019–2026",
+                start_frame=0,
+                duration_frames=180,
+                words=existing_words,
+                cues=existing_cues,
+            ),
+            Beat(
+                id="b05_2020_dip",
+                act="act1",
+                shot_type=ShotType.DATA_CHART,
+                narration="Back in 2020, the index fell to 95.4.",
+                visual_component=VisualComponentType.MULTI_SERIES_CHART,
+                headline="The Brief Lockdown Dip",
+                source_name="U.S. Bureau of Labor Statistics (BLS)",
+                start_frame=180,
+                duration_frames=200,
+                words=existing_words,
+                cues=existing_cues,
+            ),
+            Beat(
+                id="b10_2026_plateau",
+                act="act2",
+                shot_type=ShotType.DATA_CHART,
+                narration="After hitting 156.3 in 2025, it stayed on a plateau.",
+                visual_component=VisualComponentType.MULTI_SERIES_CHART,
+                headline="Stuck at the New Altitude",
+                source_name="U.S. Bureau of Labor Statistics (BLS)",
+                start_frame=380,
+                duration_frames=220,
+                words=existing_words,
+                cues=existing_cues,
+            ),
+        ],
+    )
+
+    bound = bind_storyboard_data_payloads(sb, facts)
+    assert bound.beats[0].data_payload["context_label"] == "U.S. Bureau of Labor Statistics · 2019–2026"
+    assert bound.beats[1].data_payload["reveal_through_index"] == 1
+    assert bound.beats[2].data_payload["start_drawn_index"] == 5  # peak_idx (6 in 2025) - 1
+    # Must preserve existing audio alignment & duration_frames cleanly
+    assert bound.beats[1].duration_frames == 200
+    assert bound.beats[1].words == existing_words
+    assert bound.beats[1].cues[0].resolved_frame == 45
+
+    # Critic should flag newly banned AI phrases & uncontracted stiffness
+    reviewed = audit_and_repair_storyboard(bound, facts=facts, hard_fail=False)
+    assert reviewed.critic_report is not None
+    joined_issues = " | ".join(reviewed.critic_report.issues_found).lower()
+    assert "rewind the tape" in joined_issues
+    assert "it is not" in joined_issues
+
+    # Prompt enforces tight Chapter 1 pacing (~45s) and real primary-source artifacts
+    prompt = assemble_script_prompt(facts, macro, target_minutes=7, chapter=1)
+    assert "~45 seconds" in prompt
+    assert "SERFF" in prompt
+
+
+def test_render_previews_prunes_stale_pngs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from engine.packaging import render_bridge
+
+    settings = EngineSettings.load(Path(__file__).resolve().parent.parent)
+    macro = {c.slug: c for c in load_channels(settings.channels_dir)}["macro_signal"]
+
+    previews_dir = tmp_path / "previews"
+    previews_dir.mkdir(parents=True)
+    stale = previews_dir / "old_stale_frame.png"
+    stale.write_bytes(b"OLD")
+
+    narration_mp3 = tmp_path / "narration.mp3"
+    narration_mp3.write_bytes(b"MP3")
+
+    def fake_run_remotion(cmd: list[str], cwd: Path) -> None:
+        # Write the destination PNG specified after "Thumbnail" or "MainVideo"
+        for i, arg in enumerate(cmd):
+            if arg in {"Thumbnail", "MainVideo"} and i + 1 < len(cmd):
+                Path(cmd[i + 1]).write_bytes(b"FRESH_PNG")
+                break
+
+    monkeypatch.setattr(render_bridge, "_run_remotion", fake_run_remotion)
+    monkeypatch.setattr(render_bridge, "_resolve_npx", lambda: "npx")
+    monkeypatch.setattr(
+        render_bridge,
+        "_prepare_staged_props",
+        lambda **kwargs: (
+            Storyboard(
+                run_id="prune_test",
+                title="Test",
+                topic="Test",
+                channel_profile=macro,
+                total_frames=90,
+                thumbnail_spec=ThumbnailSpec(headline="TEST", stat_badge="+10%", subtext="Sub"),
+                beats=[
+                    Beat(
+                        id="b01",
+                        act="hook",
+                        shot_type=ShotType.STAT_CALLOUT,
+                        narration="Test.",
+                        visual_component=VisualComponentType.STAT_CALLOUT,
+                        headline="Test",
+                        source_name="BLS",
+                        start_frame=0,
+                        duration_frames=90,
+                    )
+                ],
+            ),
+            tmp_path / "props.json",
+        ),
+    )
+
+    out = render_bridge.render_previews(
+        settings=settings,
+        storyboard=Storyboard(
+            run_id="prune_test",
+            title="Test",
+            topic="Test",
+            channel_profile=macro,
+            total_frames=90,
+            thumbnail_spec=ThumbnailSpec(headline="TEST", stat_badge="+10%", subtext="Sub"),
+            beats=[],
+        ),
+        full_narration_path=narration_mp3,
+        previews_dir=previews_dir,
+        props_out_path=tmp_path / "props.json",
+        cues_out_path=tmp_path / "cues.json",
+    )
+    assert not stale.exists()
+    assert (previews_dir / "thumbnail.png").exists()
+    assert len(list(previews_dir.glob("*.png"))) == len(out)
+
+
+def test_critic_model_routing_and_adversarial_gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from engine.llm import DemoProvider, get_llm_provider
+    from engine.llm.base import LLMProvider
+    from engine.models import CriticActionItem, CriticDimension
+    from engine.narrative.critic import (
+        EditorialGateError,
+        audit_and_repair_storyboard,
+        format_critic_report_md,
+        run_adversarial_critic,
+    )
+
+    # 1. Config & Gemini routing for LLM_CRITIC_MODEL (defaults to gemini-4-hydrogen)
+    monkeypatch.delenv("LLM_CRITIC_MODEL", raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    settings = EngineSettings.load(tmp_path)
+    assert settings.llm_critic_model == "gemini-4-hydrogen"
+
+    critic_provider = get_llm_provider(settings, role="critic")
+    assert isinstance(critic_provider, GeminiProvider)
+    assert critic_provider._model == "gemini-4-hydrogen"
+
+    cfg = build_gemini_config("gemini-4-hydrogen", system_prompt="Be strict.")
+    assert cfg.thinking_config is not None
+    assert str(cfg.thinking_config.thinking_level).lower().endswith("medium")
+    assert getattr(cfg, "temperature", None) is None
+    assert getattr(cfg.thinking_config, "thinking_budget", None) is None
+
+    # Build a clean valid storyboard
+    repo_root = Path(__file__).resolve().parent.parent
+    real_settings = EngineSettings.load(repo_root)
+    macro = {c.slug: c for c in load_channels(real_settings.channels_dir)}["macro_signal"]
+    facts = FactGraph(
+        topic="Auto Insurance",
+        hook_thesis="Rates rose 52.6 percent.",
+        research_mode="demo",
+        facts=[],
+    )
+    sb = Storyboard(
+        run_id="critic_gate_test",
+        title="Test Episode",
+        topic="Auto Insurance",
+        channel_profile=macro,
+        thumbnail_spec=ThumbnailSpec(headline="THE BILL", stat_badge="+52.6%", subtext="Auto rates"),
+        beats=[
+            Beat(
+                id="b01_hook",
+                act="hook",
+                shot_type=ShotType.MEDIA_OR_3D_HERO,
+                narration="A clean driver opened a 150 dollar higher bill.",
+                visual_component=VisualComponentType.MEDIA_OR_3D_HERO,
+                headline="Renewal Shock",
+                source_name="BLS",
+                cues=[CueSpec(id="c1", stage=1, trigger_phrase="higher bill", action="reveal")],
+            ),
+            Beat(
+                id="b02_chart",
+                act="act1",
+                shot_type=ShotType.DATA_CHART,
+                narration="Insurance prices climbed fifty-two percent since 2019.",
+                visual_component=VisualComponentType.MULTI_SERIES_CHART,
+                headline="Up 52 Percent",
+                source_name="BLS",
+                cues=[CueSpec(id="c2", stage=1, trigger_phrase="fifty-two percent", action="reveal")],
+            ),
+        ],
+    )
+
+    # 2. DemoProvider -> preflight PASS, verdict SKIPPED, zero LLM calls
+    demo_reviewed = audit_and_repair_storyboard(sb, facts=facts, llm=DemoProvider(), critic_llm=DemoProvider())
+    assert demo_reviewed.critic_report is not None
+    assert demo_reviewed.critic_report.preflight_status == "PASS"
+    assert demo_reviewed.critic_report.verdict == "SKIPPED"
+    assert demo_reviewed.critic_report.passed is True
+
+    # 3. Mock adversarial critic returning REVISE + 4 scorecard dims + 9 items (capped at 7)
+    class MockCriticLLM(LLMProvider):
+        name = "mock_hydrogen"
+        last_model_used = "gemini-4-hydrogen"
+
+        def __init__(self, payload: dict) -> None:
+            self._payload = payload
+            self.calls = 0
+
+        def complete_json(self, system_prompt: str, user_prompt: str, schema):
+            self.calls += 1
+            return schema.model_validate(self._payload)
+
+        def complete_text(self, system_prompt: str, user_prompt: str) -> str:
+            return ""
+
+        def embed(self, texts: list[str]) -> list[list[float]]:
+            return []
+
+    dims = [
+        {"dimension": "Click & Hook (First 15s)", "status": "FAIL", "justification": "Hook opens too slow."},
+        {"dimension": "Writing, Info Density & Pacing", "status": "PASS", "justification": "Tight beat length."},
+        {"dimension": "Spoken Voice & Anti-AI Phrasing", "status": "PASS", "justification": "Natural phrasing."},
+        {"dimension": "Visual & Primary-Source Plan / YPP Risk", "status": "FAIL", "justification": "Needs real filing."},
+    ]
+    nine_items = [
+        {
+            "severity": "BLOCKER" if i < 2 else "POLISH",
+            "beat_id": f"b0{(i % 2) + 1}_{'hook' if i % 2 == 0 else 'chart'}",
+            "problem": f"Issue {i}",
+            "exact_fix": f"Fix {i}",
+        }
+        for i in range(9)
+    ]
+    mock_revise = MockCriticLLM({"verdict": "REVISE", "scorecard": dims, "execution_queue": nine_items})
+    rev_sb = audit_and_repair_storyboard(sb, facts=facts, llm=DemoProvider(), critic_llm=mock_revise)
+    assert mock_revise.calls == 1
+    assert rev_sb.critic_report is not None
+    assert rev_sb.critic_report.preflight_status == "PASS"
+    assert rev_sb.critic_report.verdict == "REVISE"
+    assert rev_sb.critic_report.passed is False
+    assert rev_sb.critic_report.critic_model_used == "gemini-4-hydrogen"
+    assert len(rev_sb.critic_report.scorecard) == 4
+    assert len(rev_sb.critic_report.execution_queue) == 7
+
+    md = format_critic_report_md(rev_sb.critic_report, title="Test Episode")
+    assert "VERDICT:` `REVISE`" in md or "VERDICT:** `REVISE`" in md
+    assert "Click & Hook (First 15s)" in md
+    assert "[BLOCKER]" in md
+    assert "[POLISH]" in md
+
+    # 4. Guardrail: SHIP alongside a BLOCKER must downgrade to REVISE
+    mock_ship_with_blocker = MockCriticLLM(
+        {
+            "verdict": "SHIP",
+            "scorecard": dims,
+            "execution_queue": [
+                {"severity": "BLOCKER", "beat_id": "b01_hook", "problem": "Bad hook", "exact_fix": "Fix hook"}
+            ],
+        }
+    )
+    verdict, _, _, queue = run_adversarial_critic(sb, facts, mock_ship_with_blocker)
+    assert verdict == "REVISE"
+    assert isinstance(queue[0], CriticActionItem)
+
+    # 5. Stage 3 episode gate halts before storyboard on REVISE, allows --stage validate-script or --ignore-critic
+    ep_settings = EngineSettings.load(tmp_path)
+    (tmp_path / "channels").mkdir(exist_ok=True)
+    for yf in (repo_root / "channels").glob("*.yaml"):
+        (tmp_path / "channels" / yf.name).write_text(yf.read_text(encoding="utf-8"), encoding="utf-8")
+
+    ep_dir = init_episode(ep_settings, "critic-ep", "Why US Auto Insurance Surged", "macro_signal")
+    (ep_dir / "01_dossier.json").write_text(facts.model_dump_json(indent=2), encoding="utf-8")
+    write_script_md(sb, ep_dir / "03_script.md")
+
+    monkeypatch.setattr(
+        "engine.episode.get_llm_provider",
+        lambda s, role="fast": mock_revise if role == "critic" else DemoProvider(),
+    )
+
+    with pytest.raises(EditorialGateError):
+        run_episode_stages(
+            ep_settings,
+            ep_dir,
+            start_stage="validate-script",
+            end_stage="storyboard",
+            force_demo_llm=False,
+        )
+    assert (ep_dir / "03_critic_report.md").exists()
+    assert not (ep_dir / "04_asset_briefs.md").exists()
+
+    # Running validate-script alone saves report without raising
+    res_only = run_episode_stages(
+        ep_settings,
+        ep_dir,
+        start_stage="validate-script",
+        end_stage="validate-script",
+        force_demo_llm=False,
+    )
+    assert res_only["critic_report"].exists()
+
+    # Overriding with ignore_critic=True proceeds through storyboard
+    res_override = run_episode_stages(
+        ep_settings,
+        ep_dir,
+        start_stage="validate-script",
+        end_stage="storyboard",
+        force_demo_llm=False,
+        ignore_critic=True,
+    )
+    assert res_override["storyboard"].exists()
+    assert (ep_dir / "04_asset_briefs.md").exists()
+
+
+def test_multi_chapter_scripting_and_validation(tmp_path: Path) -> None:
+    from engine.cli import build_parser
+    from engine.llm import DemoProvider
+    from engine.llm.base import LLMProvider
+    from engine.narrative import (
+        audit_and_repair_storyboard,
+        generate_outline_and_thumbnails,
+        parse_script_md_strict,
+        summarize_chapter_pacing,
+        write_multi_chapter_script_md,
+    )
+    from engine.narrative.critic import build_adversarial_critic_prompt
+
+    repo_root = Path(__file__).resolve().parent.parent
+    settings = EngineSettings.load(repo_root)
+    macro = {c.slug: c for c in load_channels(settings.channels_dir)}["macro_signal"]
+    facts = FactGraph(
+        topic="Why US Auto Insurance Premiums Surged Since 2020",
+        hook_thesis="Motor Vehicle Insurance CPI climbed 52.6% from 2019 to 2026.",
+        research_mode="demo",
+        facts=[],
+    )
+
+    # 1. Demo outline produces 5 chapters with Chapter 1 tightened to 45s
+    ep_title, chapters, concepts = generate_outline_and_thumbnails(
+        facts=facts, channel=macro, writer_llm=DemoProvider(), target_minutes=7
+    )
+    assert len(chapters) == 5
+    assert chapters[0].chapter_num == 1
+    assert chapters[0].target_seconds == 45
+    assert len(concepts) >= 2
+
+    # 2. write_multi_chapter_script_md calls writer once per chapter, injects PRIOR CHAPTERS, deduplicates IDs
+    class MockWriterLLM(LLMProvider):
+        name = "mock_writer"
+        last_model_used = "gemini-4-neon"
+
+        def __init__(self) -> None:
+            self.prompts: list[str] = []
+
+        def complete_json(self, system_prompt: str, user_prompt: str, schema):
+            raise NotImplementedError
+
+        def complete_text(self, system_prompt: str, user_prompt: str) -> str:
+            idx = len(self.prompts) + 1
+            self.prompts.append(user_prompt)
+            shot = "media_or_3d_hero" if idx % 2 == 1 else "data_chart"
+            act = "hook" if idx == 1 else ("payoff" if idx == 5 else "act2")
+            # Intentionally emit colliding b01_hook ID on Ch 2 to verify deduplication
+            bid = "b01_hook" if idx <= 2 else f"b{idx:02d}_core"
+            return (
+                f"# Stray Chapter Title {idx}\n\n"
+                f"## Beat: {bid} | shot={shot} | act={act} | pause=350ms | duration=6s\n"
+                f"Chapter: Chapter {idx} — Part {idx}\n"
+                f"Headline: Chapter {idx} Headline\n"
+                f"Source: U.S. Bureau of Labor Statistics (BLS)\n"
+                f"SourceURL: https://data.bls.gov/timeseries/CUSR0000SETE\n"
+                f"DatasetOrDate: BLS CUSR0000SETE (2019-2026)\n"
+                f"VisualDirection: Warm paper #F4F1EA print editorial visual with #1A1918 ink for chapter {idx}.\n\n"
+                f"Drivers in chapter {idx} saw renewal bills climb sharply.\n\n"
+                f"[CUE stage=1 action=reveal sfx=tick]: renewal bills climb\n"
+            )
+
+        def embed(self, texts: list[str]) -> list[list[float]]:
+            return []
+
+    mock_writer = MockWriterLLM()
+    out_script = tmp_path / "03_script.md"
+    out_prompt = tmp_path / "02_script_prompt.md"
+    last_model, models_used = write_multi_chapter_script_md(
+        facts=facts,
+        channel=macro,
+        writer_llm=mock_writer,
+        chapters=chapters,
+        episode_title=ep_title,
+        out_script_path=out_script,
+        out_prompt_path=out_prompt,
+        target_minutes=7,
+    )
+    assert last_model == "gemini-4-neon"
+    assert len(models_used) == 5
+    assert len(mock_writer.prompts) == 5
+    assert "PRIOR CHAPTERS ALREADY WRITTEN" not in mock_writer.prompts[0]
+    for ch_prompt in mock_writer.prompts[1:]:
+        assert "PRIOR CHAPTERS ALREADY WRITTEN" in ch_prompt
+
+    raw_md = out_script.read_text(encoding="utf-8")
+    assert sum(1 for ln in raw_md.splitlines() if ln.startswith("# ")) == 1
+    assert "Stray Chapter Title" not in raw_md
+    assert out_prompt.exists()
+
+    sb, parse_errors = parse_script_md_strict(out_script, facts=facts, channel=macro, run_id="mc_test")
+    assert parse_errors == []
+    assert len(sb.beats) == 5
+    assert len({b.id for b in sb.beats}) == 5
+
+    # 3. parse_script_md_strict rejects duplicate beat IDs
+    dup_md = tmp_path / "dup_script.md"
+    dup_md.write_text(
+        "# Dup Test\n\n"
+        "## Beat: b01_same | shot=stat_callout | act=hook | pause=300ms | duration=5s\n"
+        "Chapter: Chapter 1\nHeadline: One\nSource: BLS\n\nFirst line.\n\n"
+        "## Beat: b01_same | shot=data_chart | act=act1 | pause=300ms | duration=5s\n"
+        "Chapter: Chapter 1\nHeadline: Two\nSource: BLS\n\nSecond line.\n",
+        encoding="utf-8",
+    )
+    _, dup_errors = parse_script_md_strict(dup_md, facts=facts, channel=macro, run_id="dup_test")
+    assert any("Duplicate beat ID 'b01_same'" in e for e in dup_errors)
+
+    # 4. summarize_chapter_pacing & Chapter 1 > 55s warning + critic prompt breakdown
+    long_ch1_words = " ".join(["word"] * 160)
+    long_sb = sb.model_copy(
+        update={
+            "chapter_outline": chapters,
+            "beats": [
+                sb.beats[0].model_copy(update={"narration": long_ch1_words, "cues": []}),
+                *sb.beats[1:],
+            ],
+        }
+    )
+    pacing = summarize_chapter_pacing(long_sb.beats)
+    assert len(pacing) == 5
+    assert pacing[0]["est_spoken_seconds"] > 55.0
+
+    reviewed = audit_and_repair_storyboard(long_sb, facts=facts, llm=DemoProvider(), critic_llm=DemoProvider())
+    assert reviewed.critic_report is not None
+    assert any("Chapter 1 pacing warning" in iss for iss in reviewed.critic_report.issues_found)
+
+    _, critic_user = build_adversarial_critic_prompt(long_sb, facts)
+    assert "Chapter Pacing Breakdown" in critic_user
+
+    # 5. CLI --chapter parsing
+    parser = build_parser()
+    assert parser.parse_args(["run", "episodes/x"]).chapter is None
+    assert parser.parse_args(["run", "episodes/x", "--chapter", "all"]).chapter is None
+    assert parser.parse_args(["run", "episodes/x", "--chapter", "1"]).chapter == 1
+
+
+def test_task_sheet_channel_agnostic_and_critic_dimension_strict(tmp_path: Path) -> None:
+    import re
+    from pydantic import ValidationError
+    from engine.models import CriticDimension
+
+    repo_root = Path(__file__).resolve().parent.parent
+    settings = EngineSettings.load(repo_root)
+    tech = {c.slug: c for c in load_channels(settings.channels_dir)}["tech_shift"]
+    ep_dir = tmp_path / "tech-ep"
+    (ep_dir / "assets").mkdir(parents=True)
+
+    sb = Storyboard(
+        run_id="tech-ep",
+        title="AI Power Bottleneck",
+        topic="AI Data Center Power",
+        channel_profile=tech,
+        thumbnail_spec=ThumbnailSpec(headline="POWER WALL", stat_badge="30 GW", subtext="Grid limits"),
+        beats=[
+            Beat(
+                id="b01_grid_filing",
+                act="hook",
+                shot_type=ShotType.EDITORIAL_CLIPPING,
+                narration="Utility interconnection queues tripled.",
+                visual_component=VisualComponentType.EDITORIAL_CLIPPING,
+                headline="Interconnection Queue",
+                source_name="FERC",
+                visual_direction="Primary FERC filing excerpt on dark terminal background.",
+                target_seconds=6.0,
+            )
+        ],
+    )
+    summary = write_task_sheet_md(sb, ep_dir)
+    md = summary.out_path.read_text(encoding="utf-8")
+    for forbidden in ("SERFF", "insurer", "AAA", "CCC"):
+        assert not re.search(rf"\b{forbidden}\b", md, re.IGNORECASE), f"Found '{forbidden}' in tech_shift task sheet"
+
+    for valid_dim in (
+        "Click & Hook (First 15s)",
+        "Writing, Info Density & Pacing",
+        "Spoken Voice & Anti-AI Phrasing",
+        "Visual & Primary-Source Plan / YPP Risk",
+    ):
+        dim = CriticDimension(dimension=valid_dim, status="PASS", justification="Clean.")
+        assert dim.dimension == valid_dim
+
+    with pytest.raises(ValidationError):
+        CriticDimension(
+            dimension="Click & Hook (First 15sOpening Stakes & Alignment",  # type: ignore[arg-type]
+            status="PASS",
+            justification="Garbled.",
+        )
+
+
+
+

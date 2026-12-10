@@ -13,8 +13,17 @@ from engine.narrative.compiler import (
     compile_storyboard,
     generate_outline_and_thumbnails,
     write_auto_script_md,
+    write_multi_chapter_script_md,
 )
-from engine.narrative.critic import audit_and_repair_storyboard, sanitize_spoken_narration
+from engine.narrative.critic import (
+    EditorialGateError,
+    audit_and_repair_storyboard,
+    format_critic_report_md,
+    run_adversarial_critic,
+    sanitize_spoken_narration,
+    summarize_chapter_pacing,
+    write_critic_report_md,
+)
 from engine.narrative.linter import (
     HardLintError,
     lint_storyboard_hard,
@@ -42,8 +51,14 @@ __all__ = [
     "compile_storyboard",
     "generate_outline_and_thumbnails",
     "write_auto_script_md",
+    "write_multi_chapter_script_md",
+    "EditorialGateError",
     "audit_and_repair_storyboard",
+    "format_critic_report_md",
+    "run_adversarial_critic",
     "sanitize_spoken_narration",
+    "summarize_chapter_pacing",
+    "write_critic_report_md",
     "HardLintError",
     "lint_storyboard_hard",
     "sanitize_spoken_numbers",
