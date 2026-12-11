@@ -221,7 +221,7 @@ Verified Facts:
 {data_inventory_block}
 {outline_block}{prior_block}{producer_block}
 === NON-NEGOTIABLE DOCUMENTARY WRITING RULES ===
-1. CONCRETE OPENING HOOK (Sentence 1): Open immediately with concrete human or dollar stakes (a real person, a real bill, a named company, or a real place). NEVER use abstract AI throat-clearing: "household ledgers", "macroeconomic baselines", "shifted dramatically upward", "sharp shock", "stark trajectory", "cost structure fractured", "unprecedented pace", "welcome back", "let's dive in".
+1. OPENING HOOK (Sentence 1, max ~14 words): The first sentence must open a loop the viewer needs closed: a contradiction ("X should be cheaper. It isn't."), a surprising number set against what people expect, or a sharp question the video answers. Make it concrete (a real number from the dossier, a named thing, a real place), never a scene-setting instruction: NO "Open your…", "Imagine…", "Picture this…", "Have you ever…", "Look at…", "In today's world…". Sentence 2 may raise the stakes; the payoff waits until the video explains it. NEVER use abstract AI throat-clearing: "household ledgers", "macroeconomic baselines", "shifted dramatically upward", "sharp shock", "stark trajectory", "cost structure fractured", "unprecedented pace", "welcome back", "let's dive in".
 {scope_rule}
 3. STRICT PER-BEAT PROVENANCE & ZERO INVENTED NUMBERS: Every single beat MUST cite its OWN exact `Source:`, `SourceURL:`, and `DatasetOrDate:` from the dossier above. NEVER attribute an industry study or a company's figure to a government statistics agency (or vice versa)! NEVER invent any dollar figure, percentage, carrier loss, or study not in the Grounded Dossier above.
 4. PLAIN-ENGLISH JARGON TRANSLATION: Whenever you introduce a technical finance, insurance, or macro term (such as "CAGR", "basis points", or an industry ratio), immediately translate it into plain English in one short phrase on first use (e.g., "a 103 percent ratio—meaning it paid out a dollar and three cents for every dollar it took in").
@@ -252,6 +252,7 @@ Verified Facts:
    - A `stat_callout` beat's narration MUST say its figure in digits exactly as the inventory shows it (e.g. "22.6 percent", "$4.9 billion"), and its `Source:` / `SourceURL:` / `DatasetOrDate:` MUST be that inventory item's own source.
    - Every `VisualDirection:` MUST strictly match the Channel Art Direction above.
    - Emit ONLY 1 `[CUE ...]` line per beat referencing an exact verbatim phrase from THAT beat's narration (never repeat cues from other beats).
+10. KEY LINES (optional): The opener and the final beat are always voiced with the channel's crisper premium voice. You MAY add a `Voice: key` line to at most 3 other beats in the whole episode — only the biggest reveal or turning-point lines. Most beats have no `Voice:` line.
 
 === REQUIRED OUTPUT FORMAT (PURE MARKDOWN, NO OUTER CODE FENCES) ===
 Output ONLY clean Markdown following this exact structure:
@@ -479,6 +480,7 @@ def _normalize_chapter_beats(
                     "DatasetOrDate:",
                     "VisualDirection:",
                     "Data:",
+                    "Voice:",
                     "CustomComponent:",
                     "AssetFile:",
                     "[CUE ",

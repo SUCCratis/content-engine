@@ -23,7 +23,11 @@ def _beat_cache_key(
     provider_name: str, channel_audio: ChannelAudio, text: str, extra: str = ""
 ) -> str:
     if provider_name == "elevenlabs":
-        voice = channel_audio.elevenlabs_voice_id
+        a = channel_audio
+        voice = (
+            f"{a.elevenlabs_voice_id}|{a.elevenlabs_model}|{a.elevenlabs_stability}|"
+            f"{a.elevenlabs_similarity}|{a.elevenlabs_style}"
+        )
     elif provider_name == "gemini_tts":
         # "edgefix5": beats cached before the current start-click and end-burst cleanup must be regenerated.
         voice = f"{channel_audio.gemini_voice}|{channel_audio.gemini_style}|edgefix5"
@@ -34,6 +38,20 @@ def _beat_cache_key(
         # Recorded takes: the take's hash + converter, so a re-recorded beat is re-voiced.
         raw += f"|{extra}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def beat_channel_audio(channel_audio: ChannelAudio, beat: Beat, idx: int, n_beats: int) -> ChannelAudio:
+    """Channel voice for one beat: key beats (opener, last beat, `Voice: key`) use `elevenlabs_key_model`.
+
+    A `Voice:` value other than "key" is taken as an explicit ElevenLabs model id for that beat.
+    """
+    voice = (beat.voice or "").strip()
+    if voice and voice.lower() != "key":
+        return channel_audio.model_copy(update={"elevenlabs_model": voice})
+    is_key = voice.lower() == "key" or idx == 0 or beat.act == "hook" or idx == n_beats - 1
+    if is_key and channel_audio.elevenlabs_key_model:
+        return channel_audio.model_copy(update={"elevenlabs_model": channel_audio.elevenlabs_key_model})
+    return channel_audio
 
 
 def synthesize_beat_cached(
@@ -236,7 +254,9 @@ def build_audio_and_timeline(
             provider=provider,
             text=beat.narration,
             output_path=beat_mp3,
-            channel_audio=storyboard.channel_profile.audio,
+            channel_audio=beat_channel_audio(
+                storyboard.channel_profile.audio, beat, idx, len(storyboard.beats)
+            ),
             cache_dir=cache_dir,
         )
         synth_results.append(synth)

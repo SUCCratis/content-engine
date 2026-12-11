@@ -182,7 +182,7 @@ def build_adversarial_critic_prompt(
         "(Polymatter, How Money Works, Wendover Productions, Economics Explained).\n"
         "- Do NOT invent flaws for the sake of sounding harsh: if a dimension genuinely meets that bar, mark it PASS.\n"
         "- Evaluate these EXACT 4 DIMENSIONS:\n"
-        "  1. Click & Hook (First 15s) — concrete opening stakes, thumbnail/hook semantic alignment, zero dead-air spoilers, enters first mechanism cleanly.\n"
+        "  1. Click & Hook (First 15s) — first sentence opens a loop (contradiction, surprising number, or sharp question; a bland scene-setting opener like 'Open your…' or 'Imagine…' fails this criterion), concrete opening stakes, thumbnail/hook semantic alignment, zero dead-air spoilers, enters first mechanism cleanly.\n"
         "  2. Writing, Info Density & Pacing — tight chapter arc (Chapter 1 ~45s), zero circular padding/stat repetition, zero basic-math lecturing, zero script/visual contradictions.\n"
         "  3. Spoken Voice & Anti-AI Phrasing — natural contractions, varied rhythm, zero LLM clichés or robotic transitions.\n"
         "  4. Visual & Primary-Source Plan / YPP Risk — varied shotlist, real primary-source artifacts (actual SERFF filings, earnings tables, study pages, real redacted bills with real numbers—not blank boilerplate mockups), low mass-produced template risk.\n\n"

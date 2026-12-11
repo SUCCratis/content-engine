@@ -72,8 +72,12 @@ class ElevenLabsProvider(AudioProvider):
         headers = {"xi-api-key": self.api_key, "Content-Type": "application/json"}
         payload = {
             "text": text,
-            "model_id": self.model_id,
-            "voice_settings": {"stability": 0.45, "similarity_boost": 0.78},
+            "model_id": channel_audio.elevenlabs_model or self.model_id,
+            "voice_settings": {
+                "stability": channel_audio.elevenlabs_stability,
+                "similarity_boost": channel_audio.elevenlabs_similarity,
+                "style": channel_audio.elevenlabs_style,
+            },
         }
         with httpx.Client(timeout=45.0) as client:
             resp = client.post(url, headers=headers, json=payload)

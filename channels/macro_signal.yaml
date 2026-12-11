@@ -43,7 +43,12 @@ theme:
 
 audio:
   edge_voice: "en-US-AndrewNeural"
-  elevenlabs_voice_id: "pNInz6obpgDQGcFmaJgB"
+  elevenlabs_voice_id: "jbNcfiw5EihtdCAetct6"  # producer's own ElevenLabs clone
+  elevenlabs_model: "eleven_v4_turbo"  # base voice: sounds like v4 at ~half the API price
+  elevenlabs_key_model: "eleven_v4"    # crisper: opener, last beat, and beats marked `Voice: key`
+  elevenlabs_stability: 0.47   # on v2, lower values added "uh" hesitations
+  elevenlabs_similarity: 0.78
+  elevenlabs_style: 0.23
   gemini_voice: "voice_adqydjfvlosh"
   gemini_style: ""  # this model speaks the style text aloud; leave empty for custom voices
   rate: "+2%"

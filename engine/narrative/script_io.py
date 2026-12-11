@@ -129,6 +129,8 @@ def write_script_md(storyboard: Storyboard, out_path: Path) -> Path:
             lines.append(f"DatasetOrDate: {beat.dataset_or_date}")
         if beat.data_ref:
             lines.append(f"Data: {beat.data_ref}")
+        if beat.voice:
+            lines.append(f"Voice: {beat.voice}")
         if beat.visual_direction:
             lines.append(f"VisualDirection: {beat.visual_direction}")
         if beat.visual_component == VisualComponentType.CUSTOM_SCENE:
@@ -243,6 +245,7 @@ def parse_script_md_strict(
             dataset_or_date=dataset_date,
             visual_direction=current_meta.get("visual_direction") or (base.visual_direction if base else ""),
             data_ref=current_meta.get("data_ref", ""),
+            voice=current_meta.get("voice", ""),
             target_seconds=float(current_meta.get("duration", 6.0)),
             data_payload=payload,
             cues=dedup_cues,
@@ -288,6 +291,7 @@ def parse_script_md_strict(
             ("DatasetOrDate:", "dataset_or_date"),
             ("VisualDirection:", "visual_direction"),
             ("Data:", "data_ref"),
+            ("Voice:", "voice"),
             ("CustomComponent:", "custom_component"),
             ("AssetFile:", "asset_file"),
         ):

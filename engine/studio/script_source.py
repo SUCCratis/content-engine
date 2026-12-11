@@ -14,7 +14,7 @@ _DURATION = re.compile(r"duration\s*=\s*([\d.]+)\s*s", re.I)
 # Header lines under a beat in 03_script.md; anything else (except cues) is narration.
 _META_KEYS = {
     "chapter", "headline", "sublabel", "source", "sourceurl", "datasetordate",
-    "visualdirection", "data", "component", "customcomponent", "assetfile",
+    "visualdirection", "data", "voice", "component", "customcomponent", "assetfile",
 }
 
 

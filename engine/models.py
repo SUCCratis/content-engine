@@ -69,6 +69,13 @@ class ChannelAudio(BaseModel):
 
     edge_voice: str = "en-US-AndrewNeural"
     elevenlabs_voice_id: str = "pNInz6obpgDQGcFmaJgB"
+    # ElevenLabs voice_settings: lower stability = more varied delivery; style > 0 adds expression.
+    elevenlabs_stability: float = 0.45
+    elevenlabs_similarity: float = 0.78
+    elevenlabs_style: float = 0.0
+    elevenlabs_model: str = "eleven_multilingual_v2"
+    # Optional crisper model for key beats: the opener, the last beat, and beats marked `Voice: key`.
+    elevenlabs_key_model: str = ""
     gemini_voice: str = "Charon"
     gemini_style: str = ""
     rate: str = "+2%"
@@ -310,6 +317,8 @@ class Beat(BaseModel):
     dataset_or_date: str = ""
     visual_direction: str = ""
     data_ref: str = ""
+    # Narration voice override: "" (channel default), "key" (the channel's key-beat model), or a model id.
+    voice: str = ""
     target_seconds: float = 6.0
     data_payload: dict[str, Any] = Field(default_factory=dict)
     cues: list[CueSpec] = Field(default_factory=list)
