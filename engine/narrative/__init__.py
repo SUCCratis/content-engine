@@ -28,6 +28,7 @@ from engine.narrative.linter import (
     HardLintError,
     lint_storyboard_hard,
     sanitize_spoken_numbers,
+    validate_data_bindings,
     validate_provenance,
 )
 from engine.narrative.script_io import (
@@ -62,6 +63,7 @@ __all__ = [
     "HardLintError",
     "lint_storyboard_hard",
     "sanitize_spoken_numbers",
+    "validate_data_bindings",
     "validate_provenance",
     "find_ungrounded_thumbnail_numbers",
     "format_channel_art_direction",

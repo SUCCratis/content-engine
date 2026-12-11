@@ -6,7 +6,8 @@ import { Beat, ChannelTheme, cueLocalFrame, semanticColor } from "../types";
 /**
  * Bold, high-contrast Print Editorial typography slam built for 4–6 second stat_callout beats.
  * - Framed context card from frame 0 (eliminates blank cream void)
- * - No pre-reveal headline spoiler when headline embeds the reveal stat
+ * - The figure lands within ~0.6s (or on its cue if sooner): no loading meter or placeholder text
+ * - The beat's own headline throughout (never swaps in the chapter title)
  * - Clean tabular sans-serif numerals (no slashed zeroes or decimal kerning gaps)
  */
 export const StatCallout: React.FC<{
@@ -17,14 +18,11 @@ export const StatCallout: React.FC<{
   const { fps } = useVideoConfig();
 
   const cue1 = cueLocalFrame(beat, 1, 0.3);
-  const punchFrame = Math.min(beat.duration_frames - 24, Math.max(12, cue1));
+  const maxWait = Math.round(0.6 * fps);
+  const punchFrame = Math.max(6, Math.min(cue1, maxWait, beat.duration_frames - 24));
 
   const headIn = spring({ frame: frame + 6, fps, config: { damping: 18, stiffness: 130 } });
   const ruleWidth = interpolate(frame, [0, 14], [12, 100], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const buildupProgress = interpolate(frame, [0, punchFrame], [0.06, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -41,22 +39,11 @@ export const StatCallout: React.FC<{
     beat.data_payload?.hero_stat || beat.data_payload?.reveal_stat || "";
   const dateSpan: string = beat.data_payload?.date_span || "";
   const contextLabel: string =
-    beat.data_payload?.context_label || beat.chapter_label || dateSpan || "Verified Record";
+    beat.data_payload?.context_label || dateSpan || "";
   const heroColor = semanticColor(theme, beat.data_payload?.reveal_tone || "danger");
 
-  // Prevent spoiling the reveal number in the top headline before punchFrame
-  const numMatch = heroStat.match(/\d+(?:\.\d+)?/);
-  const coreNum = numMatch ? numMatch[0] : "";
-  const headlineSpoilsHero = Boolean(coreNum && beat.headline.includes(coreNum));
-  const preRevealHeadline: string =
-    beat.data_payload?.pre_reveal_headline ||
-    (headlineSpoilsHero ? (beat.chapter_label || "Verified National Benchmark") : beat.headline);
-  const activeHeadline =
-    headlineSpoilsHero && frame < punchFrame ? preRevealHeadline : beat.headline;
-  const headlineOpacity =
-    headlineSpoilsHero && frame >= punchFrame
-      ? Math.max(0.25, statPop)
-      : headIn;
+  const activeHeadline = beat.headline;
+  const headlineOpacity = headIn;
 
   const compareLeft = beat.data_payload?.compare_left as
     | { label: string; stat: string; tone?: string }
@@ -212,7 +199,7 @@ export const StatCallout: React.FC<{
             opacity: headIn,
           }}
         >
-          {/* Framed Context Label + Buildup Meter (visible from frame 0) */}
+          {/* Framed Context Label (visible from frame 0) */}
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div
               style={{
@@ -248,22 +235,6 @@ export const StatCallout: React.FC<{
               ) : null}
             </div>
 
-            <div
-              style={{
-                width: "100%",
-                height: 3,
-                backgroundColor: theme.rule,
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{
-                  width: `${buildupProgress * 100}%`,
-                  height: "100%",
-                  backgroundColor: frame >= punchFrame ? heroColor : theme.ink,
-                }}
-              />
-            </div>
           </div>
 
           {/* Monumental Hero Figure Stage */}
@@ -308,20 +279,7 @@ export const StatCallout: React.FC<{
                   {heroStat}
                 </div>
               </div>
-            ) : (
-              <div
-                style={{
-                  fontFamily: FONTS.serif,
-                  fontSize: 36,
-                  fontWeight: 500,
-                  color: theme.muted,
-                  fontStyle: "italic",
-                  letterSpacing: -0.3,
-                }}
-              >
-                {beat.data_payload?.buildup_caption || "Verified national trend..."}
-              </div>
-            )}
+            ) : null}
           </div>
         </div>
       )}

@@ -805,10 +805,11 @@ def test_your_tasks_sheet_zero_bloat_hex_stripping_and_checkbox_flip(tmp_path: P
     assert "- [ ] **`assets/b01_hook_hero.mp4`** (or `.png` / `.mov` / `.webm`)" in md2
 
 
-def test_progressive_chart_payloads_preserve_timing_and_critic_flags_ai_phrases() -> None:
-    from engine.models import ChartSeries
+def test_data_refs_bind_own_data_and_critic_flags_ai_phrases() -> None:
+    from engine.models import ChartSeries, FactItem
     from engine.narrative.compiler import assemble_script_prompt, bind_storyboard_data_payloads
     from engine.narrative.critic import audit_and_repair_storyboard
+    from engine.narrative.linter import validate_data_bindings
 
     settings = EngineSettings.load(Path(__file__).resolve().parent.parent)
     macro = {c.slug: c for c in load_channels(settings.channels_dir)}["macro_signal"]
@@ -829,7 +830,24 @@ def test_progressive_chart_payloads_preserve_timing_and_critic_flags_ai_phrases(
         topic="Auto Insurance",
         hook_thesis="Rates rose 52.6 percent.",
         research_mode="live_grounded",
-        facts=[],
+        facts=[
+            FactItem(
+                id="f_ins",
+                claim="Insurance CPI rose 52.6% from 2019 to 2026",
+                value="+52.6%",
+                unit="%",
+                source_name="U.S. Bureau of Labor Statistics (BLS)",
+                dataset_or_date="2019–2026",
+            ),
+            FactItem(
+                id="f_share",
+                claim="23.1% of claims were total losses",
+                value="23.1",
+                unit="percent",
+                source_name="CCC Intelligent Solutions",
+                dataset_or_date="2024",
+            ),
+        ],
         series=[series],
         verified_numbers={"primary_pct": "+52.6%", "start_year": "2019", "end_year": "2026"},
     )
@@ -845,6 +863,23 @@ def test_progressive_chart_payloads_preserve_timing_and_critic_flags_ai_phrases(
             match_status="matched",
         )
     ]
+
+    def beat(bid: str, shot: ShotType, narration: str, data_ref: str, source: str = "U.S. Bureau of Labor Statistics (BLS)") -> Beat:
+        return Beat(
+            id=bid,
+            act="act1",
+            shot_type=shot,
+            narration=narration,
+            visual_component=VisualComponentType.STAT_CALLOUT,
+            headline=bid,
+            source_name=source,
+            data_ref=data_ref,
+            start_frame=0,
+            duration_frames=200,
+            words=existing_words,
+            cues=existing_cues,
+        )
+
     sb = Storyboard(
         run_id="prog_test",
         title="Test",
@@ -853,57 +888,59 @@ def test_progressive_chart_payloads_preserve_timing_and_critic_flags_ai_phrases(
         total_frames=600,
         thumbnail_spec=ThumbnailSpec(headline="TEST", stat_badge="+52.6%", subtext="Why bills rose"),
         beats=[
-            Beat(
-                id="b02_stat",
-                act="act1",
-                shot_type=ShotType.STAT_CALLOUT,
-                narration="It is not just one policy, up 52.6 percent. Rewind the tape.",
-                visual_component=VisualComponentType.STAT_CALLOUT,
-                headline="Up 52.6 Percent",
-                source_name="U.S. Bureau of Labor Statistics (BLS)",
-                dataset_or_date="2019–2026",
-                start_frame=0,
-                duration_frames=180,
-                words=existing_words,
-                cues=existing_cues,
-            ),
-            Beat(
-                id="b05_2020_dip",
-                act="act1",
-                shot_type=ShotType.DATA_CHART,
-                narration="Back in 2020, the index fell to 95.4.",
-                visual_component=VisualComponentType.MULTI_SERIES_CHART,
-                headline="The Brief Lockdown Dip",
-                source_name="U.S. Bureau of Labor Statistics (BLS)",
-                start_frame=180,
-                duration_frames=200,
-                words=existing_words,
-                cues=existing_cues,
-            ),
-            Beat(
-                id="b10_2026_plateau",
-                act="act2",
-                shot_type=ShotType.DATA_CHART,
-                narration="After hitting 156.3 in 2025, it stayed on a plateau.",
-                visual_component=VisualComponentType.MULTI_SERIES_CHART,
-                headline="Stuck at the New Altitude",
-                source_name="U.S. Bureau of Labor Statistics (BLS)",
-                start_frame=380,
-                duration_frames=220,
-                words=existing_words,
-                cues=existing_cues,
-            ),
+            beat("b02_stat", ShotType.STAT_CALLOUT, "It is not just one policy, up 52.6 percent. Rewind the tape.", "stat:f_ins"),
+            beat("b05_dip", ShotType.DATA_CHART, "Back in 2020, the index fell to 95.4.", "line:fred_ins@2020"),
+            beat("b10_plateau", ShotType.DATA_CHART, "After 2025, it stayed on a plateau.", "line:fred_ins@2025.."),
+            beat("b11_share", ShotType.STAT_CALLOUT, "Nearly a quarter, 23.1 percent, were written off.", "stat:f_share", "CCC Intelligent Solutions"),
+            beat("b12_no_ref", ShotType.DATA_CHART, "Costs kept climbing.", ""),
         ],
     )
 
     bound = bind_storyboard_data_payloads(sb, facts)
-    assert bound.beats[0].data_payload["context_label"] == "U.S. Bureau of Labor Statistics · 2019–2026"
-    assert bound.beats[1].data_payload["reveal_through_index"] == 1
-    assert bound.beats[2].data_payload["start_drawn_index"] == 5  # peak_idx (6 in 2025) - 1
+    b = {x.id: x for x in bound.beats}
+    assert b["b02_stat"].data_payload["hero_stat"] == "+52.6%"
+    assert b["b02_stat"].data_payload["context_label"] == "U.S. Bureau of Labor Statistics · 2019–2026"
+    assert b["b05_dip"].data_payload["reveal_through_index"] == 1
+    assert b["b10_plateau"].data_payload["start_drawn_index"] == 5
+    assert b["b10_plateau"].data_payload["zoom_tail"] is True
+    # Shares are shown exactly as the dossier gives them: no invented "+"
+    assert b["b11_share"].data_payload["hero_stat"] == "23.1%"
+    assert b["b11_share"].source_name == "CCC Intelligent Solutions"
+    # A data beat without data never borrows another beat's numbers
+    assert b["b12_no_ref"].shot_type == ShotType.EDITORIAL_CLIPPING
+    assert b["b12_no_ref"].visual_component == VisualComponentType.EDITORIAL_CLIPPING
+    assert "labels" not in b["b12_no_ref"].data_payload
     # Must preserve existing audio alignment & duration_frames cleanly
-    assert bound.beats[1].duration_frames == 200
-    assert bound.beats[1].words == existing_words
-    assert bound.beats[1].cues[0].resolved_frame == 45
+    assert b["b05_dip"].duration_frames == 200
+    assert b["b05_dip"].words == existing_words
+    assert b["b05_dip"].cues[0].resolved_frame == 45
+
+    errs = " | ".join(validate_data_bindings(bound, facts, bound=True))
+    assert "b12_no_ref" in errs and "turned into a clipping" in errs
+
+    # Script-level gate: missing ref, reuse, unspoken stat, wrong source
+    bad = sb.model_copy(
+        update={
+            "beats": [
+                beat("b1", ShotType.STAT_CALLOUT, "Prices rose 52.6 percent.", "stat:f_ins"),
+                beat("b2", ShotType.STAT_CALLOUT, "Prices rose 52.6 percent again.", "stat:f_ins"),
+                beat("b3", ShotType.STAT_CALLOUT, "Lots of cars were written off.", "stat:f_share", "CCC Intelligent Solutions"),
+                beat("b4", ShotType.STAT_CALLOUT, "A 23.1 percent share.", "stat:f_share", "Some Blog"),
+                beat("b5", ShotType.DATA_CHART, "A chart.", "stat:f_ins"),
+                beat("b6", ShotType.DATA_CHART, "A chart.", "line:nope"),
+            ]
+        }
+    )
+    errs = " | ".join(validate_data_bindings(bad, facts))
+    assert "[b2] Shows the same data as b1" in errs
+    assert "[b3] Stat card shows 23.1%" in errs
+    assert "[b4] Source 'Some Blog'" in errs
+    assert "[b5] `Data:` `data_chart` beats take" in errs
+    assert "unknown ref 'line:nope'" in errs
+
+    # Bound duplicates are caught even if refs were bypassed
+    dup = bound.model_copy(update={"beats": [b["b05_dip"], b["b05_dip"].model_copy(update={"id": "b06_copy"})]})
+    assert "Renders the same numbers as b05_dip" in " | ".join(validate_data_bindings(dup, facts, bound=True))
 
     # Critic should flag newly banned AI phrases & uncontracted stiffness
     reviewed = audit_and_repair_storyboard(bound, facts=facts, hard_fail=False)
@@ -912,10 +949,12 @@ def test_progressive_chart_payloads_preserve_timing_and_critic_flags_ai_phrases(
     assert "rewind the tape" in joined_issues
     assert "it is not" in joined_issues
 
-    # Prompt enforces tight Chapter 1 pacing (~45s) and real primary-source artifacts
-    prompt = assemble_script_prompt(facts, macro, target_minutes=7, chapter=1)
+    # Prompt carries the data inventory and budget; used refs are marked
+    prompt = assemble_script_prompt(facts, macro, target_minutes=7, chapter=1, used_data_refs={"stat:f_ins": 1})
     assert "~45 seconds" in prompt
-    assert "SERFF" in prompt
+    assert "DATA INVENTORY" in prompt
+    assert "`line:fred_ins`" in prompt
+    assert "`stat:f_ins` → shows **+52.6%**" in prompt and "USED UP" in prompt
 
 
 def test_render_previews_prunes_stale_pngs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1023,11 +1062,23 @@ def test_critic_model_routing_and_adversarial_gate(tmp_path: Path, monkeypatch: 
     repo_root = Path(__file__).resolve().parent.parent
     real_settings = EngineSettings.load(repo_root)
     macro = {c.slug: c for c in load_channels(real_settings.channels_dir)}["macro_signal"]
+    from engine.models import ChartSeries
+
     facts = FactGraph(
         topic="Auto Insurance",
         hook_thesis="Rates rose 52.6 percent.",
         research_mode="demo",
         facts=[],
+        series=[
+            ChartSeries(
+                id="s_ins",
+                title="Motor Vehicle Insurance CPI",
+                series_id="CUSR0000SETE",
+                labels=["2019", "2020", "2021"],
+                values=[100.0, 110.0, 152.6],
+                source_name="BLS",
+            )
+        ],
     )
     sb = Storyboard(
         run_id="critic_gate_test",
@@ -1054,6 +1105,7 @@ def test_critic_model_routing_and_adversarial_gate(tmp_path: Path, monkeypatch: 
                 visual_component=VisualComponentType.MULTI_SERIES_CHART,
                 headline="Up 52 Percent",
                 source_name="BLS",
+                data_ref="line:s_ins",
                 cues=[CueSpec(id="c2", stage=1, trigger_phrase="fifty-two percent", action="reveal")],
             ),
         ],

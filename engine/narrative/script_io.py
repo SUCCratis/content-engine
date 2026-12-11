@@ -71,6 +71,7 @@ def write_manual_script_stub(
         f"  Prompt package: {prompt_path}\n"
         "  Beat header format: ## Beat: b01_hook | shot=stat_callout | act=hook | pause=450ms | duration=6s\n"
         "  Include Chapter:, Headline:, Source:, SourceURL:, VisualDirection:, narration prose, and [CUE ...] lines.\n"
+        "  data_chart / stat_callout beats also need a Data: line with a ref from the prompt's DATA INVENTORY.\n"
         f"  Resume after pasting: uv run python -m engine.cli run {episode_dir_rel} --from validate-script\n"
         "-->\n"
         "<!-- PASTE_SCRIPT_BELOW -->\n"
@@ -126,6 +127,8 @@ def write_script_md(storyboard: Storyboard, out_path: Path) -> Path:
             lines.append(f"SourceURL: {beat.source_url}")
         if beat.dataset_or_date:
             lines.append(f"DatasetOrDate: {beat.dataset_or_date}")
+        if beat.data_ref:
+            lines.append(f"Data: {beat.data_ref}")
         if beat.visual_direction:
             lines.append(f"VisualDirection: {beat.visual_direction}")
         if beat.visual_component == VisualComponentType.CUSTOM_SCENE:
@@ -239,6 +242,7 @@ def parse_script_md_strict(
             source_url=src_url,
             dataset_or_date=dataset_date,
             visual_direction=current_meta.get("visual_direction") or (base.visual_direction if base else ""),
+            data_ref=current_meta.get("data_ref", ""),
             target_seconds=float(current_meta.get("duration", 6.0)),
             data_payload=payload,
             cues=dedup_cues,
@@ -283,6 +287,7 @@ def parse_script_md_strict(
             ("SourceURL:", "source_url"),
             ("DatasetOrDate:", "dataset_or_date"),
             ("VisualDirection:", "visual_direction"),
+            ("Data:", "data_ref"),
             ("CustomComponent:", "custom_component"),
             ("AssetFile:", "asset_file"),
         ):

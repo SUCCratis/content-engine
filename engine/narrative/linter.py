@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
-from engine.models import FactGraph, Storyboard
+from engine.models import FactGraph, ShotType, Storyboard, VisualComponentType
+from engine.narrative.data_inventory import MAX_USES_PER_SERIES, build_data_inventory, check_beat_ref
 from engine.narrative.asset_briefs import (
     validate_thumbnail_concepts,
     validate_visual_directions,
@@ -170,11 +172,102 @@ def validate_provenance(storyboard: Storyboard, facts: FactGraph | None) -> list
     return errors
 
 
+_NUM_TOKEN_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _as_float(tok: str) -> float | None:
+    try:
+        return float(tok.replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _source_tokens(text: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z]{3,}", text.lower()) if t not in {"the", "and", "data", "for"}}
+
+
+_DATA_COMPONENTS = {
+    VisualComponentType.MULTI_SERIES_CHART,
+    VisualComponentType.RANKED_BAR_BREAKDOWN,
+    VisualComponentType.STAT_CALLOUT,
+}
+_FINGERPRINT_KEYS = (
+    "labels", "values", "secondary_values", "threshold_index", "reveal_through_index",
+    "start_drawn_index", "items", "hero_stat",
+)
+
+
+def validate_data_bindings(storyboard: Storyboard, facts: FactGraph, bound: bool = False) -> list[str]:
+    """Every chart/stat beat shows its own dossier data, once, with its own source.
+
+    Script-level checks (any time): a valid `Data:` ref per data beat, usage budget, stat spoken in
+    narration, matching source. With `bound=True` (after binding) also: no beat lost its data, and
+    no two data beats render identical numbers.
+    """
+    errors: list[str] = []
+    inv = build_data_inventory(facts)
+    uses: dict[str, list[str]] = {}
+    keys: dict[str, str] = {}
+
+    for beat in storyboard.beats:
+        if bound and beat.data_payload.get("unbound_data_reason"):
+            errors.append(
+                f"[{beat.id}] Data beat had no usable data ({beat.data_payload['unbound_data_reason']}) "
+                "and was turned into a clipping — fix its `Data:` line or make it a clipping on purpose."
+            )
+        if beat.shot_type not in (ShotType.DATA_CHART, ShotType.STAT_CALLOUT):
+            continue
+        ref, items, err = check_beat_ref(beat.shot_type, beat.data_ref, inv)
+        if err:
+            errors.append(f"[{beat.id}] `Data:` {err}.")
+            continue
+        if ref.key in keys:
+            errors.append(f"[{beat.id}] Shows the same data as {keys[ref.key]} ('{ref.key}').")
+        keys.setdefault(ref.key, beat.id)
+        for r in ref.refs:
+            uses.setdefault(r, []).append(beat.id)
+        if ref.kind == "stat":
+            said = {v for v in (_as_float(t) for t in _NUM_TOKEN_RE.findall(beat.narration)) if v is not None}
+            need = [n for n in items[0].numbers if _as_float(n) is not None]
+            if need and not any(_as_float(n) in said for n in need):
+                errors.append(
+                    f"[{beat.id}] Stat card shows {items[0].display} but the narration never says it "
+                    "(say the figure in digits)."
+                )
+        item_src = " ".join(it.source_name for it in items)
+        if beat.source_name and item_src and not (_source_tokens(beat.source_name) & _source_tokens(item_src)):
+            errors.append(
+                f"[{beat.id}] Source '{beat.source_name}' does not match the data's source '{items[0].source_name}'."
+            )
+
+    for r, beat_ids in uses.items():
+        cap = MAX_USES_PER_SERIES if r.startswith("line:") else 1
+        if len(beat_ids) > cap:
+            errors.append(f"'{r}' is used by {len(beat_ids)} beats ({', '.join(beat_ids)}); the limit is {cap}.")
+
+    if bound:
+        seen: dict[str, str] = {}
+        for beat in storyboard.beats:
+            if beat.visual_component not in _DATA_COMPONENTS:
+                continue
+            fp = json.dumps(
+                [beat.visual_component.value, {k: beat.data_payload.get(k) for k in _FINGERPRINT_KEYS}],
+                sort_keys=True,
+                default=str,
+            )
+            if fp in seen:
+                errors.append(f"[{beat.id}] Renders the same numbers as {seen[fp]} (duplicate chart/stat).")
+            seen.setdefault(fp, beat.id)
+    return errors
+
+
 def lint_storyboard_hard(
     storyboard: Storyboard,
     facts: FactGraph | None = None,
     fail_fast: bool = True,
     check_provenance: bool = True,
+    check_data: bool = False,
+    data_bound: bool = False,
 ) -> list[str]:
     """Run hard deterministic QA checks on narration, spoken numbers, provenance, and display strings."""
     errors: list[str] = []
@@ -284,6 +377,10 @@ def lint_storyboard_hard(
                 channel=storyboard.channel_profile,
             )
         )
+
+    # 6. Data beats: own ref, budget, spoken stat, matching source, no duplicate renders
+    if check_data and facts is not None:
+        errors.extend(validate_data_bindings(storyboard, facts, bound=data_bound))
 
     if fail_fast and errors:
         raise HardLintError(errors)

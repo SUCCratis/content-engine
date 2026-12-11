@@ -309,6 +309,7 @@ class Beat(BaseModel):
     source_url: str = ""
     dataset_or_date: str = ""
     visual_direction: str = ""
+    data_ref: str = ""
     target_seconds: float = 6.0
     data_payload: dict[str, Any] = Field(default_factory=dict)
     cues: list[CueSpec] = Field(default_factory=list)

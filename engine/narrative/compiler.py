@@ -27,6 +27,13 @@ from engine.narrative.asset_briefs import (
     format_channel_art_direction,
     validate_thumbnail_concepts,
 )
+from engine.narrative.data_inventory import (
+    MAX_USES_PER_SERIES,
+    build_data_inventory,
+    check_beat_ref,
+    collect_used_refs,
+    format_inventory_for_prompt,
+)
 from engine.narrative.script_io import strip_script_wrappers
 from engine.research.verifier import rebase_to_100
 
@@ -49,8 +56,10 @@ def assemble_script_prompt(
     prior_context: str = "",
     start_beat_num: int = 1,
     total_chapters: int | None = None,
+    used_data_refs: dict[str, int] | None = None,
 ) -> str:
     """Assemble the exact full prompt package used for both API auto-writing and 02_script_prompt.md."""
+    data_inventory_block = format_inventory_for_prompt(build_data_inventory(facts), used_data_refs)
     macro_summary = []
     for s in facts.series:
         if s.series_id:
@@ -207,12 +216,15 @@ Cited Industry / News Sources:
 
 Verified Facts:
 {json.dumps(facts_summary, indent=2)}
+
+=== DATA INVENTORY (THE ONLY NUMBERS A CHART OR STAT CARD CAN SHOW) ===
+{data_inventory_block}
 {outline_block}{prior_block}{producer_block}
 === NON-NEGOTIABLE DOCUMENTARY WRITING RULES ===
-1. CONCRETE OPENING HOOK (Sentence 1): Open immediately with concrete human or dollar stakes (a real driver, a real renewal bill, a named insurer, or a real state). NEVER use abstract AI throat-clearing: "household ledgers", "macroeconomic baselines", "shifted dramatically upward", "sharp shock", "stark trajectory", "cost structure fractured", "unprecedented pace", "welcome back", "let's dive in".
+1. CONCRETE OPENING HOOK (Sentence 1): Open immediately with concrete human or dollar stakes (a real person, a real bill, a named company, or a real place). NEVER use abstract AI throat-clearing: "household ledgers", "macroeconomic baselines", "shifted dramatically upward", "sharp shock", "stark trajectory", "cost structure fractured", "unprecedented pace", "welcome back", "let's dive in".
 {scope_rule}
-3. STRICT PER-BEAT PROVENANCE & ZERO INVENTED NUMBERS: Every single beat MUST cite its OWN exact `Source:`, `SourceURL:`, and `DatasetOrDate:` from the dossier above. NEVER attribute an AAA/CCC repair study or insurer underwriting loss to the Bureau of Labor Statistics! NEVER invent any dollar figure, percentage, carrier loss, or study not in the Grounded Dossier above.
-4. PLAIN-ENGLISH JARGON TRANSLATION: Whenever you introduce a technical finance, insurance, or macro term (such as "combined ratio", "underwriting loss", "CAGR", "loss severity", or "reinsurance"), immediately translate it into plain English in one short phrase on first use (e.g., "a 103 percent combined ratio—meaning it paid out a dollar and three cents for every dollar collected").
+3. STRICT PER-BEAT PROVENANCE & ZERO INVENTED NUMBERS: Every single beat MUST cite its OWN exact `Source:`, `SourceURL:`, and `DatasetOrDate:` from the dossier above. NEVER attribute an industry study or a company's figure to a government statistics agency (or vice versa)! NEVER invent any dollar figure, percentage, carrier loss, or study not in the Grounded Dossier above.
+4. PLAIN-ENGLISH JARGON TRANSLATION: Whenever you introduce a technical finance, insurance, or macro term (such as "CAGR", "basis points", or an industry ratio), immediately translate it into plain English in one short phrase on first use (e.g., "a 103 percent ratio—meaning it paid out a dollar and three cents for every dollar it took in").
 5. EXPLICIT TIME CUES ON YEAR SHIFTS: Keep chronology crystal clear. Whenever narration shifts backward or forward in time (e.g., jumping from 2024 data back to 2023 figures, or from 2020 to 2026), state the explicit year aloud in that sentence ("Back in 2023...", "By early 2024...") so listeners never lose track of the timeline.
 6. ANTI-LLM NATURAL VOICE, BREATHING ROOM & VISUAL GROUNDING:
    - Use natural spoken contractions (`it's`, `here's`, `that's`, `didn't`, `won't`). Avoid stiff uncontracted phrasing (`"it is not"`, `"here is the"`, `"it is easy to"`).
@@ -228,10 +240,16 @@ Verified Facts:
    - Number beat IDs sequentially starting at `{b_first}_<short_slug>` (then `{b_second}_...`). {act_rule}
    - NEVER emit two consecutive beats with the same `shot=` type; limit `media_or_3d_hero` to 1–2 beats per chapter.
    - Alternate cleanly across these 4 shot types (`shot=`):
-     - `data_chart` (verified FRED/BLS time-series or comparison bars)
-     - `stat_callout` (brief kinetic single-figure punch)
-     - `editorial_clipping` (REAL primary-source artifacts only: actual SERFF rate filings, real insurer earnings/combined-ratio tables, real CCC/AAA report pages, or real redacted consumer bills with actual numbers — NEVER blank `■■■■` forms or fabricated CSS newspaper mockups)
+     - `data_chart` (a time series or comparison bars from the DATA INVENTORY)
+     - `stat_callout` (brief kinetic single-figure punch from the DATA INVENTORY)
+     - `editorial_clipping` (REAL primary-source artifacts only: actual regulatory filings, company earnings tables, research report pages, official statistics releases, or real documents with actual numbers — NEVER blank `■■■■` forms or fabricated CSS newspaper mockups)
      - `media_or_3d_hero` (1-2 signature beats for a real photo, editorial illustration, or Blender 3D clip)
+9. DATA BEATS ARE BUDGETED — EVERY CHART AND STAT CARD NAMES ITS DATA:
+   - Every `data_chart` and `stat_callout` beat MUST include a `Data:` line with one ref from the DATA INVENTORY (copy it exactly). Other shot types have no `Data:` line.
+   - `data_chart` takes `line:` or `bars:` refs; `stat_callout` takes one `stat:` ref. Combine two time series on one chart with `line:<a> + line:<b>`.
+   - Each `stat:` and `bars:` ref may be used by ONE beat in the whole episode. A `line:` series may be used by at most {MAX_USES_PER_SERIES} beats, and a reuse MUST change the emphasis: `line:<id>@<label>` draws up to that label and marks it; `line:<id>@<label>..` zooms from that label to the end.
+   - NEVER use a ref marked USED UP. When the inventory runs out, carry the argument with `editorial_clipping` and `media_or_3d_hero` beats instead — never invent a number or reuse a chart.
+   - A `stat_callout` beat's narration MUST say its figure in digits exactly as the inventory shows it (e.g. "22.6 percent", "$4.9 billion"), and its `Source:` / `SourceURL:` / `DatasetOrDate:` MUST be that inventory item's own source.
    - Every `VisualDirection:` MUST strictly match the Channel Art Direction above.
    - Emit ONLY 1 `[CUE ...]` line per beat referencing an exact verbatim phrase from THAT beat's narration (never repeat cues from other beats).
 
@@ -250,7 +268,16 @@ VisualDirection: <Concrete 1-sentence direction strictly honoring the Channel Ar
 
 [CUE stage=1 action=reveal sfx=impact]: <exact verbatim phrase from this beat's narration>
 
-## Beat: {b_second}_... | shot=data_chart | act={'act1' if (chapter is None or chapter == 1) else ('payoff' if total_chapters and chapter >= total_chapters else 'act2')} | pause=450ms | duration=7s
+## Beat: {b_second}_... | shot=data_chart | act=...
+Chapter: ...
+Headline: ...
+Source: <the inventory item's source>
+SourceURL: ...
+DatasetOrDate: ...
+Data: <one ref from the DATA INVENTORY, e.g. line:<series_id>>
+VisualDirection: ...
+
+## Beat: ... | shot=data_chart | act={'act1' if (chapter is None or chapter == 1) else ('payoff' if total_chapters and chapter >= total_chapters else 'act2')} | pause=450ms | duration=7s
 ...
 """
 
@@ -451,6 +478,7 @@ def _normalize_chapter_beats(
                     "SourceURL:",
                     "DatasetOrDate:",
                     "VisualDirection:",
+                    "Data:",
                     "CustomComponent:",
                     "AssetFile:",
                     "[CUE ",
@@ -502,6 +530,7 @@ def write_multi_chapter_script_md(
             prior_context="\n\n".join(prior_summaries),
             start_beat_num=next_beat_num,
             total_chapters=len(ordered_chapters),
+            used_data_refs=collect_used_refs("\n\n".join(chapter_blocks)),
         )
         prompt_blocks.append(prompt_text)
 
@@ -568,242 +597,175 @@ def _extract_beat_date_span(beat: Beat, facts: FactGraph) -> str:
     return f"{sy}–{ey}" if sy and ey else ""
 
 
-def _extract_beat_hero_stat(beat: Beat, fallback_pct: str) -> str:
-    """Extract the beat's own headline statistic from narration/headline/visual_direction."""
+def _extract_beat_hero_stat(beat: Beat, fallback: str = "") -> str:
+    """The first figure in a beat's own text, exactly as written (never adds a sign)."""
     text = f"{beat.narration} {beat.headline} {beat.visual_direction}"
-    low = text.lower()
     m_pct = re.search(r"([+-]?\d+(?:\.\d+)?)\s*(?:%|percent)\b", text, re.IGNORECASE)
     if m_pct:
-        num = m_pct.group(1)
-        if any(k in low for k in ("a year", "per year", "annual", "compounded", "cagr")):
-            return f"{num.lstrip('+')}% / yr"
-        prefix = "" if num.startswith(("+", "-")) else "+"
-        return f"{prefix}{num}%"
+        return f"{m_pct.group(1)}%"
     m_dol = re.search(r"\$\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(billion|million|thousand|B|M|K)?\b", text, re.IGNORECASE)
     if m_dol:
         suffix = f" {m_dol.group(2)}" if m_dol.group(2) else ""
         return f"${m_dol.group(1)}{suffix}"
-    return fallback_pct
+    return fallback
+
+
+def _clipping_payload(b: Beat, payload: dict, date_span: str) -> dict:
+    return {
+        **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "highlight_box"}},
+        "caption": b.visual_direction or b.sublabel,
+        "highlight_label": _extract_beat_hero_stat(b, ""),
+        "date_span": date_span,
+    }
+
+
+def _line_payload(items: list, ref, date_span: str) -> dict:
+    primary = items[0].series
+    secondary = items[1].series if len(items) > 1 else None
+    labels = list(primary.labels)
+    values = rebase_to_100(primary.values)
+    payload: dict = {
+        "labels": labels,
+        "values": values,
+        "unit": "",
+        "primary_label": primary.title,
+        "primary_tone": "danger",
+        "secondary_label": secondary.title if secondary else "",
+        "secondary_unit": "",
+        "secondary_values": None,
+        "threshold_label": None,
+        "threshold_index": None,
+        "shared_axis": True,
+        "rebased_to_100": True,
+        "date_span": date_span,
+        "axis_subtitle": (
+            f"{'Both series i' if secondary else 'I'}ndexed to {labels[0]} = 100 ({date_span})"
+            if date_span
+            else f"Indexed to {labels[0]} = 100"
+        ),
+    }
+    if secondary is not None:
+        sec_by_label = dict(zip(secondary.labels, rebase_to_100(secondary.values)))
+        if all(lbl in sec_by_label for lbl in labels):
+            payload["secondary_values"] = [sec_by_label[lbl] for lbl in labels]
+            payload["primary_tone"] = "danger"
+    if ref.anchor:
+        idx = labels.index(ref.anchor)
+        payload["threshold_index"] = idx
+        payload["threshold_label"] = f"{labels[idx]}: {values[idx]:.1f}"
+        if ref.zoom:
+            payload["start_drawn_index"] = max(0, idx - 1)
+            payload["zoom_tail"] = True
+        elif idx < len(labels) - 1:
+            payload["reveal_through_index"] = idx
+    return payload
+
+
+def _bars_payload(item, date_span: str) -> dict:
+    s = item.series
+    ranked = sorted(zip(s.labels, s.values), key=lambda lv: lv[1])
+    hi = ranked[-1][1] if ranked else 0.0
+    lo = ranked[0][1] if ranked else 0.0
+    items = [
+        {"label": lbl, "value": val, "tone": "danger" if val == hi else ("positive" if val == lo else "warning")}
+        for lbl, val in zip(s.labels, s.values)
+    ]
+    return {
+        "items": items,
+        "unit": s.unit or "%",
+        "date_span": date_span,
+        "axis_subtitle": s.axis_subtitle or (f"{s.title} ({date_span})" if date_span else s.title),
+    }
 
 
 def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> Storyboard:
-    """Bind verified FRED/BLS series and beat-specific stats while preserving per-beat provenance."""
-    primary_series = facts.series[0] if facts.series else None
-    comp_series = facts.series[1] if len(facts.series) > 1 else primary_series
+    """Bind each data beat to exactly the dossier data its `Data:` ref names.
+
+    Never falls back to another beat's numbers: a `data_chart` / `stat_callout` beat whose ref is
+    missing, unknown, mismatched, or already used up becomes an `editorial_clipping` beat (which
+    then shows up as an asset task). Provenance on bound beats is copied from the data item itself.
+    """
+    inv = build_data_inventory(facts)
     vn = facts.verified_numbers
     default_span = (
         f"{vn.get('start_year', '')}–{vn.get('end_year', '')}"
         if vn.get("start_year") and vn.get("end_year")
         else ""
     )
-
-    used_cars_series = next(
-        (
-            s
-            for s in facts.series
-            if s.id != "s_comparison"
-            and ("used car" in s.title.lower() or s.series_id.upper() == "CUSR0000SETA02")
-            and (primary_series is None or len(s.values) == len(primary_series.values))
-        ),
-        None,
-    )
-
+    uses: dict[str, int] = {}
+    shown: set[str] = set()
     updated_beats: list[Beat] = []
-    data_chart_seen = 0
 
     for b in storyboard.beats:
         payload = dict(b.data_payload)
         comp = b.visual_component
-        blob = f"{b.headline} {b.narration} {b.visual_direction}".lower()
-        date_span = _extract_beat_date_span(b, facts) or default_span
+        shot = b.shot_type
+        update: dict = {}
 
-        if b.shot_type == ShotType.DATA_CHART and primary_series is not None:
-            is_bar_cmp = (
-                "bar chart" in blob
-                or "horizontal" in blob
-                or ("overall consumer price" in blob and ("twice as fast" in blob or "30 percent" in blob))
-            )
-            is_used_car_dual = "used car" in blob and used_cars_series is not None
-            is_dip_single = ("95.4" in blob or "lockdown dip" in blob or "2020 dip" in blob) and not is_used_car_dual
-            is_tail_single = ("156.3" in blob or "plateau" in blob or "new altitude" in blob) and not is_used_car_dual
-
-            if is_bar_cmp and comp_series is not None:
-                comp = VisualComponentType.RANKED_BAR_BREAKDOWN
-                if "overall consumer price" in blob and "used car" not in blob and "repair" not in blob:
-                    cpi_item = next(
-                        ((lbl, val) for lbl, val in zip(comp_series.labels, comp_series.values) if "overall" in lbl.lower()),
-                        ("Overall Consumer Prices (CPI)", 30.0),
-                    )
-                    ins_item = next(
-                        ((lbl, val) for lbl, val in zip(comp_series.labels, comp_series.values) if "insurance" in lbl.lower()),
-                        ("Motor Vehicle Insurance", 52.6),
-                    )
-                    items = [
-                        {"label": cpi_item[0], "value": cpi_item[1], "tone": "muted"},
-                        {"label": ins_item[0], "value": ins_item[1], "tone": "danger"},
-                    ]
+        if shot in (ShotType.DATA_CHART, ShotType.STAT_CALLOUT):
+            ref, items, err = check_beat_ref(shot, b.data_ref, inv)
+            if not err:
+                cap = MAX_USES_PER_SERIES if ref.kind == "line" else 1
+                if ref.key in shown or any(uses.get(r, 0) >= cap for r in ref.refs):
+                    err = f"'{ref.key}' already used"
+            if err:
+                shot = ShotType.EDITORIAL_CLIPPING
+                comp = VisualComponentType.EDITORIAL_CLIPPING
+                date_span = _extract_beat_date_span(b, facts) or default_span
+                payload = _clipping_payload(b, payload, date_span)
+                payload["unbound_data_reason"] = err
+                update["shot_type"] = shot
+            else:
+                shown.add(ref.key)
+                for r in ref.refs:
+                    uses[r] = uses.get(r, 0) + 1
+                lead = items[0]
+                names = list(dict.fromkeys(it.source_name for it in items if it.source_name))
+                src_name = "; ".join(names) or b.source_name
+                update.update(
+                    source_name=src_name,
+                    source_line=f"Source: {src_name}" if src_name else b.source_line,
+                    source_url=lead.source_url or b.source_url,
+                    dataset_or_date=lead.dataset_or_date or b.dataset_or_date,
+                )
+                if lead.series is not None:
+                    date_span = f"{lead.series.labels[0]}–{lead.series.labels[-1]}"
                 else:
-                    tones = ["positive", "warning", "danger"]
-                    items = [
-                        {
-                            "label": lbl,
-                            "value": val,
-                            "tone": "danger" if bi == len(comp_series.labels) - 1 else tones[min(bi, len(tones) - 1)],
-                        }
-                        for bi, (lbl, val) in enumerate(zip(comp_series.labels, comp_series.values))
-                    ]
-                payload = {
-                    "items": items,
-                    "unit": comp_series.unit or "%",
-                    "date_span": date_span,
-                    "axis_subtitle": f"Cumulative change ({date_span})" if date_span else "Cumulative change",
-                }
-            elif is_used_car_dual and used_cars_series is not None:
-                comp = VisualComponentType.MULTI_SERIES_CHART
-                rebased_used = rebase_to_100(used_cars_series.values)
-                peak_idx = rebased_used.index(max(rebased_used)) if rebased_used else 3
-                payload = {
-                    "labels": primary_series.labels,
-                    "values": primary_series.values,
-                    "unit": "",
-                    "primary_label": primary_series.title,
-                    "primary_tone": "danger",
-                    "secondary_label": used_cars_series.title,
-                    "secondary_unit": "",
-                    "secondary_values": rebased_used,
-                    "threshold_label": f"{primary_series.labels[peak_idx]} Used Car Peak",
-                    "threshold_index": peak_idx,
-                    "shared_axis": True,
-                    "rebased_to_100": True,
-                    "date_span": date_span,
-                    "axis_subtitle": f"Both series rebased to {primary_series.labels[0]} = 100 ({date_span})",
-                }
-            elif is_dip_single:
-                comp = VisualComponentType.MULTI_SERIES_CHART
-                dip_idx = 1 if len(primary_series.values) > 1 else 0
-                dip_val = primary_series.values[dip_idx]
-                payload = {
-                    "labels": primary_series.labels,
-                    "values": primary_series.values,
-                    "unit": "",
-                    "primary_label": primary_series.title,
-                    "primary_tone": "danger",
-                    "secondary_label": "",
-                    "secondary_unit": "",
-                    "secondary_values": None,
-                    "threshold_label": f"{primary_series.labels[dip_idx]} Dip: {dip_val:.1f}",
-                    "threshold_index": dip_idx,
-                    "reveal_through_index": dip_idx,
-                    "shared_axis": True,
-                    "rebased_to_100": True,
-                    "date_span": date_span,
-                    "axis_subtitle": f"Indexed to {primary_series.labels[0]} = 100 ({date_span})",
-                }
-            elif is_tail_single:
-                comp = VisualComponentType.MULTI_SERIES_CHART
-                peak_idx = primary_series.values.index(max(primary_series.values))
-                peak_val = primary_series.values[peak_idx]
-                payload = {
-                    "labels": primary_series.labels,
-                    "values": primary_series.values,
-                    "unit": "",
-                    "primary_label": primary_series.title,
-                    "primary_tone": "danger",
-                    "secondary_label": "",
-                    "secondary_unit": "",
-                    "secondary_values": None,
-                    "threshold_label": f"{primary_series.labels[peak_idx]} Peak: {peak_val:.1f}",
-                    "threshold_index": peak_idx,
-                    "start_drawn_index": max(0, peak_idx - 1),
-                    "shared_axis": True,
-                    "rebased_to_100": True,
-                    "zoom_tail": True,
-                    "date_span": date_span,
-                    "axis_subtitle": f"Indexed to {primary_series.labels[0]} = 100 ({date_span})",
-                }
-            elif data_chart_seen == 0:
-                comp = VisualComponentType.MULTI_SERIES_CHART
-                clean_sub = primary_series.axis_subtitle.replace("))", ")").replace("((", "(")
-                if primary_series.rebased_to_100 and primary_series.series_id:
-                    clean_sub = (
-                        f"Both series rebased to {primary_series.labels[0]} = 100 ({date_span})"
-                        if date_span
-                        else f"Both series rebased to {primary_series.labels[0]} = 100"
-                    )
-                payload = {
-                    "labels": primary_series.labels,
-                    "values": primary_series.values,
-                    "unit": primary_series.unit,
-                    "primary_label": primary_series.title,
-                    "primary_tone": "danger",
-                    "secondary_label": primary_series.secondary_label,
-                    "secondary_unit": primary_series.secondary_unit,
-                    "secondary_values": primary_series.secondary_values,
-                    "threshold_label": primary_series.threshold_label,
-                    "threshold_index": primary_series.threshold_index,
-                    "shared_axis": primary_series.shared_axis,
-                    "rebased_to_100": primary_series.rebased_to_100,
-                    "date_span": date_span,
-                    "axis_subtitle": clean_sub,
-                }
-            elif comp_series is not None:
-                comp = VisualComponentType.RANKED_BAR_BREAKDOWN
-                tones = ["positive", "warning", "danger"]
-                items = [
-                    {
-                        "label": lbl,
-                        "value": val,
-                        "tone": "danger" if bi == len(comp_series.labels) - 1 else tones[min(bi, len(tones) - 1)],
+                    date_span = _extract_beat_date_span(b.model_copy(update=update), facts) or default_span
+                if ref.kind == "line":
+                    comp = VisualComponentType.MULTI_SERIES_CHART
+                    payload = _line_payload(items, ref, date_span)
+                elif ref.kind == "bars":
+                    comp = VisualComponentType.RANKED_BAR_BREAKDOWN
+                    payload = _bars_payload(lead, date_span)
+                else:
+                    comp = VisualComponentType.STAT_CALLOUT
+                    clean_src = names[0].split("(")[0].strip() if names else ""
+                    payload = {
+                        "hero_stat": lead.display,
+                        "hero_label": b.headline,
+                        "context_label": f"{clean_src} · {date_span}" if clean_src and date_span else (clean_src or date_span),
+                        "date_span": date_span,
+                        "reveal_stat": lead.display,
+                        "reveal_label": b.headline,
+                        "reveal_tone": "danger",
                     }
-                    for bi, (lbl, val) in enumerate(zip(comp_series.labels, comp_series.values))
-                ]
-                payload = {
-                    "items": items,
-                    "unit": comp_series.unit or "%",
-                    "date_span": date_span,
-                    "axis_subtitle": f"Cumulative change ({date_span})" if date_span else "Cumulative change",
-                }
-            data_chart_seen += 1
 
-        elif b.shot_type == ShotType.STAT_CALLOUT:
-            comp = VisualComponentType.STAT_CALLOUT
-            hero_stat = _extract_beat_hero_stat(b, vn.get("primary_pct", ""))
-            clean_src = b.source_name.split("(")[0].strip() if b.source_name else ""
-            context_label = (
-                f"{clean_src} · {date_span}"
-                if clean_src and date_span
-                else (date_span or b.chapter_label)
-            )
-            payload = {
-                "hero_stat": hero_stat,
-                "hero_label": b.headline,
-                "context_label": context_label,
-                "date_span": date_span,
-                "reveal_stat": hero_stat,
-                "reveal_label": b.headline,
-                "reveal_tone": "danger",
-            }
-
-        elif b.shot_type == ShotType.EDITORIAL_CLIPPING:
+        elif shot == ShotType.EDITORIAL_CLIPPING:
             comp = VisualComponentType.EDITORIAL_CLIPPING
-            hl_stat = _extract_beat_hero_stat(b, "")
-            payload = {
-                **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "highlight_box"}},
-                "caption": b.visual_direction or b.sublabel,
-                "highlight_label": hl_stat,
-                "date_span": date_span,
-            }
+            payload = _clipping_payload(b, payload, _extract_beat_date_span(b, facts) or default_span)
 
-        elif b.shot_type == ShotType.MEDIA_OR_3D_HERO:
+        elif shot == ShotType.MEDIA_OR_3D_HERO:
             if comp != VisualComponentType.CUSTOM_SCENE:
                 comp = VisualComponentType.MEDIA_OR_3D_HERO
             payload = {
                 **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "custom_component", "unmute_video"}},
                 "caption": b.visual_direction or b.sublabel,
-                "date_span": date_span,
+                "date_span": _extract_beat_date_span(b, facts) or default_span,
             }
 
-        updated_beats.append(b.model_copy(update={"visual_component": comp, "data_payload": payload}))
+        update.update(visual_component=comp, data_payload=payload)
+        updated_beats.append(b.model_copy(update=update))
 
     return storyboard.model_copy(update={"beats": updated_beats})
 

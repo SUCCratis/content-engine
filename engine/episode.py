@@ -32,6 +32,7 @@ from engine.narrative import (
     compile_storyboard,
     generate_outline_and_thumbnails,
     lint_storyboard_hard,
+    validate_data_bindings,
     parse_script_md_strict,
     write_asset_briefs_md,
     write_auto_script_md,
@@ -41,6 +42,7 @@ from engine.narrative import (
     write_script_md,
     write_task_sheet_md,
 )
+from engine.narrative.data_inventory import assign_demo_data_refs
 from engine.packaging.render_bridge import (
     ensure_output_replaceable,
     render_final_video,
@@ -333,7 +335,7 @@ def run_episode_stages(
                             "title": ep_title,
                             "chapter_outline": chapters,
                             "thumbnail_concepts": thumb_concepts,
-                            "beats": demo_beats,
+                            "beats": assign_demo_data_refs(demo_beats, facts),
                         }
                     )
                     write_script_md(demo_sb, script_path)
@@ -349,6 +351,7 @@ def run_episode_stages(
                     )
                     prompt_path.write_text(prompt_text, encoding="utf-8")
                     demo_sb = compile_storyboard(slug, facts, channel, writer_llm)
+                    demo_sb = demo_sb.model_copy(update={"beats": assign_demo_data_refs(demo_sb.beats, facts)})
                     write_script_md(demo_sb, script_path)
                     used_model = "demo"
             else:
@@ -408,6 +411,10 @@ def run_episode_stages(
             )
             if parse_errors:
                 raise HardLintError(parse_errors)
+            # Cheap deterministic data check before any paid critic call
+            data_errors = validate_data_bindings(sb, facts)
+            if data_errors:
+                raise HardLintError(data_errors)
 
             # Restore outline, thumbnail concepts, and writer_model_used if saved in 03_outline.json
             if outline_path.exists():
@@ -434,7 +441,7 @@ def run_episode_stages(
                 critic_llm=critic_llm,
                 hard_fail=True,
             )
-            lint_storyboard_hard(reviewed_sb, facts=facts, fail_fast=True, check_provenance=True)
+            lint_storyboard_hard(reviewed_sb, facts=facts, fail_fast=True, check_provenance=True, check_data=True)
             storyboard_path.write_text(reviewed_sb.model_dump_json(indent=2), encoding="utf-8")
             result_artifacts["validated_storyboard"] = storyboard_path
 
@@ -478,7 +485,9 @@ def run_episode_stages(
                 )
             sb = Storyboard.model_validate_json(storyboard_path.read_text(encoding="utf-8"))
             sb = bind_storyboard_data_payloads(sb, facts)
-            lint_storyboard_hard(sb, facts=facts, fail_fast=True, check_provenance=True)
+            lint_storyboard_hard(
+                sb, facts=facts, fail_fast=True, check_provenance=True, check_data=True, data_bound=True
+            )
             storyboard_path.write_text(sb.model_dump_json(indent=2), encoding="utf-8")
             write_asset_briefs_md(sb, facts, briefs_path)
             write_task_sheet_md(sb, ep_dir)

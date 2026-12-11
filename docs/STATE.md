@@ -1,20 +1,41 @@
 # Project State
 
 ## Current Milestone
-Multi-Chapter Scripting (Chapters 1–5) + Adversarial Critic Gate (`gemini-4-hydrogen`) + Audit Guardrails — implemented and verified.
+Engine rebuild after an external critic review of episode 1 (6:57 cut). Phase 1 of 4 done (uncommitted): honest data binding + fact-aware writer.
 
 ## Verified Working
-- `uv run pytest -v`: 44/44 passing (zero live LLM/TTS calls; includes `test_multi_chapter_scripting_and_validation` and `test_task_sheet_channel_agnostic_and_critic_dimension_strict`).
-- `cd renderer; npx tsc --noEmit`: 0 errors.
-- Multi-chapter scripting (`engine/narrative/compiler.py`, `script_io.py`, `critic.py`, `cli.py`, `episode.py`):
-  - `--chapter` defaults to `all` (`None`), generating 5 chapters sequentially with rolling prior context, unique beat IDs, duplicate-ID validation, and per-chapter pacing breakdown in `build_adversarial_critic_prompt()`.
-  - `CriticDimension.dimension` locked to exact 4 `Literal` dimension names (`engine/models.py`).
-  - `engine/narrative/task_sheet.py` uses channel-agnostic artifact guidance; `AGENTS.md` updated with `--chapter` default and docs/domain-agnostic guardrails.
-- `episodes/auto-insurance-m3a/` script & storyboard (`03_script.md`, `04_storyboard.json`, `04_asset_briefs.md`, `YOUR_TASKS.md`) passed `gemini-4-hydrogen` Critic Gate with `VERDICT: SHIP` (4/4 `PASS`, 60 beats, 6m 21s total, 47.5s Chapter 1).
+- `uv run pytest -v`: 44/44 passing; `cd renderer; npx tsc --noEmit`: 0 errors.
+- Phase 1 (uncommitted): `engine/narrative/data_inventory.py` builds the only numbers a chart/stat may show; scripts carry `Data:` refs; binder rewritten (no topic keywords, no +52.6% fallback, no invented "+" on shares); writer prompt gets the inventory + budget (used refs marked across chapters) and lost its auto-insurance examples; `validate_data_bindings` runs before the critic and after binding. Demo runs (`--demo-llm`, chapter 1 and all) pass the new gate.
+- `StatCallout`: no "Verified national trend..." meter, figure lands within 0.6 s, never swaps the headline for the chapter title (checked on rendered stills).
+- Gemini TTS voiced all 60 beats: 12,501 frames (416.7 s), cues 60/60. b23 fell back to proportional timing (Whisper matched <60% of its script).
+- Assets 30/30 in `episodes/auto-insurance-m3a/assets/` (media git-ignored; provenance per file in `assets/NOTES.md`):
+  - 14 crops of real source pages (screenshots in `assets/_sources/`), 4 dossier-typeset cards, 7 ink heroes, b01/b67 Blender, b06/b34/b56 reused from chapter 1.
+  - Old chapter-1 files archived in `assets/_archive_ch1/`. `.gitignore` now ignores asset images in subfolders too.
+  - Generators and the Blender scenes live in `.scratch/visuals/` (git-ignored); brief in `.scratch/visuals/BRIEF.md`.
+- b34 fixed: the 22.6% was misattributed to Captive.com; it is the BLS CPI motor vehicle insurance 12-month change, April 2024 (checked against the BLS API). Corrected in `01_dossier.json` (fact_2), `03_script.md`, `04_storyboard.json`, and the card.
 
 ## Broken / Open Issues
+- Episode 1's `03_script.md` has no `Data:` lines, so it now fails validate-script by design; it needs the phase-4 rewrite.
+- Shared code still has domain-specific bits: the BLS-attribution term list in `linter.validate_provenance`.
+- Recording studio (side session, branch `claude/recording-studio-a8c14e`, WIP `0529976`, not merged): back end done (speech-to-speech converter, `AUDIO_PROVIDER=recorded`, takes, delivery notes); page, `engine record`, coaching, docs not built.
 - `align` extra pins `onnxruntime<1.24` on Python 3.10 (no cp310 wheels after that).
-- Old pre-polish files in `episodes/auto-insurance-m3a/assets/` (`b01_hook.mp4`, `b04_gap_meaning.png`, `b07_april_2024_peak.png`, `b11_greedy_myth.png`, `b12_bridge.mp4`) do not match the new 60-beat IDs and must be archived/remade before rendering.
+- Grounded dossier facts (`verified_by_code: false`) are never checked against the page they cite; that is how the b34 error got through. 4 of 9 facts in this episode are still unchecked.
+- Critic's 4 POLISH items (b01, b08, b09/b10, b43) left as is by user choice.
+- Listen to b23 for off-script speech.
+
+## TODO (agreed, not started)
+- **Source check for grounded facts** (`engine/research/` + linter, with tests):
+  1. Dossier stage fetches each grounded fact's URL and searches the page text for the value ("22.6%", "22.6 percent", rounding); stores the sentence as `evidence_quote`; status found / not found / couldn't fetch.
+  2. A beat citing a "not found" fact fails pre-flight; "couldn't fetch" warns and is listed in `YOUR_TASKS.md` for a manual check.
+  3. Compute series-derived facts (e.g. monthly 12-month-change peaks) from BLS/FRED in code instead of quoting news.
+  4. Feed `evidence_quote` to clipping crops and to the critic prompt.
+  - Then run it on this episode's 4 unchecked facts.
+
+## Plan (agreed)
+2. Post-render QA: deterministic checks (duplicate visuals, clipping text cut off, component runs), then optional model keyframe review.
+3. Variation: per-channel visual grammar in channel YAML, per-episode seed, writer plans 3–5 custom scenes.
+4. Rebuild episode 1: rewrite script with `Data:` lines, tighten (cut 4:43 repeat, ~30 s ending, clichés), re-crop clippings (cut-off text; b-clips at 4:16, 1:16, 6:12 contradict narration).
+5. Finish recording studio; 6. user records, speech-to-speech, final render.
 
 ## Next Concrete Task
-Archive/replace stale assets in `episodes/auto-insurance-m3a/assets/` per `YOUR_TASKS.md` (30 drop-ins + thumbnail), run `--stage audio` to lock beat timings, then `--stage previews` and `--stage render`.
+Phase 2: post-render QA gate.
