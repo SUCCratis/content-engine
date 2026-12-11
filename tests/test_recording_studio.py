@@ -96,3 +96,144 @@ def test_take_store_keep_history_and_stale(tmp_path: Path) -> None:
     assert TakeStore(tmp_path / "ep").status("b01", "Hello there.") == "kept"
     with pytest.raises(ValueError):
         store.kept_path("../evil")
+
+
+# ---- speech-to-speech provider wiring ---------------------------------------
+import dataclasses
+import json
+
+import httpx
+
+from engine.audio.base import AudioProviderConfigError, get_audio_provider
+from engine.audio.recorded_provider import RecordedTakesProvider
+from engine.audio.s2s import ElevenLabsVoiceChanger, S2SConfigError
+from engine.config import EngineSettings
+
+
+def _settings(tmp_path: Path, **kw) -> EngineSettings:
+    base = EngineSettings.load(tmp_path)
+    return dataclasses.replace(base, **kw)
+
+
+def test_recorded_provider_requires_explicit_s2s_and_key(tmp_path: Path) -> None:
+    with pytest.raises(AudioProviderConfigError, match="S2S_PROVIDER"):
+        get_audio_provider(_settings(tmp_path, audio_provider="recorded", s2s_provider="", word_aligner="off"))
+    with pytest.raises(AudioProviderConfigError, match="ELEVENLABS_API_KEY"):
+        get_audio_provider(
+            _settings(tmp_path, audio_provider="recorded", s2s_provider="elevenlabs",
+                      elevenlabs_api_key="", word_aligner="off")
+        )
+    with pytest.raises(AudioProviderConfigError, match="not implemented"):
+        get_audio_provider(_settings(tmp_path, audio_provider="recorded", s2s_provider="local", word_aligner="off"))
+    p = get_audio_provider(_settings(tmp_path, audio_provider="recorded", s2s_provider="none", word_aligner="off"))
+    assert isinstance(p, RecordedTakesProvider)
+
+
+def test_elevenlabs_voice_changer_request_shape(tmp_path: Path) -> None:
+    seen = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen["url"] = str(req.url)
+        seen["key"] = req.headers.get("xi-api-key")
+        seen["body"] = req.content
+        return httpx.Response(200, content=b"ID3fake-mp3")
+
+    take = tmp_path / "b01.wav"
+    write_wav_mono(take, _tone(0.2), SR)
+    conv = ElevenLabsVoiceChanger(
+        api_key="test-key", voice_id="VOICE123", http_client=httpx.Client(transport=httpx.MockTransport(handler))
+    )
+    out = tmp_path / "out.mp3"
+    conv.convert(take, out)
+    assert out.read_bytes() == b"ID3fake-mp3"
+    assert seen["url"].startswith("https://api.elevenlabs.io/v1/voice-changer/VOICE123")
+    assert "output_format=mp3_44100_128" in seen["url"]
+    assert seen["key"] == "test-key"
+    assert b'name="audio"' in seen["body"] and b"eleven_multilingual_sts_v2" in seen["body"]
+    with pytest.raises(S2SConfigError):
+        ElevenLabsVoiceChanger(api_key="", voice_id="x")
+
+
+def test_recorded_provider_cache_token_tracks_take(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    work = tmp_path / "ep" / "audio"
+    (work / "recorded").mkdir(parents=True)
+    sb = SimpleNamespace(
+        beats=[SimpleNamespace(id="b01"), SimpleNamespace(id="b02")],
+        channel_profile=SimpleNamespace(audio=SimpleNamespace(elevenlabs_voice_id="v")),
+    )
+    prov = RecordedTakesProvider(_settings(tmp_path, s2s_provider="none"))
+    write_wav_mono(work / "recorded" / "b01.wav", _tone(0.2), SR)
+    with pytest.raises(AudioProviderConfigError, match="b02"):
+        prov.prepare(sb, work)
+    write_wav_mono(work / "recorded" / "b02.wav", _tone(0.2), SR)
+    prov.prepare(sb, work)
+    prov.bind_beat("b01", work)
+    t1 = prov.cache_token()
+    write_wav_mono(work / "recorded" / "b01.wav", _tone(0.3), SR)  # re-recorded
+    prov.bind_beat("b01", work)
+    assert prov.cache_token() != t1
+
+
+# ---- paragraph mode, coach, server -------------------------------------------
+from engine.studio.paragraph import split_paragraph_take
+
+
+def test_paragraph_split_cuts_between_beats(tmp_path: Path) -> None:
+    gap = np.zeros(int(0.6 * SR), np.float32)
+    x = np.concatenate([_tone(1.0), gap, _tone(1.0, hz=180)])
+    wav = tmp_path / "para.wav"
+    write_wav_mono(wav, x, SR)
+    asr = [AsrWord("one", 0, 450), AsrWord("two", 500, 1000), AsrWord("three", 1600, 2100), AsrWord("four", 2150, 2600)]
+    parts = split_paragraph_take(wav, ["b01", "b02"], ["One two.", "Three four."], asr, tmp_path / "out")
+    d1 = analyze_take(parts[0], "One two.").duration_ms
+    d2 = analyze_take(parts[1], "Three four.").duration_ms
+    # Cut in the middle of the 1.0-1.6 s gap (~1.3 s), plus 120 ms padding on each side.
+    assert 1300 <= d1 <= 1550 and 1250 <= d2 <= 1500
+
+
+def test_coach_returns_at_most_two_notes(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from engine.studio.coach import coach_take
+
+    calls = []
+
+    class Models:
+        def generate_content(self, model, contents, config):
+            calls.append(model)
+            return SimpleNamespace(text="- Slow down on the number\n- Lift the last word\n- third")
+
+    wav = tmp_path / "t.wav"
+    write_wav_mono(wav, _tone(0.2), SR)
+    s = _settings(tmp_path, llm_coach_model="gemini-test-audio")
+    notes = coach_take(s, wav, "Rates rose.", client=SimpleNamespace(models=Models()))
+    assert notes == ["Slow down on the number", "Lift the last word"]
+    assert calls == ["gemini-test-audio"]
+
+
+def test_studio_take_keep_flow(tmp_path: Path) -> None:
+    import shutil
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    from engine.studio.server import Studio
+
+    ep = tmp_path / "ep"
+    ep.mkdir()
+    (ep / "04_storyboard.json").write_text(json.dumps({"beats": [
+        {"id": "b01", "narration": "First line here.", "target_seconds": 2},
+        {"id": "b02", "narration": "Second line.", "target_seconds": 2},
+    ]}), encoding="utf-8")
+    studio = Studio(_settings(tmp_path), ep, aligner=None)
+    up = tmp_path / "up.wav"
+    write_wav_mono(up, np.concatenate([np.zeros(SR // 5, np.float32), _tone(1.0)]), SR)
+    res = studio.take("b01", up.read_bytes())
+    assert 1 <= len(res["notes"]) <= 2
+    st = studio.state()
+    assert st["beats"][0]["pending"] and st["beats"][0]["status"] == "missing"
+    studio.store.keep("b01", "First line here.")
+    assert studio.state()["beats"][0]["status"] == "kept"
+    with pytest.raises(KeyError):
+        studio.take("../x", b"")

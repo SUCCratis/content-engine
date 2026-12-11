@@ -37,6 +37,9 @@ content-engine = "engine.cli:main"
 [tool.setuptools.packages.find]
 include = ["engine*"]
 
+[tool.setuptools.package-data]
+"engine.studio" = ["page.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

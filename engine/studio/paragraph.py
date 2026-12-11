@@ -34,7 +34,9 @@ def split_points_ms(
             a, b = end_prev // HOP_MS, max(end_prev // HOP_MS + 1, start_next // HOP_MS)
             window = db[a:b]
             if len(window):
-                cut = int((a + int(np.argmin(window))) * HOP_MS)
+                # Middle of the quietest stretch (within 1 dB of the minimum), not its first frame.
+                quiet = np.flatnonzero(window <= window.min() + 1.0)
+                cut = int((a + int(quiet[len(quiet) // 2])) * HOP_MS)
         cuts.append(cut)
     return cuts
 

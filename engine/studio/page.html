@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording Studio</title>
+<style>
+  :root {
+    --bg: #14130f; --panel: #1d1c17; --ink: #f4f1ea; --dim: #8a857a; --rule: #2e2c25;
+    --kept: #4f9d69; --stale: #d19a3a; --pending: #5b8fd6; --rec: #e0483c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; gap: 16px; align-items: center; padding: 12px 24px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  header .ep { font-weight: 600; }
+  header .pos { font-variant-numeric: tabular-nums; color: var(--dim); }
+  header .mode { padding: 2px 10px; border: 1px solid var(--rule); border-radius: 99px; color: var(--dim); font-size: 13px; }
+  header .mode.on { color: var(--ink); border-color: var(--pending); }
+  .meter { width: 160px; height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; margin-left: auto; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--kept); transition: width 60ms; }
+  .meter i.hot { background: var(--rec); }
+  .strip { display: flex; flex-wrap: wrap; gap: 3px; padding: 10px 24px; }
+  .strip b { width: 14px; height: 14px; border-radius: 3px; background: var(--rule); cursor: pointer; }
+  .strip b.kept { background: var(--kept); }
+  .strip b.stale { background: var(--stale); }
+  .strip b.pending { outline: 2px solid var(--pending); outline-offset: -2px; }
+  .strip b.cur { box-shadow: 0 0 0 2px var(--ink); }
+  .strip b.group { box-shadow: 0 0 0 2px var(--pending); }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 8vw; gap: 28px; }
+  .chapter { color: var(--dim); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .current { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 4.4vw, 56px); line-height: 1.32; }
+  .current p { margin: 0 0 .5em; }
+  .current .bid { display: block; font-family: ui-monospace, monospace; font-size: 13px; color: var(--dim); }
+  .next { font-family: Georgia, serif; font-size: clamp(18px, 2vw, 24px); color: var(--dim); line-height: 1.4; }
+  .next::before { content: "Next  "; font-family: system-ui; font-size: 12px; letter-spacing: .1em; }
+  .status { display: flex; align-items: center; gap: 12px; min-height: 28px; color: var(--dim); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rule); }
+  .dot.rec { background: var(--rec); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .notes { min-height: 64px; font-size: 20px; line-height: 1.5; }
+  .notes div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notes .err { color: var(--rec); }
+  .notes .coach { color: var(--pending); }
+  footer { padding: 10px 24px; border-top: 1px solid var(--rule); color: var(--dim); font-size: 13px; display: flex; gap: 18px; flex-wrap: wrap; }
+  kbd { font-family: ui-monospace, monospace; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; color: var(--ink); }
+  @media (max-width: 640px) { main { padding: 16px; } header, .strip, footer { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="ep" id="ep">…</span>
+  <span class="pos" id="pos"></span>
+  <span class="mode" id="mode">Single beat</span>
+  <span class="pos" id="avg"></span>
+  <div class="meter" title="Mic level"><i id="lvl"></i></div>
+</header>
+<div class="strip" id="strip"></div>
+<main>
+  <div class="chapter" id="chapter"></div>
+  <div class="current" id="current"></div>
+  <div class="next" id="next"></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">Press Space to record.</span></div>
+  <div class="notes" id="notes"></div>
+</main>
+<footer>
+  <span><kbd>Space</kbd> record / stop</span>
+  <span><kbd>R</kbd> retake</span>
+  <span><kbd>P</kbd> play back</span>
+  <span><kbd>Enter</kbd> keep &amp; next</span>
+  <span><kbd>←</kbd><kbd>→</kbd> move</span>
+  <span><kbd>M</kbd> paragraph mode (3 / 4 beats)</span>
+  <span id="coachkey"><kbd>N</kbd> AI coach (paid Gemini call)</span>
+</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null, idx = 0, group = 1, rec = null, chunks = [], stream = null, busy = false, audio = null, t0 = 0, timer = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({ error: "HTTP " + r.status }));
+  if (!r.ok || j.error) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+async function load(keepIdx) {
+  S = await api("/api/state");
+  if (!keepIdx) {
+    const first = S.beats.findIndex((b) => b.status !== "kept");
+    idx = first < 0 ? 0 : first;
+  }
+  if (!S.coach) $("coachkey").style.display = "none";
+  render();
+}
+function beatsInGroup() { return S.beats.slice(idx, Math.min(S.beats.length, idx + group)); }
+function esc(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function render() {
+  const g = beatsInGroup(), b = g[0];
+  $("ep").textContent = S.episode;
+  const kept = S.beats.filter((x) => x.status === "kept").length;
+  $("pos").textContent = `beat ${idx + 1}/${S.beats.length} · ${kept} kept`;
+  $("avg").textContent = S.avg_wpm ? `your avg ${Math.round(S.avg_wpm)} wpm` : "";
+  $("mode").textContent = group === 1 ? "Single beat" : `Paragraph × ${group}`;
+  $("mode").classList.toggle("on", group > 1);
+  $("chapter").textContent = b.chapter || "";
+  $("current").innerHTML = g.map((x) => `<p><span class="bid">${esc(x.id)}${x.status === "stale" ? " · script changed, re-record" : x.status === "kept" ? " · kept" : ""}${x.pending ? " · take waiting (Enter keeps)" : ""}</span>${esc(x.text)}</p>`).join("");
+  const nx = S.beats[idx + g.length];
+  $("next").textContent = nx ? nx.text : "End of episode.";
+  $("strip").innerHTML = S.beats.map((x, i) => {
+    const c = [x.status === "kept" ? "kept" : x.status === "stale" ? "stale" : "", x.pending ? "pending" : "",
+      i === idx ? "cur" : (i > idx && i < idx + group ? "group" : "")].join(" ");
+    return `<b class="${c}" data-i="${i}" title="${esc(x.id)}"></b>`;
+  }).join("");
+}
+$("strip").addEventListener("click", (e) => { const i = e.target.dataset.i; if (i !== undefined && !rec) { idx = +i; clearNotes(); render(); } });
+
+function setNotes(lines, cls) { $("notes").innerHTML = lines.map((l) => `<div class="${cls || ""}">${esc(l)}</div>`).join(""); }
+function clearNotes() { $("notes").innerHTML = ""; }
+function status(t, recording) { $("stat").textContent = t; $("dot").classList.toggle("rec", !!recording); }
+
+async function ensureMic() {
+  if (stream) return;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  const ctx = new AudioContext(), an = ctx.createAnalyser();
+  an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  (function tick() {
+    an.getFloatTimeDomainData(buf);
+    let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v));
+    const db = 20 * Math.log10(peak + 1e-9), pct = Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+    $("lvl").style.width = pct + "%"; $("lvl").classList.toggle("hot", db > -1);
+    requestAnimationFrame(tick);
+  })();
+}
+async function startRec() {
+  if (busy) return;
+  try { await ensureMic(); } catch (e) { setNotes(["Microphone blocked: " + e.message], "err"); return; }
+  stopPlay(); clearNotes(); chunks = [];
+  const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+  rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 256000 } : {});
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = upload;
+  rec.start(); t0 = Date.now();
+  timer = setInterval(() => status(`Recording… ${((Date.now() - t0) / 1000).toFixed(1)}s  (Space to stop)`, true), 100);
+}
+function stopRec() { if (rec && rec.state === "recording") { clearInterval(timer); rec.stop(); } }
+async function upload() {
+  const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" }); rec = null;
+  busy = true; status("Analysing take…");
+  const g = beatsInGroup();
+  try {
+    if (g.length > 1) {
+      const r = await api(`/api/paragraph?beats=${g.map((b) => b.id).join(",")}`, { method: "POST", body: blob });
+      setNotes(r.takes.flatMap((t) => [`${t.beat}: ${t.notes.join(" · ")}`]).slice(0, 4));
+    } else {
+      const r = await api(`/api/take?beat=${g[0].id}`, { method: "POST", body: blob });
+      setNotes(r.notes);
+    }
+    status("Enter keeps · R retakes · P plays back");
+    await load(true);
+  } catch (e) { setNotes([e.message], "err"); status("Take not saved."); }
+  busy = false;
+}
+function stopPlay() { if (audio) { audio.pause(); audio = null; } }
+function play() {
+  stopPlay();
+  const b = beatsInGroup()[0];
+  const which = b.pending ? "pending" : "kept";
+  if (!b.pending && b.status === "missing") { status("Nothing recorded for this beat yet."); return; }
+  const list = beatsInGroup().filter((x) => (which === "pending" ? x.pending : x.status !== "missing"));
+  let k = 0;
+  const next = () => {
+    if (k >= list.length) { status(""); return; }
+    audio = new Audio(`/audio?beat=${list[k].id}&which=${which}&t=${Date.now()}`);
+    status(`Playing ${which} take ${list[k].id}`); k++;
+    audio.onended = next; audio.play();
+  };
+  next();
+}
+async function keep() {
+  const ids = beatsInGroup().filter((b) => b.pending).map((b) => b.id);
+  if (!ids.length) { move(group); return; }
+  try { S = await api(`/api/keep?beats=${ids.join(",")}`, { method: "POST" }); } catch (e) { setNotes([e.message], "err"); return; }
+  move(group);
+}
+async function retake() {
+  const ids = beatsInGroup().filter((b) => b.pending).map((b) => b.id);
+  if (ids.length) await api(`/api/discard?beats=${ids.join(",")}`, { method: "POST" }).catch(() => {});
+  await load(true); startRec();
+}
+async function coach() {
+  if (!S.coach || busy) return;
+  const b = beatsInGroup()[0];
+  busy = true; status("Asking the coach (paid Gemini call)…");
+  try { const r = await api(`/api/coach?beat=${b.id}`, { method: "POST" }); setNotes(r.notes, "coach"); status(""); }
+  catch (e) { setNotes([e.message], "err"); status(""); }
+  busy = false;
+}
+function move(d) { stopPlay(); idx = Math.max(0, Math.min(S.beats.length - 1, idx + d)); clearNotes(); status("Press Space to record."); render(); }
+
+document.addEventListener("keydown", (e) => {
+  if (!S || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === " ") { e.preventDefault(); rec ? stopRec() : startRec(); return; }
+  if (rec) return;  // only Space works while recording
+  if (busy) return;
+  if (k === "r" || k === "R") retake();
+  else if (k === "p" || k === "P") play();
+  else if (k === "Enter") { e.preventDefault(); keep(); }
+  else if (k === "ArrowRight") move(group);
+  else if (k === "ArrowLeft") move(-group);
+  else if (k === "n" || k === "N") coach();
+  else if (k === "m" || k === "M") { group = group === 1 ? 3 : group === 3 ? 4 : 1; render(); }
+});
+load(false).catch((e) => setNotes([e.message], "err"));
+</script>
+</body>
+</html>
