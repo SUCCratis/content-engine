@@ -399,10 +399,10 @@ Then in 2024, carriers raised personal auto rates another 12.8 percent.
 ## Beat: b34_april_2024_peak | shot=editorial_clipping | act=act2 | pause=400ms | duration=6s
 Chapter: Chapter 3 — The Litigation Multiplier
 Headline: Annualized Spikes Hit 22.6% in April 2024
-Source: Captive.com
-SourceURL: https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion
-DatasetOrDate: April 2024
-VisualDirection: Tactile print clipping from Captive.com mounted on `#EAE4D7` archival paper over `#F4F1EA` background, circling the `22.6%` April 2024 annualized rate spike in crimson `#C62E24` ink with `#1A1918` IBM Plex Mono date stamps.
+Source: U.S. Bureau of Labor Statistics (BLS)
+SourceURL: https://data.bls.gov/timeseries/CUUR0000SETE
+DatasetOrDate: CPI-U motor vehicle insurance, 12-month change, April 2024 (not seasonally adjusted)
+VisualDirection: Tactile print clipping of the BLS motor vehicle insurance CPI mounted on `#EAE4D7` archival paper over `#F4F1EA` background, circling the `22.6%` April 2024 annualized rate spike in crimson `#C62E24` ink with `#1A1918` IBM Plex Mono date stamps.
 
 By April 2024, annualized spikes hit a record 22.6 percent.
 

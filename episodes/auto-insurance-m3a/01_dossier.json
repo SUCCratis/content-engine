@@ -55,13 +55,13 @@
     },
     {
       "id": "fact_2",
-      "claim": "Record-setting annualized spikes hit in April 2024.",
+      "claim": "Motor vehicle insurance CPI rose 22.6% over 12 months to April 2024, the peak of the surge.",
       "value": "22.6",
       "unit": "percent",
-      "source_name": "Captive.com",
-      "source_url": "https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion",
-      "dataset_or_date": "April 2024",
-      "verified_by_code": false
+      "source_name": "U.S. Bureau of Labor Statistics (BLS)",
+      "source_url": "https://data.bls.gov/timeseries/CUUR0000SETE",
+      "dataset_or_date": "CPI-U motor vehicle insurance, 12-month change, April 2024 (not seasonally adjusted)",
+      "verified_by_code": true
     },
     {
       "id": "fact_3",
