@@ -45,6 +45,9 @@ class EngineSettings:
     elevenlabs_s2s_voice_id: str = ""
     elevenlabs_s2s_model: str = "eleven_multilingual_sts_v2"
     elevenlabs_s2s_remove_noise: bool = False
+    # Post-render AI frame review: off | ollama:<model> | gemini[:<model>] (see engine/qa/frame_review.py).
+    qa_review: str = "off"
+    ollama_host: str = "http://127.0.0.1:11434"
     fps: int = 30
 
     @classmethod
@@ -105,6 +108,8 @@ class EngineSettings:
             ),
             s2s_provider=os.getenv("S2S_PROVIDER", "").strip().lower(),
             elevenlabs_s2s_voice_id=os.getenv("ELEVENLABS_S2S_VOICE_ID", "").strip(),
+            qa_review=os.getenv("QA_REVIEW", "off").strip(),
+            ollama_host=os.getenv("OLLAMA_HOST_URL", "http://127.0.0.1:11434").strip(),
             elevenlabs_s2s_model=os.getenv(
                 "ELEVENLABS_S2S_MODEL", "eleven_multilingual_sts_v2"
             ).strip(),

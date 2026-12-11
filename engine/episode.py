@@ -574,6 +574,16 @@ def run_episode_stages(
             write_task_sheet_md(sb, ep_dir)
             result_artifacts["final_mp4"] = final_mp4
             console.print(f"    Rendered final MP4: [bold green]{final_mp4}[/bold green]")
+            # Post-render QA never blocks the render; it writes 06_qa_report.md for review.
+            from engine.qa.runner import run_post_render_qa
+
+            qa_report, qa_path = run_post_render_qa(settings, ep_dir)
+            fails = sum(f.severity == "fail" for f in qa_report.findings)
+            console.print(
+                f"    QA: {'[red]' + str(fails) + ' fail[/red]' if fails else '[green]pass[/green]'}, "
+                f"{len(qa_report.findings) - fails} warn -> [cyan]{qa_path.name}[/cyan]"
+            )
+            result_artifacts["qa_report"] = qa_path
 
         _mark_stage_done(ep_dir, stage)
 

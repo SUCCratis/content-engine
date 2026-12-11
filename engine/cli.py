@@ -199,6 +199,22 @@ def cmd_status(settings: EngineSettings, episode_dir: Path, open_file: bool = Fa
     return 0
 
 
+def cmd_qa(settings: EngineSettings, episode_dir: Path, review: str | None) -> int:
+    from engine.qa.runner import run_post_render_qa
+
+    ep_dir = episode_dir if episode_dir.is_absolute() else (settings.root_dir / episode_dir).resolve()
+    report, path = run_post_render_qa(settings, ep_dir, reviewer=review, log=lambda m: console.print(f"  {m}"))
+    print_qa_summary(report, path)
+    return 1 if report.failed else 0
+
+
+def print_qa_summary(report, path: Path) -> None:
+    fails = sum(f.severity == "fail" for f in report.findings)
+    warns = len(report.findings) - fails
+    state = "[bold red]FAIL[/bold red]" if fails else "[bold green]PASS[/bold green]"
+    console.print(f"QA {state}: {fails} fail, {warns} warn -> [cyan]{path}[/cyan]")
+
+
 def _parse_chapter_arg(value: str) -> int | None:
     """Parse --chapter: 'all' -> None, positive integer string -> int."""
     clean = value.strip().lower()
@@ -271,6 +287,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--port", type=int, default=8765, help="Local port (next free one is used if busy)")
     p_rec.add_argument("--no-open", action="store_true", help="Do not open the browser")
 
+    p_qa = sub.add_parser("qa", help="Check the finished render for repeats, crops and mismatched frames")
+    p_qa.add_argument("episode_dir", help="Path to episodes/<slug>")
+    p_qa.add_argument(
+        "--review",
+        default=None,
+        help="AI frame review: off | ollama:<model> | gemini[:<model>] (default: QA_REVIEW in .env, else off)",
+    )
+
     p_demo = sub.add_parser("demo", help="Run reproducible ~60s housing demo")
     p_demo.add_argument("--channel", default="macro_signal")
     p_demo.add_argument("--no-render", action="store_true")
@@ -318,6 +342,8 @@ def main(argv: list[str] | None = None) -> int:
         from engine.studio.server import serve
 
         return serve(settings, Path(args.episode_dir), port=args.port, open_browser=not args.no_open)
+    if args.command == "qa":
+        return cmd_qa(settings, Path(args.episode_dir), args.review)
     if args.command == "demo":
         return _run_demo(settings, args.channel, args.no_render)
     return 1
