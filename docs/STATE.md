@@ -17,7 +17,7 @@ Engine rebuild after an external critic review of episode 1 (6:57 cut). Phase 1 
 ## Broken / Open Issues
 - Episode 1's `03_script.md` has no `Data:` lines, so it now fails validate-script by design; it needs the phase-4 rewrite.
 - Shared code still has domain-specific bits: the BLS-attribution term list in `linter.validate_provenance`.
-- Recording studio (side session, branch `claude/recording-studio-a8c14e`, WIP `0529976`, not merged): back end done (speech-to-speech converter, `AUDIO_PROVIDER=recorded`, takes, delivery notes); page, `engine record`, coaching, docs not built.
+- Recording studio merged into main (`ca38452`; see `docs/recording-studio.md`): `engine record` teleprompter page, takes, delivery notes, Gemini coach, `AUDIO_PROVIDER=recorded` + `S2S_PROVIDER`. Teleprompter reader skips `Data:` lines. Not yet tried: real mic, coach, real ElevenLabs output. 55 tests pass, tsc clean.
 - `align` extra pins `onnxruntime<1.24` on Python 3.10 (no cp310 wheels after that).
 - Grounded dossier facts (`verified_by_code: false`) are never checked against the page they cite; that is how the b34 error got through. 4 of 9 facts in this episode are still unchecked.
 - Critic's 4 POLISH items (b01, b08, b09/b10, b43) left as is by user choice.
@@ -35,7 +35,7 @@ Engine rebuild after an external critic review of episode 1 (6:57 cut). Phase 1 
 2. Post-render QA: deterministic checks (duplicate visuals, clipping text cut off, component runs), then optional model keyframe review.
 3. Variation: per-channel visual grammar in channel YAML, per-episode seed, writer plans 3–5 custom scenes.
 4. Rebuild episode 1: rewrite script with `Data:` lines, tighten (cut 4:43 repeat, ~30 s ending, clichés), re-crop clippings (cut-off text; b-clips at 4:16, 1:16, 6:12 contradict narration).
-5. Finish recording studio; 6. user records, speech-to-speech, final render.
+5. Recording studio done (try it with a real mic); 6. user records, speech-to-speech, final render.
 
 ## Next Concrete Task
 Phase 2: post-render QA gate.

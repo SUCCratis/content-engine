@@ -237,3 +237,22 @@ def test_studio_take_keep_flow(tmp_path: Path) -> None:
     assert studio.state()["beats"][0]["status"] == "kept"
     with pytest.raises(KeyError):
         studio.take("../x", b"")
+
+
+def test_script_reader_skips_metadata_lines() -> None:
+    from engine.studio.script_source import parse_script_beats
+
+    text = (
+        "## Beat: b01 (duration=7s)\n"
+        "Chapter: Opening\n"
+        "Headline: Prices climb\n"
+        "Data: stat:fact_1\n"
+        "VisualDirection: big number\n"
+        "[CUE 0.5s highlight]\n"
+        "Prices rose fast this year.\n"
+    )
+    beats = parse_script_beats(text)
+    assert len(beats) == 1
+    assert beats[0].narration == "Prices rose fast this year."
+    assert beats[0].chapter == "Opening"
+    assert beats[0].target_seconds == 7.0
