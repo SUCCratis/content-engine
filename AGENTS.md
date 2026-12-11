@@ -22,8 +22,10 @@ engine/
   router/              # Semantic channel classifier & Emergent Trend Incubator
   research/            # Live FRED CSV + BLS Public API v1 + World Bank, Vertex redirect resolution, nice() ticks, verifier
   narrative/           # Spoken-first compiler, 03_script.md IO, Critic, hard Linter, 04_asset_briefs.md, YOUR_TASKS.md
-  audio/               # TTS providers (Gemini TTS, Edge-TTS, ElevenLabs, local file), SHA-256 beat cache,
+  audio/               # TTS providers (Gemini TTS, Edge-TTS, ElevenLabs, local file, recorded takes), SHA-256 beat cache,
+                       #   s2s.py (swappable speech-to-speech: ElevenLabs Voice Changer, take-hash cache),
                        #   word_aligner.py (faster-whisper word timings + off-script tail trim), Cue Aligner, SFX & music bed
+  studio/              # `record` command: teleprompter recorder, per-take delivery notes, paragraph split, Gemini coach
   packaging/           # Remotion render bridge (progress bar, pre-render lock check), preview gate, episode_assets staging
 renderer/              # Remotion 4 (React + TypeScript) Print Editorial 16:9 renderer (zero global slide chrome)
   src/chartUtils.ts    # Wilkinson/D3 nice() axis ticks & per-beat source attribution formatter
@@ -33,6 +35,7 @@ renderer/              # Remotion 4 (React + TypeScript) Print Editorial 16:9 re
 episodes/<slug>/       # Staged folders (01_dossier .. 03_script .. 03_critic_report.md .. YOUR_TASKS.md .. assets/ .. previews/ .. final/)
 tests/                 # Pytest suite (unit + regression tests, zero live LLM/TTS calls)
 docs/STATE.md          # Overwrite-only project status snapshot (<60 lines)
+docs/recording-studio.md  # Recording your own narration, delivery notes, speech-to-speech setup
 docs/audio-gemini-tts.md  # Why the Gemini TTS cleanup, alignment & caching code exists — read before touching engine/audio/
 ```
 
@@ -46,6 +49,7 @@ docs/audio-gemini-tts.md  # Why the Gemini TTS cleanup, alignment & caching code
 - **Producer task checklist:** `uv run python -m engine status episodes/<slug>` (pass `--open` to launch `YOUR_TASKS.md`)
 - **Re-render after new assets (reuses narration, zero LLM/TTS calls):** `uv run python -m engine run episodes/<slug> --from previews --to render --demo-llm --no-open`
 - **Re-voice + render (only after a script, voice, or provider change):** `uv run python -m engine run episodes/<slug> --from audio --to render --demo-llm --no-open`
+- **Record narration yourself (teleprompter, localhost page):** `uv run python -m engine record episodes/<slug>` (`--port 8765`, `--no-open`); then set `AUDIO_PROVIDER=recorded` + `S2S_PROVIDER=elevenlabs|none` in `.env` and re-voice with `--from audio`. See `docs/recording-studio.md`.
 - **Before any render:** quit any video player showing `final/video_16x9.mp4` (MPC-BE: quit the app, not just the tab); the run stops early if the file is locked.
 
 ## Tools & Plugins

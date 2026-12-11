@@ -264,6 +264,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Continue past validate-script even if adversarial critic returns REVISE/SCRAP",
     )
 
+    p_rec = sub.add_parser(
+        "record", help="Open the teleprompter recorder to narrate an episode beat by beat"
+    )
+    p_rec.add_argument("episode_dir", help="Path to episodes/<slug>")
+    p_rec.add_argument("--port", type=int, default=8765, help="Local port (next free one is used if busy)")
+    p_rec.add_argument("--no-open", action="store_true", help="Do not open the browser")
+
     p_demo = sub.add_parser("demo", help="Run reproducible ~60s housing demo")
     p_demo.add_argument("--channel", default="macro_signal")
     p_demo.add_argument("--no-render", action="store_true")
@@ -307,6 +314,10 @@ def main(argv: list[str] | None = None) -> int:
             ignore_critic=args.ignore_critic,
         )
         return 0
+    if args.command == "record":
+        from engine.studio.server import serve
+
+        return serve(settings, Path(args.episode_dir), port=args.port, open_browser=not args.no_open)
     if args.command == "demo":
         return _run_demo(settings, args.channel, args.no_render)
     return 1

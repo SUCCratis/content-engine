@@ -37,6 +37,14 @@ class EngineSettings:
     word_aligner: str = "auto"
     whisper_model: str = "base.en"
     whisper_device: str = "cpu"
+    # Recording studio: role for on-demand delivery coaching (audio-capable Gemini model).
+    llm_coach_model: str = "gemini-3.5-flash-lite"
+    # Speech-to-speech for AUDIO_PROVIDER=recorded: elevenlabs | none (your own voice). Required there.
+    s2s_provider: str = ""
+    # Empty means the channel YAML's audio.elevenlabs_voice_id (a stock/designed voice you have rights to).
+    elevenlabs_s2s_voice_id: str = ""
+    elevenlabs_s2s_model: str = "eleven_multilingual_sts_v2"
+    elevenlabs_s2s_remove_noise: bool = False
     fps: int = 30
 
     @classmethod
@@ -90,4 +98,18 @@ class EngineSettings:
             word_aligner=os.getenv("WORD_ALIGNER", "auto").strip().lower(),
             whisper_model=os.getenv("WHISPER_MODEL", "base.en").strip(),
             whisper_device=os.getenv("WHISPER_DEVICE", "cpu").strip().lower(),
+            # Coaching defaults to the fast tier; override with LLM_COACH_MODEL.
+            llm_coach_model=(
+                os.getenv("LLM_COACH_MODEL", "").strip()
+                or os.getenv("LLM_FAST_MODEL", "gemini-3.5-flash-lite").strip()
+            ),
+            s2s_provider=os.getenv("S2S_PROVIDER", "").strip().lower(),
+            elevenlabs_s2s_voice_id=os.getenv("ELEVENLABS_S2S_VOICE_ID", "").strip(),
+            elevenlabs_s2s_model=os.getenv(
+                "ELEVENLABS_S2S_MODEL", "eleven_multilingual_sts_v2"
+            ).strip(),
+            elevenlabs_s2s_remove_noise=os.getenv("ELEVENLABS_S2S_REMOVE_NOISE", "")
+            .strip()
+            .lower()
+            in {"1", "true", "yes", "on"},
         )

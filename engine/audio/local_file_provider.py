@@ -23,6 +23,15 @@ class LocalFileAudioProvider(AudioProvider):
         self.source_path = Path(source_path)
         self._beat_index = 0
 
+    def _choose_clip(self) -> Path:
+        """The source clip for the current beat (subclasses map beats to clips differently)."""
+        if self.source_path.is_dir():
+            clips = sorted(
+                p for p in self.source_path.iterdir() if p.suffix.lower() in {".mp3", ".wav", ".m4a"}
+            )
+            return clips[min(self._beat_index - 1, len(clips) - 1)]
+        return self.source_path
+
     def synthesize_beat(
         self,
         text: str,
@@ -31,14 +40,7 @@ class LocalFileAudioProvider(AudioProvider):
     ) -> SynthesizedBeat:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         self._beat_index += 1
-
-        if self.source_path.is_dir():
-            clips = sorted(
-                p for p in self.source_path.iterdir() if p.suffix.lower() in {".mp3", ".wav", ".m4a"}
-            )
-            chosen = clips[min(self._beat_index - 1, len(clips) - 1)]
-        else:
-            chosen = self.source_path
+        chosen = self._choose_clip()
 
         if chosen.suffix.lower() == ".mp3":
             shutil.copy2(chosen, output_path)

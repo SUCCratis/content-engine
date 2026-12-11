@@ -94,6 +94,16 @@ class AudioProvider(ABC):
                 return words, "aligned", duration_ms
         return proportional_word_timings(text, duration_ms), "proportional", duration_ms
 
+    def prepare(self, storyboard: Any, work_dir: Path) -> None:
+        """Called once before an episode's beats are voiced. Default: nothing to do."""
+
+    def bind_beat(self, beat_id: str, work_dir: Path) -> None:
+        """Called before each beat is voiced (cached or not). Default: nothing to do."""
+
+    def cache_token(self) -> str:
+        """Extra beat-cache key input for the bound beat (e.g. the recorded take's hash). Default: none."""
+        return ""
+
     @abstractmethod
     def synthesize_beat(
         self,
@@ -173,6 +183,17 @@ def get_audio_provider(settings: EngineSettings) -> AudioProvider:
         )
         provider.word_aligner = get_word_aligner(settings)
         return provider
+    if kind == "recorded":
+        from engine.audio.recorded_provider import RecordedTakesProvider
+        from engine.audio.s2s import S2SConfigError, check_s2s_settings
+
+        try:
+            check_s2s_settings(settings)  # missing S2S_PROVIDER or key fails before any work starts
+        except S2SConfigError as exc:
+            raise AudioProviderConfigError(str(exc)) from exc
+        provider = RecordedTakesProvider(settings=settings)
+        provider.word_aligner = get_word_aligner(settings)
+        return provider
     if kind == "local_file":
         provider = LocalFileAudioProvider(
             source_path=Path(_require(settings.local_audio_path, "LOCAL_AUDIO_PATH"))
@@ -180,5 +201,5 @@ def get_audio_provider(settings: EngineSettings) -> AudioProvider:
         provider.word_aligner = get_word_aligner(settings)
         return provider
     raise AudioProviderConfigError(
-        f"Unknown AUDIO_PROVIDER={kind!r}. Use edge_tts | elevenlabs | gemini_tts | local_file."
+        f"Unknown AUDIO_PROVIDER={kind!r}. Use edge_tts | elevenlabs | gemini_tts | local_file | recorded."
     )

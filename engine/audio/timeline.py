@@ -19,7 +19,9 @@ from engine.models import Beat, ChannelAudio, Storyboard, WordTiming
 ALIGN_VERSION = 2
 
 
-def _beat_cache_key(provider_name: str, channel_audio: ChannelAudio, text: str) -> str:
+def _beat_cache_key(
+    provider_name: str, channel_audio: ChannelAudio, text: str, extra: str = ""
+) -> str:
     if provider_name == "elevenlabs":
         voice = channel_audio.elevenlabs_voice_id
     elif provider_name == "gemini_tts":
@@ -28,6 +30,9 @@ def _beat_cache_key(provider_name: str, channel_audio: ChannelAudio, text: str) 
     else:
         voice = channel_audio.edge_voice
     raw = f"{provider_name}|{voice}|{channel_audio.rate}|{text.strip()}"
+    if extra:
+        # Recorded takes: the take's hash + converter, so a re-recorded beat is re-voiced.
+        raw += f"|{extra}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
@@ -40,7 +45,7 @@ def synthesize_beat_cached(
 ) -> SynthesizedBeat:
     """Synthesize a beat with SHA-256 disk caching so unchanged scripts never re-spend TTS credits."""
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = _beat_cache_key(provider.name, channel_audio, text)
+    key = _beat_cache_key(provider.name, channel_audio, text, provider.cache_token())
     cached_mp3 = cache_dir / f"{key}.mp3"
     cached_meta = cache_dir / f"{key}.words.json"
 
@@ -223,7 +228,9 @@ def build_audio_and_timeline(
     synth_results: list[SynthesizedBeat] = []
     full_parts: list[Path] = []
 
+    provider.prepare(storyboard, work_dir)
     for idx, beat in enumerate(storyboard.beats):
+        provider.bind_beat(beat.id, work_dir)
         beat_mp3 = beats_dir / f"beat_{idx + 1:02d}_{beat.id}.mp3"
         synth = synthesize_beat_cached(
             provider=provider,
