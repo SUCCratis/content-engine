@@ -63,6 +63,8 @@ class AudioProvider(ABC):
     """Abstract voice synthesis / alignment provider."""
 
     name: str = "base"
+    # True for providers that speak any text (TTS); False for ones that play per-beat recordings.
+    voices_text: bool = True
     # Set by get_audio_provider for providers whose TTS returns no word timestamps.
     word_aligner: Any = None
 

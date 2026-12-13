@@ -140,6 +140,6 @@ def review_frames(
         elif v.match == "partial":
             findings.append(Finding("frame_partial", "warn", f"frame only loosely fits: {v.reason}", b.id, t))
         if v.text_cut_off:
-            findings.append(Finding("frame_text_cut_off", "warn", f"text looks cropped: {v.reason}", b.id, t))
+            findings.append(Finding("frame_text_cut_off", "fail", f"text looks cropped: {v.reason}", b.id, t))
     return findings, f"{kind}:{model}"
 

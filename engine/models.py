@@ -84,6 +84,10 @@ class ChannelAudio(BaseModel):
     music_pause_volume: float = 0.16
     sfx_intensity: float = 0.15
     cue_lead_ms: int = -150
+    # "beat": one take per beat (cached per beat). "passage": consecutive beats of a chapter voiced as one
+    # take of up to passage_max_chars, so intonation runs across sentences; switching re-voices everything.
+    voice_by: Literal["beat", "passage"] = "beat"
+    passage_max_chars: int = 600
 
 
 class ChannelRouting(BaseModel):
@@ -93,6 +97,33 @@ class ChannelRouting(BaseModel):
     similarity_threshold: float = 0.22
     anchor_topics: list[str] = Field(default_factory=list)
     blocked_topics: list[str] = Field(default_factory=list)
+
+
+class ChannelVisualGrammar(BaseModel):
+    """How a channel's episodes are allowed to look, beat to beat (fed to the writer, checked by the linter)."""
+
+    heroes_per_chapter: str = "1-3"  # illustration / Blender / custom-scene beats per chapter
+    custom_scenes_per_episode: str = "2-4"  # bespoke animated diagrams the writer plans (CustomComponent)
+    max_shot_share: float = 0.45  # no shot type may fill more than this share of the beats
+    illustration_style: str = ""  # image-model style line for `engine art`; empty = from the theme preset
+
+
+class ChannelViewerReview(BaseModel):
+    """Who the `engine watch` reviewer role-plays, and which channels set the bar."""
+
+    niche: str = "general-interest"
+    reference_channels: list[str] = Field(default_factory=list)
+
+
+class ChannelBookends(BaseModel):
+    """Intro sting, end card and runtime floor. Music only: neither adds narration (no TTS spend)."""
+
+    intro_seconds: float = 0.0  # title sting; 0 = none
+    # hook: after the beats marked act=hook; first_chapter: after the whole cold open; start: before everything
+    intro_after: Literal["hook", "first_chapter", "start"] = "hook"
+    outro_seconds: float = 0.0  # end card; YouTube end-screen elements need 5-20 s of it; 0 = none
+    outro_line: str = ""  # small line on the end card (e.g. where the sources are)
+    min_runtime_seconds: float = 0.0  # runtime floor checked at the audio stage and by post-render QA; 0 = none
 
 
 class ChannelProfile(BaseModel):
@@ -107,6 +138,9 @@ class ChannelProfile(BaseModel):
     routing: ChannelRouting
     theme: ChannelTheme = Field(default_factory=ChannelTheme)
     audio: ChannelAudio = Field(default_factory=ChannelAudio)
+    viewer_review: ChannelViewerReview = Field(default_factory=ChannelViewerReview)
+    visual_grammar: ChannelVisualGrammar = Field(default_factory=ChannelVisualGrammar)
+    bookends: ChannelBookends = Field(default_factory=ChannelBookends)
 
 
 class RawSignal(BaseModel):
@@ -319,6 +353,8 @@ class Beat(BaseModel):
     data_ref: str = ""
     # Narration voice override: "" (channel default), "key" (the channel's key-beat model), or a model id.
     voice: str = ""
+    # "hold": no new picture for this line; the previous beat's picture stays on screen through it.
+    visual: str = ""
     target_seconds: float = 6.0
     data_payload: dict[str, Any] = Field(default_factory=dict)
     cues: list[CueSpec] = Field(default_factory=list)
@@ -399,6 +435,12 @@ class Storyboard(BaseModel):
     total_frames: int = 0
     audio_file: str = ""
     speech_intervals: list[tuple[int, int]] = Field(default_factory=list)
+    # Set by the audio stage from the channel's bookends: frames held for the intro sting and end card
+    # (silence in the narration, music only). intro_frames / outro_frames == 0 means none.
+    intro_start_frame: int = 0
+    intro_frames: int = 0
+    outro_start_frame: int = 0
+    outro_frames: int = 0
     thumbnail_spec: ThumbnailSpec
     beats: list[Beat]
     critic_report: CriticReport | None = None

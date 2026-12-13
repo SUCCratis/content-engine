@@ -1,84 +1,74 @@
 {
-  "episode_title": "Why US Auto Insurance Surged 52.6% (And Why It Won't Drop)",
+  "episode_title": "Why Your Car Insurance Surged 52.6% (Even If You Never Crashed)",
   "writer_model_used": "gemini-4-neon",
   "chapters": [
     {
       "chapter_num": 1,
-      "title": "The 52.6% Divergence",
+      "title": "The Safe-Driver Contradiction",
       "target_seconds": 45,
-      "key_question": "Why did US auto insurance premiums climb 52.6% from 2019 to 2026 even as broader consumer inflation cooled?",
+      "key_question": "Why did U.S. motor vehicle insurance prices climb 52.6% since 2019\u2014a 6.2% annual compound rate outpacing broader inflation\u2014even for drivers with spotless records?",
       "mechanisms_covered": [
-        "Motor Vehicle Insurance CPI 52.6% surge (6.2% annual compound rate)",
-        "Divergence from broader headline consumer inflation",
-        "Fast preview of total-loss repair complexity, social inflation, and commercial underwriting distress"
+        "Macro divergence between Motor Vehicle Insurance CPI (52.6% since 2019) and general consumer inflation, pivoting immediately into repair complexity within 15 seconds with no redundant title card"
       ]
     },
     {
       "chapter_num": 2,
-      "title": "Engineered to Total",
-      "target_seconds": 95,
-      "key_question": "How did modern vehicle materials and repair complexity push total loss frequency to record highs?",
+      "title": "Built to Be Written Off",
+      "target_seconds": 125,
+      "key_question": "Why are minor collisions now pushing vehicle total loss frequency to record highs across the U.S. fleet?",
       "mechanisms_covered": [
-        "Total Loss Frequency Peak (CCC Intelligent Solutions)",
-        "Aluminum body panels and specialized structural bonding agents",
-        "Repair cost inflation crossing insurer total-loss thresholds"
+        "Total Loss Frequency Peak (CCC Intelligent Solutions): aluminum panels, specialized bonding agents, and embedded repair complexities turning routine fender-benders into structural write-offs"
       ]
     },
     {
       "chapter_num": 3,
-      "title": "The Litigation Multiplier",
-      "target_seconds": 95,
-      "key_question": "How are litigation trends and third-party litigation funding injecting billions in excess losses into auto claims?",
+      "title": "The Courtroom Multiplier",
+      "target_seconds": 125,
+      "key_question": "How did third-party litigation funding and aggressive courtroom verdicts turn routine liability claims into billions in excess losses?",
       "mechanisms_covered": [
-        "Social Inflation and Excess Losses (Triple-I)",
-        "Third-party litigation funding and rising legal severity",
-        "Excess liability losses across US auto and general liability insurers"
+        "Social Inflation and Excess Losses (Triple-I): U.S. auto and general liability insurers absorbing billions in excess losses driven by litigation trends and third-party litigation funding"
       ]
     },
     {
       "chapter_num": 4,
-      "title": "The Commercial Contagion",
-      "target_seconds": 95,
-      "key_question": "Why are US commercial auto insurers still posting severe underwriting losses after years of rate hikes?",
+      "title": "The Commercial Capital Squeeze",
+      "target_seconds": 125,
+      "key_question": "How did years of severe underwriting losses in commercial auto reshape pricing discipline across the entire property and casualty sector?",
       "mechanisms_covered": [
-        "Commercial Auto Underwriting Losses (AM Best)",
-        "Structural distress across the US P&C insurance sector",
-        "Persistent underwriting deficits forcing sustained repricing"
+        "Commercial Auto Underwriting Losses (AM Best): severe underwriting losses and structural distress across U.S. commercial auto insurers tightening industry-wide capital and rate floors"
       ]
     },
     {
       "chapter_num": 5,
-      "title": "The New Structural Floor",
-      "target_seconds": 75,
-      "key_question": "Why will US auto insurance premiums remain structurally elevated even if vehicle prices stabilize?",
+      "title": "The Permanent Cost Floor",
+      "target_seconds": 30,
+      "key_question": "Why will auto insurance premiums stay structurally elevated even after broader consumer inflation cools?",
       "mechanisms_covered": [
-        "Compounding impact of physical repair complexity and legal inflation",
-        "Structural repricing floor for P&C underwriting solvency",
-        "Long-term implications for US household transportation costs"
+        "Single unified synthesis of the three locked-in cost floors\u2014repair complexity, legal costs, and insurer capital\u2014with no chapter-by-chapter recap and no repeated figures"
       ]
     }
   ],
   "thumbnail_concepts": [
     {
-      "concept_name": "The Paper Cutaway Bumper",
-      "focal_visual": "An archival ink (#1A1918) editorial cutaway illustration of a modern car front bumper on warm textured paper (#F4F1EA), featuring a minor crimson-circled (#C62E24) fender dent beside a bold crimson rubber stamp reading 'TOTALED' and subtle ochre (#B87314) drafting lines.",
-      "text_overlay": "TOTALED FOR THIS?",
-      "curiosity_gap": "Viewers wonder how a minor everyday fender dent can financially write off an entire car and force everyone's insurance premiums sharply higher.",
-      "why_it_works": "Uses a single uncluttered Economist-style print graphic on warm paper (#F4F1EA) to trigger immediate driver frustration without spoiling the answer, paying off inside the opening minute as the script introduces the 52.6% surge and record total-loss frequency."
-    },
-    {
-      "concept_name": "The Crimson Renewal Stamp",
-      "focal_visual": "A daylight studio editorial overhead photograph of a crisp ivory state rate-filing notice / auto renewal sheet on a warm newsprint surface (#EAE4D7) displaying crisp, legible verified BLS +52.6% (2019–2026) index figures, heavily over-stamped in crimson ink (#C62E24) next to a single brass car key and archival ink (#1A1918) fountain pen.",
+      "concept_name": "The Clean-Record Rate Shock",
+      "focal_visual": "Warm paper (#F4F1EA) print editorial studio photograph of a crisp auto insurance renewal bill clipped onto a cream dossier folder (#EAE4D7), stamped diagonally in crimson archival ink (#C62E24) with CLEAN RECORD while a charcoal ink (#1A1918) editorial pencil circles the steep renewal total.",
       "text_overlay": "RATES UP 52.6%",
-      "curiosity_gap": "Confronts viewers with an unmistakable, verified 52.6% rate shock that far outpaces everyday inflation, prompting them to click to learn what broke inside the insurance math.",
-      "why_it_works": "Pairs a grounded CPI percentage unambiguously with the noun 'RATES' in bold Newsreader serif typography on a warm paper (#F4F1EA) print layout, delivering a high-authority macro hook that pays off within the first 15 seconds."
+      "curiosity_gap": "If you never filed a claim and broader inflation cooled, why did auto insurance rates jump 52.6%?",
+      "why_it_works": "Pairs a relatable personal-finance shock with tactile WSJ/Economist print-editorial styling and an unambiguous, grounded percentage overlay that pays off inside the opening 15 seconds."
     },
     {
-      "concept_name": "The Gavel and the Fender",
-      "focal_visual": "A tactile FT-style print editorial collage on warm textured paper (#F4F1EA) showing a classic wooden courtroom gavel resting directly atop a crumpled silver aluminum car fender, framed by fine archival ink (#1A1918) hairline rules and a muted ochre (#B87314) paper clip.",
+      "concept_name": "The Scratched Bumper Write-Off",
+      "focal_visual": "Archival charcoal ink (#1A1918) technical cutaway illustration on warm textured newsprint (#F4F1EA) showing a modern sedan front bumper with a minor dent peeled back like a magazine fold-out to expose crimson-highlighted (#C62E24) sensors, aluminum structural rails, and bonding seams beneath a bold crimson TOTAL LOSS rubber stamp.",
+      "text_overlay": "TOTALED FOR THIS?",
+      "curiosity_gap": "How can a cosmetic-looking fender-bender force an insurer to declare a modern car a total loss?",
+      "why_it_works": "Turns hidden automotive repair complexity into an immediate visual puzzle using classic print-editorial drafting on warm paper, paying off right at the 15-second mark when Chapter 2 begins."
+    },
+    {
+      "concept_name": "The Weighted Cost Floor",
+      "focal_visual": "Tactile print-editorial illustration on warm paper (#F4F1EA) and newsprint card stock (#EAE4D7) depicting a fine charcoal ink (#1A1918) brass balance scale where a small illustrated sedan sits high on one side, outweighed on the other by a crimson-accented (#C62E24) judge gavel, ochre (#B87314) legal briefs, and a detached aluminum bumper.",
       "text_overlay": "THE HIDDEN BILL",
-      "curiosity_gap": "Juxtaposes a courtroom gavel with a damaged car fender, making viewers wonder how legal battles and litigation funding are silently inflating their monthly auto bill.",
-      "why_it_works": "Highlights the underreported social inflation mechanism through a striking, single-focus warm-paper editorial visual without relying on chart summaries, paying off cleanly during the opening minute's preview of the three structural cost drivers."
+      "curiosity_gap": "What unseen structural forces outside your own driving are permanently weighing down your insurance bill?",
+      "why_it_works": "Uses an iconic Economist-style editorial metaphor on warm paper with zero chart clutter, signaling a deep systemic breakdown that pays off immediately in the opening contradiction and repair transition."
     }
   ]
 }

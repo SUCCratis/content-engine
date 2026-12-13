@@ -131,11 +131,15 @@ def write_script_md(storyboard: Storyboard, out_path: Path) -> Path:
             lines.append(f"Data: {beat.data_ref}")
         if beat.voice:
             lines.append(f"Voice: {beat.voice}")
+        if beat.visual:
+            lines.append(f"Visual: {beat.visual}")
         if beat.visual_direction:
             lines.append(f"VisualDirection: {beat.visual_direction}")
         if beat.visual_component == VisualComponentType.CUSTOM_SCENE:
             lines.append(f"CustomComponent: {beat.data_payload.get('custom_component', '')}")
-        elif beat.visual_component == VisualComponentType.EDITORIAL_ARTIFACT and beat.data_payload.get("asset_file"):
+            if beat.data_payload.get("scene_brief"):
+                lines.append(f"SceneBrief: {beat.data_payload['scene_brief']}")
+        elif beat.data_payload.get("asset_file") and not str(beat.data_payload["asset_file"]).startswith("episode_assets/"):
             lines.append(f"AssetFile: {beat.data_payload.get('asset_file', '')}")
         lines.append("")
         lines.append(beat.narration.strip())
@@ -149,6 +153,18 @@ def write_script_md(storyboard: Storyboard, out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     return out_path
+
+
+def _short_headline(title: str, limit: int = 32) -> str:
+    """Upper-case title cut at a word boundary (never mid-number), without a dangling connector."""
+    words, out = title.upper().split(), []
+    for w in words:
+        if len(" ".join(out + [w])) > limit:
+            break
+        out.append(w)
+    while out and out[-1].strip("(,") in {"AND", "OR", "THE", "OF", "TO", "A", "WHY", "("}:
+        out.pop()
+    return " ".join(out).rstrip(" (,") or title.upper()[:limit]
 
 
 def parse_script_md_strict(
@@ -208,6 +224,8 @@ def parse_script_md_strict(
         payload = dict(base.data_payload) if base else {}
         if current_meta.get("custom_component"):
             payload["custom_component"] = current_meta["custom_component"]
+            if current_meta.get("scene_brief"):
+                payload["scene_brief"] = current_meta["scene_brief"]
             comp = VisualComponentType.CUSTOM_SCENE
         if current_meta.get("asset_file"):
             payload["asset_file"] = current_meta["asset_file"]
@@ -246,6 +264,7 @@ def parse_script_md_strict(
             visual_direction=current_meta.get("visual_direction") or (base.visual_direction if base else ""),
             data_ref=current_meta.get("data_ref", ""),
             voice=current_meta.get("voice", ""),
+            visual=current_meta.get("visual", "").strip().lower(),
             target_seconds=float(current_meta.get("duration", 6.0)),
             data_payload=payload,
             cues=dedup_cues,
@@ -292,7 +311,9 @@ def parse_script_md_strict(
             ("VisualDirection:", "visual_direction"),
             ("Data:", "data_ref"),
             ("Voice:", "voice"),
+            ("Visual:", "visual"),
             ("CustomComponent:", "custom_component"),
+            ("SceneBrief:", "scene_brief"),
             ("AssetFile:", "asset_file"),
         ):
             if line.startswith(prefix):
@@ -302,7 +323,7 @@ def parse_script_md_strict(
             m_cue = _CUE_LINE_RE.match(line)
             if m_cue:
                 sfx_raw = m_cue.group("sfx")
-                sfx_val = SfxCue.TICK
+                sfx_val = None  # no sound unless the script asks for one
                 if sfx_raw:
                     sfx_key = sfx_raw.lower()
                     if sfx_key in _SFX_ALIASES:
@@ -311,7 +332,7 @@ def parse_script_md_strict(
                         try:
                             sfx_val = SfxCue(sfx_key)
                         except ValueError:
-                            sfx_val = SfxCue.TICK
+                            sfx_val = None
                 cues.append(
                     CueSpec(
                         id=f"{current_meta['id']}_c{m_cue.group('stage')}",
@@ -342,9 +363,9 @@ def parse_script_md_strict(
     primary = facts.series[0] if facts.series else None
     vn = facts.verified_numbers
     thumb = existing.thumbnail_spec if existing else ThumbnailSpec(
-        headline=title.upper()[:30],
-        stat_badge=f"{vn.get('primary_pct', '+50%')} SURGE",
-        subtext="The hidden mechanism behind the bill",
+        headline=_short_headline(title),
+        stat_badge=str(vn.get("primary_pct", "")),
+        subtext="",
         source_line=f"Source: {primary.source_name}" if primary else "",
         chart_labels=primary.labels if primary else [],
         chart_values=primary.values if primary else [],

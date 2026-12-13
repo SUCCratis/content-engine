@@ -49,6 +49,7 @@ from engine.packaging.render_bridge import (
     render_previews,
 )
 from engine.research import research_and_verify
+from engine.qa.post_render import runtime_floor_line
 from engine.router import load_channels
 
 console = Console()
@@ -273,6 +274,7 @@ def run_episode_stages(
                 channel=channel,
                 writer_llm=writer_llm,
                 target_minutes=target_minutes,
+                producer_note=producer_note,
             )
             outline_payload = {
                 "episode_title": ep_title,
@@ -511,7 +513,7 @@ def run_episode_stages(
             sb = sb.model_copy(
                 update={
                     "channel_profile": sb.channel_profile.model_copy(
-                        update={"audio": channel.audio}
+                        update={"audio": channel.audio, "bookends": channel.bookends}
                     )
                 }
             )
@@ -534,6 +536,7 @@ def run_episode_stages(
             )
             for w in cue_warnings:
                 console.print(f"    [bold yellow]WARNING:[/bold yellow] {w}")
+            console.print(f"    {runtime_floor_line(cued_sb)}")
             result_artifacts["audio"] = mp3_path
             result_artifacts["cues"] = cues_path
 

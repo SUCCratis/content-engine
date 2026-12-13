@@ -18,6 +18,7 @@ class LocalFileAudioProvider(AudioProvider):
     """Supports human-recorded narration files (or per-beat clips in a directory)."""
 
     name = "local_file"
+    voices_text = False  # plays recorded clips per beat; passage voicing does not apply
 
     def __init__(self, source_path: Path) -> None:
         self.source_path = Path(source_path)

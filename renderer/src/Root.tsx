@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { MainComposition } from "./MainComposition";
 import { ThumbnailComposition } from "./ThumbnailComposition";
+import { ThumbnailArtComposition, ThumbnailArtProps } from "./ThumbnailArtComposition";
 import { StoryboardProps } from "./types";
 
 const defaultProps: StoryboardProps = {
@@ -133,6 +134,23 @@ export const RemotionRoot: React.FC = () => {
         width={1280}
         height={720}
         defaultProps={defaultProps}
+      />
+      <Composition
+        id="ThumbnailArt"
+        component={ThumbnailArtComposition}
+        durationInFrames={1}
+        fps={30}
+        width={1280}
+        height={720}
+        defaultProps={
+          {
+            theme: defaultProps.channel_profile.theme,
+            art_src: "",
+            text: "PREVIEW 12.3%",
+            tone: "danger",
+            text_side: "left",
+          } as ThumbnailArtProps
+        }
       />
     </>
   );

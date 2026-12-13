@@ -34,3 +34,4 @@ channels/_proposed/
 STATE.local.md
 .scratch/
 tmp/
+episodes/*/_v*/*.mp4

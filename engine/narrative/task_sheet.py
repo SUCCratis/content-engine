@@ -32,6 +32,7 @@ class TaskItemStatus:
     source_name: str
     source_url: str
     narration: str
+    custom_component: str = ""
 
 
 @dataclass
@@ -144,6 +145,26 @@ def scan_task_assets(storyboard: Storyboard, ep_dir: Path) -> TaskSheetSummary:
                     narration=b.narration.strip(),
                 )
             )
+        elif b.shot_type == ShotType.MEDIA_OR_3D_HERO and str(b.data_payload.get("custom_component", "")).strip():
+            name = str(b.data_payload["custom_component"]).strip()
+            tsx = Path(ep_dir) / "custom" / f"{name}.tsx"
+            heroes.append(
+                TaskItemStatus(
+                    beat_id=b.id,
+                    headline=b.headline,
+                    shot_type=b.shot_type,
+                    expected_rel_path=f"custom/{name}.tsx",
+                    actual_rel_path=f"custom/{name}.tsx" if tsx.exists() else None,
+                    ready=tsx.exists(),
+                    duration_sec=dur_s,
+                    brief=str(b.data_payload.get("scene_brief") or clean_visual_brief(b.visual_direction or b.headline, max_sentences=2)),
+                    highlight=cue_phrase,
+                    source_name=src_name,
+                    source_url=b.source_url,
+                    narration=b.narration.strip(),
+                    custom_component=name,
+                )
+            )
         elif b.shot_type == ShotType.MEDIA_OR_3D_HERO:
             found = _find_matching_asset(assets_dir, b.id, _HERO_EXTS)
             heroes.append(
@@ -253,9 +274,18 @@ def write_task_sheet_md(storyboard: Storyboard, ep_dir: Path) -> TaskSheetSummar
             else:
                 # Keep the path copy-pasteable; alternatives go outside the code span.
                 lines.append(f"- {box} **`{item.expected_rel_path}`** (or `.png` / `.mov` / `.webm`)")
-            lines.append(
-                f"  - **Export specs:** `1920x1080 | {storyboard.fps}fps | ~{item.duration_sec:.0f}s | muted`"
-            )
+            if item.custom_component:
+                lines.append(
+                    f"  - **Custom scene** (React/Remotion component `{item.custom_component}`, ~{item.duration_sec:.0f}s; "
+                    "props: beat, theme, fonts, cueLocalFrame, semanticColor)"
+                )
+            else:
+                lines.append(
+                    f"  - **Export specs:** `1920x1080 | {storyboard.fps}fps | ~{item.duration_sec:.0f}s | muted`"
+                )
+                lines.append(
+                    f"  - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/{Path(summary.episode_dir).name} --beats {item.beat_id}`"
+                )
             lines.append(f"  - **Shot:** {item.brief}")
             lines.append(f"  - **Plays over line:** \"{item.narration}\"")
             lines.append("")

@@ -138,5 +138,5 @@ def test_frame_review_maps_verdicts_and_skips_data_beats(tmp_path: Path, monkeyp
     assert label == "ollama:test-model" and asked == ["c1", "c2", "h1"]
     got = {(f.beat_id, f.check, f.severity) for f in findings}
     assert got == {("c1", "frame_mismatch", "fail"), ("c2", "frame_contradicts", "fail"),
-                   ("h1", "frame_partial", "warn"), ("h1", "frame_text_cut_off", "warn")}
+                   ("h1", "frame_partial", "warn"), ("h1", "frame_text_cut_off", "fail")}
     assert review_frames(EngineSettings.load(), sb, frames, "off") == ([], "")

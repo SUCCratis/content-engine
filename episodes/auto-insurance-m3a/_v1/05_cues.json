@@ -1,0 +1,1267 @@
+{
+  "run_id": "auto-insurance-m3a",
+  "fps": 30,
+  "total_frames": 12501,
+  "beats": [
+    {
+      "beat_id": "b01_renewal_shock",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 0,
+      "duration_frames": 162,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b01_renewal_shock_c1",
+          "stage": 1,
+          "trigger_phrase": "staring at a steeper bill",
+          "matched_word": "staring",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 56,
+          "resolved_sec": 1.87
+        }
+      ]
+    },
+    {
+      "beat_id": "b02_surge_stat",
+      "visual_component": "StatCallout",
+      "start_frame": 161,
+      "duration_frames": 234,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b02_surge_stat_c1",
+          "stage": 1,
+          "trigger_phrase": "climbed 52.6 percent",
+          "matched_word": "climbed",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "soft_click",
+          "resolved_frame": 313,
+          "resolved_sec": 10.43
+        }
+      ]
+    },
+    {
+      "beat_id": "b03_cpi_divergence",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 394,
+      "duration_frames": 252,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b03_cpi_divergence_c1",
+          "stage": 1,
+          "trigger_phrase": "Overall consumer prices rose 30 percent",
+          "matched_word": "Overall",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "compare",
+          "sfx_cue": "tick",
+          "resolved_frame": 394,
+          "resolved_sec": 13.13
+        }
+      ]
+    },
+    {
+      "beat_id": "b04_annual_climb",
+      "visual_component": "EditorialClipping",
+      "start_frame": 645,
+      "duration_frames": 244,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b04_annual_climb_c1",
+          "stage": 1,
+          "trigger_phrase": "averaged a 6.2 percent yearly climb",
+          "matched_word": "averaged",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "annotate",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 765,
+          "resolved_sec": 25.5
+        }
+      ]
+    },
+    {
+      "beat_id": "b05_repair_shadow",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 888,
+      "duration_frames": 305,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b05_repair_shadow_c1",
+          "stage": 1,
+          "trigger_phrase": "vehicle maintenance and repair, up 54 percent",
+          "matched_word": "vehicle",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "trace",
+          "sfx_cue": "riser",
+          "resolved_frame": 1050,
+          "resolved_sec": 35.0
+        }
+      ]
+    },
+    {
+      "beat_id": "b06_three_pressures",
+      "visual_component": "EditorialClipping",
+      "start_frame": 1192,
+      "duration_frames": 243,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b06_three_pressures_c1",
+          "stage": 1,
+          "trigger_phrase": "Three structural pressures drive this surge",
+          "matched_word": "Three",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 1192,
+          "resolved_sec": 39.73
+        }
+      ]
+    },
+    {
+      "beat_id": "b07_bridge_bodyshop",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 1434,
+      "duration_frames": 191,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b07_bridge_bodyshop_c1",
+          "stage": 1,
+          "trigger_phrase": "where minor crashes total cars",
+          "matched_word": "shop\u2014where",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "transition",
+          "sfx_cue": "whoosh",
+          "resolved_frame": 1509,
+          "resolved_sec": 50.3
+        }
+      ]
+    },
+    {
+      "beat_id": "b08_body_shop_opener",
+      "visual_component": "EditorialClipping",
+      "start_frame": 1624,
+      "duration_frames": 135,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b08_body_shop_opener_c1",
+          "stage": 1,
+          "trigger_phrase": "the math looks broken",
+          "matched_word": "the",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 1697,
+          "resolved_sec": 56.57
+        }
+      ]
+    },
+    {
+      "beat_id": "b09_total_loss_record",
+      "visual_component": "StatCallout",
+      "start_frame": 1759,
+      "duration_frames": 228,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b09_total_loss_record_c1",
+          "stage": 1,
+          "trigger_phrase": "record 23.1 percent",
+          "matched_word": "record",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 1914,
+          "resolved_sec": 63.8
+        }
+      ]
+    },
+    {
+      "beat_id": "b10_one_in_four",
+      "visual_component": "EditorialClipping",
+      "start_frame": 1987,
+      "duration_frames": 151,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b10_one_in_four_c1",
+          "stage": 1,
+          "trigger_phrase": "nearly one in four damaged vehicles",
+          "matched_word": "nearly",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 1988,
+          "resolved_sec": 66.27
+        }
+      ]
+    },
+    {
+      "beat_id": "b11_old_steel_bumpers",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 2137,
+      "duration_frames": 160,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b11_old_steel_bumpers_c1",
+          "stage": 1,
+          "trigger_phrase": "hammered out, repainted, and bolted back on",
+          "matched_word": "hammered",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 2170,
+          "resolved_sec": 72.33
+        }
+      ]
+    },
+    {
+      "beat_id": "b12_aluminum_bonding",
+      "visual_component": "EditorialClipping",
+      "start_frame": 2296,
+      "duration_frames": 190,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b12_aluminum_bonding_c1",
+          "stage": 1,
+          "trigger_phrase": "lightweight aluminum panels",
+          "matched_word": "lightweight",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 2349,
+          "resolved_sec": 78.3
+        }
+      ]
+    },
+    {
+      "beat_id": "b13_replace_not_bend",
+      "visual_component": "StatCallout",
+      "start_frame": 2485,
+      "duration_frames": 174,
+      "pause_after_ms": 300,
+      "cues": [
+        {
+          "id": "b13_replace_not_bend_c1",
+          "stage": 1,
+          "trigger_phrase": "Entire structural sections require replacement",
+          "matched_word": "Entire",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 2572,
+          "resolved_sec": 85.73
+        }
+      ]
+    },
+    {
+      "beat_id": "b14_repair_cpi_climb",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 2658,
+      "duration_frames": 226,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b14_repair_cpi_climb_c1",
+          "stage": 1,
+          "trigger_phrase": "shop costs never stopped climbing",
+          "matched_word": "shop",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 2807,
+          "resolved_sec": 93.57
+        }
+      ]
+    },
+    {
+      "beat_id": "b15_repair_cagr",
+      "visual_component": "StatCallout",
+      "start_frame": 2883,
+      "duration_frames": 164,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b15_repair_cagr_c1",
+          "stage": 1,
+          "trigger_phrase": "6.4 percent every single year",
+          "matched_word": "6.4",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 2929,
+          "resolved_sec": 97.63
+        }
+      ]
+    },
+    {
+      "beat_id": "b16_used_cars_cooled",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 3047,
+      "duration_frames": 192,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b16_used_cars_cooled_c1",
+          "stage": 1,
+          "trigger_phrase": "spiked back in 2022, then cooled off",
+          "matched_word": "spiked",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 3119,
+          "resolved_sec": 103.97
+        }
+      ]
+    },
+    {
+      "beat_id": "b17_used_cars_total",
+      "visual_component": "StatCallout",
+      "start_frame": 3239,
+      "duration_frames": 191,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b17_used_cars_total_c1",
+          "stage": 1,
+          "trigger_phrase": "29.1 percent",
+          "matched_word": "29.1",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 3362,
+          "resolved_sec": 112.07
+        }
+      ]
+    },
+    {
+      "beat_id": "b18_the_repair_vise",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 3429,
+      "duration_frames": 170,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b18_the_repair_vise_c1",
+          "stage": 1,
+          "trigger_phrase": "nearly twice as fast as car values",
+          "matched_word": "nearly",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 3516,
+          "resolved_sec": 117.2
+        }
+      ]
+    },
+    {
+      "beat_id": "b19_total_loss_threshold",
+      "visual_component": "EditorialClipping",
+      "start_frame": 3599,
+      "duration_frames": 194,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b19_total_loss_threshold_c1",
+          "stage": 1,
+          "trigger_phrase": "fixing a car costs too much",
+          "matched_word": "fixing",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 3695,
+          "resolved_sec": 123.17
+        }
+      ]
+    },
+    {
+      "beat_id": "b20_minor_crashes_total",
+      "visual_component": "StatCallout",
+      "start_frame": 3792,
+      "duration_frames": 175,
+      "pause_after_ms": 300,
+      "cues": [
+        {
+          "id": "b20_minor_crashes_total_c1",
+          "stage": 1,
+          "trigger_phrase": "more minor crashes crossed that line",
+          "matched_word": "more",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 3890,
+          "resolved_sec": 129.67
+        }
+      ]
+    },
+    {
+      "beat_id": "b21_loss_severity",
+      "visual_component": "EditorialClipping",
+      "start_frame": 3967,
+      "duration_frames": 161,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b21_loss_severity_c1",
+          "stage": 1,
+          "trigger_phrase": "average payout an insurer writes",
+          "matched_word": "average",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 4045,
+          "resolved_sec": 134.83
+        }
+      ]
+    },
+    {
+      "beat_id": "b22_bills_hit_drivers",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 4127,
+      "duration_frames": 166,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b22_bills_hit_drivers_c1",
+          "stage": 1,
+          "trigger_phrase": "those bills land on policyholders",
+          "matched_word": "those",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "impact",
+          "resolved_frame": 4218,
+          "resolved_sec": 140.6
+        }
+      ]
+    },
+    {
+      "beat_id": "b23_bridge_courtroom",
+      "visual_component": "EditorialClipping",
+      "start_frame": 4293,
+      "duration_frames": 177,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b23_bridge_courtroom_c1",
+          "stage": 1,
+          "trigger_phrase": "step inside the courtroom",
+          "matched_word": "step",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 4395,
+          "resolved_sec": 146.5
+        }
+      ]
+    },
+    {
+      "beat_id": "b24_courtroom_shift",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 4470,
+      "duration_frames": 175,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b24_courtroom_shift_c1",
+          "stage": 1,
+          "trigger_phrase": "lands in civil court",
+          "matched_word": "lands",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 4594,
+          "resolved_sec": 153.13
+        }
+      ]
+    },
+    {
+      "beat_id": "b25_social_inflation",
+      "visual_component": "EditorialClipping",
+      "start_frame": 4644,
+      "duration_frames": 259,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b25_social_inflation_c1",
+          "stage": 1,
+          "trigger_phrase": "calls this social inflation",
+          "matched_word": "calls",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 4724,
+          "resolved_sec": 157.47
+        }
+      ]
+    },
+    {
+      "beat_id": "b26_excess_losses_floor",
+      "visual_component": "StatCallout",
+      "start_frame": 4902,
+      "duration_frames": 293,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b26_excess_losses_floor_c1",
+          "stage": 1,
+          "trigger_phrase": "274.8 billion dollars in excess losses",
+          "matched_word": "274.8",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 5073,
+          "resolved_sec": 169.1
+        }
+      ]
+    },
+    {
+      "beat_id": "b27_excess_losses_ceiling",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 5195,
+      "duration_frames": 216,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b27_excess_losses_ceiling_c1",
+          "stage": 1,
+          "trigger_phrase": "reaches 337 billion dollars",
+          "matched_word": "reaches",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 5285,
+          "resolved_sec": 176.17
+        }
+      ]
+    },
+    {
+      "beat_id": "b28_excess_defined",
+      "visual_component": "EditorialClipping",
+      "start_frame": 5411,
+      "duration_frames": 218,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b28_excess_defined_c1",
+          "stage": 1,
+          "trigger_phrase": "courtroom markup baked straight into your policy",
+          "matched_word": "courtroom",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 5542,
+          "resolved_sec": 184.73
+        }
+      ]
+    },
+    {
+      "beat_id": "b29_litigation_funding",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 5629,
+      "duration_frames": 214,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b29_litigation_funding_c1",
+          "stage": 1,
+          "trigger_phrase": "third-party litigation funding",
+          "matched_word": "third-party",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 5661,
+          "resolved_sec": 188.7
+        }
+      ]
+    },
+    {
+      "beat_id": "b30_liability_swell",
+      "visual_component": "EditorialClipping",
+      "start_frame": 5843,
+      "duration_frames": 272,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b30_liability_swell_c1",
+          "stage": 1,
+          "trigger_phrase": "grow far larger",
+          "matched_word": "injuries\u2014grow",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 6041,
+          "resolved_sec": 201.37
+        }
+      ]
+    },
+    {
+      "beat_id": "b31_shared_pool",
+      "visual_component": "StatCallout",
+      "start_frame": 6115,
+      "duration_frames": 157,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b31_shared_pool_c1",
+          "stage": 1,
+          "trigger_phrase": "spread those payouts across every driver's bill",
+          "matched_word": "spread",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 6169,
+          "resolved_sec": 205.63
+        }
+      ]
+    },
+    {
+      "beat_id": "b32_2023_rate_hike",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 6271,
+      "duration_frames": 221,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b32_2023_rate_hike_c1",
+          "stage": 1,
+          "trigger_phrase": "jumped 14.4 percent",
+          "matched_word": "jumped",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 6407,
+          "resolved_sec": 213.57
+        }
+      ]
+    },
+    {
+      "beat_id": "b33_2024_rate_hike",
+      "visual_component": "StatCallout",
+      "start_frame": 6491,
+      "duration_frames": 177,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b33_2024_rate_hike_c1",
+          "stage": 1,
+          "trigger_phrase": "another 12.8 percent",
+          "matched_word": "another",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 6592,
+          "resolved_sec": 219.73
+        }
+      ]
+    },
+    {
+      "beat_id": "b34_april_2024_peak",
+      "visual_component": "EditorialClipping",
+      "start_frame": 6668,
+      "duration_frames": 167,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b34_april_2024_peak_c1",
+          "stage": 1,
+          "trigger_phrase": "record 22.6 percent",
+          "matched_word": "record",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "impact",
+          "resolved_frame": 6761,
+          "resolved_sec": 225.37
+        }
+      ]
+    },
+    {
+      "beat_id": "b35_bls_index_surge",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 6835,
+      "duration_frames": 300,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b35_bls_index_surge_c1",
+          "stage": 1,
+          "trigger_phrase": "climbed to 156.3 by 2025",
+          "matched_word": "climbed",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 7024,
+          "resolved_sec": 234.13
+        }
+      ]
+    },
+    {
+      "beat_id": "b36_2026_plateau",
+      "visual_component": "StatCallout",
+      "start_frame": 7134,
+      "duration_frames": 204,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b36_2026_plateau_c1",
+          "stage": 1,
+          "trigger_phrase": "edging to 152.6",
+          "matched_word": "edging",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 7206,
+          "resolved_sec": 240.2
+        }
+      ]
+    },
+    {
+      "beat_id": "b37_dual_squeeze",
+      "visual_component": "EditorialClipping",
+      "start_frame": 7338,
+      "duration_frames": 157,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b37_dual_squeeze_c1",
+          "stage": 1,
+          "trigger_phrase": "Courtroom severity hammers the other",
+          "matched_word": "Courtroom",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 7425,
+          "resolved_sec": 247.5
+        }
+      ]
+    },
+    {
+      "beat_id": "b38_commercial_tease",
+      "visual_component": "StatCallout",
+      "start_frame": 7495,
+      "duration_frames": 178,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b38_commercial_tease_c1",
+          "stage": 1,
+          "trigger_phrase": "commercial trucks and fleets",
+          "matched_word": "commercial",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 7615,
+          "resolved_sec": 253.83
+        }
+      ]
+    },
+    {
+      "beat_id": "b39_chapter4_bridge",
+      "visual_component": "EditorialClipping",
+      "start_frame": 7672,
+      "duration_frames": 224,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b39_chapter4_bridge_c1",
+          "stage": 1,
+          "trigger_phrase": "commercial auto insurers are still bleeding money",
+          "matched_word": "commercial",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 7724,
+          "resolved_sec": 257.47
+        }
+      ]
+    },
+    {
+      "beat_id": "b40_commercial_bleed",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 7896,
+      "duration_frames": 166,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b40_commercial_bleed_c1",
+          "stage": 1,
+          "trigger_phrase": "couldn't even break even",
+          "matched_word": "couldn't",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 7979,
+          "resolved_sec": 265.97
+        }
+      ]
+    },
+    {
+      "beat_id": "b41_four_point_nine_billion",
+      "visual_component": "StatCallout",
+      "start_frame": 8061,
+      "duration_frames": 217,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b41_four_point_nine_billion_c1",
+          "stage": 1,
+          "trigger_phrase": "$4.9 billion in underwriting losses",
+          "matched_word": "$4.9",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 8102,
+          "resolved_sec": 270.07
+        }
+      ]
+    },
+    {
+      "beat_id": "b42_multi_year_deficit",
+      "visual_component": "EditorialClipping",
+      "start_frame": 8278,
+      "duration_frames": 214,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b42_multi_year_deficit_c1",
+          "stage": 1,
+          "trigger_phrase": "cumulative losses topped $10 billion",
+          "matched_word": "cumulative",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 8401,
+          "resolved_sec": 280.03
+        }
+      ]
+    },
+    {
+      "beat_id": "b43_structural_distress",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 8491,
+      "duration_frames": 302,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b43_structural_distress_c1",
+          "stage": 1,
+          "trigger_phrase": "over $10 billion overall",
+          "matched_word": "over",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 8721,
+          "resolved_sec": 290.7
+        }
+      ]
+    },
+    {
+      "beat_id": "b44_claim_cost_2025",
+      "visual_component": "StatCallout",
+      "start_frame": 8792,
+      "duration_frames": 216,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b44_claim_cost_2025_c1",
+          "stage": 1,
+          "trigger_phrase": "hit $31,537",
+          "matched_word": "hit",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "impact",
+          "resolved_frame": 8900,
+          "resolved_sec": 296.67
+        }
+      ]
+    },
+    {
+      "beat_id": "b45_commercial_stackup",
+      "visual_component": "EditorialClipping",
+      "start_frame": 9007,
+      "duration_frames": 171,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b45_commercial_stackup_c1",
+          "stage": 1,
+          "trigger_phrase": "stack up fast",
+          "matched_word": "stack",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 9119,
+          "resolved_sec": 303.97
+        }
+      ]
+    },
+    {
+      "beat_id": "b46_contagion_to_personal",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 9178,
+      "duration_frames": 167,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b46_contagion_to_personal_c1",
+          "stage": 1,
+          "trigger_phrase": "spill straight into personal lines",
+          "matched_word": "spill",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "whoosh",
+          "resolved_frame": 9281,
+          "resolved_sec": 309.37
+        }
+      ]
+    },
+    {
+      "beat_id": "b47_capital_pool",
+      "visual_component": "EditorialClipping",
+      "start_frame": 9344,
+      "duration_frames": 288,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b47_capital_pool_c1",
+          "stage": 1,
+          "trigger_phrase": "tighten pricing across their entire auto book",
+          "matched_word": "tighten",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 9538,
+          "resolved_sec": 317.93
+        }
+      ]
+    },
+    {
+      "beat_id": "b48_cross_line_repricing",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 9632,
+      "duration_frames": 262,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b48_cross_line_repricing_c1",
+          "stage": 1,
+          "trigger_phrase": "locking personal-line baselines",
+          "matched_word": "locking",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 9742,
+          "resolved_sec": 324.73
+        }
+      ]
+    },
+    {
+      "beat_id": "b49_long_awaited_turn",
+      "visual_component": "EditorialClipping",
+      "start_frame": 9893,
+      "duration_frames": 227,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b49_long_awaited_turn_c1",
+          "stage": 1,
+          "trigger_phrase": "early signs of improvement",
+          "matched_word": "early",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 9942,
+          "resolved_sec": 331.4
+        }
+      ]
+    },
+    {
+      "beat_id": "b53_repair_pressure_still_rising",
+      "visual_component": "RankedBarBreakdown",
+      "start_frame": 10120,
+      "duration_frames": 230,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b53_repair_pressure_still_rising_c1",
+          "stage": 1,
+          "trigger_phrase": "kept climbing through 2026",
+          "matched_word": "kept",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 10163,
+          "resolved_sec": 338.77
+        }
+      ]
+    },
+    {
+      "beat_id": "b54_solvency_over_share",
+      "visual_component": "StatCallout",
+      "start_frame": 10349,
+      "duration_frames": 176,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b54_solvency_over_share_c1",
+          "stage": 1,
+          "trigger_phrase": "They're about surviving",
+          "matched_word": "They're",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 10478,
+          "resolved_sec": 349.27
+        }
+      ]
+    },
+    {
+      "beat_id": "b55_bridge_to_ch5",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 10524,
+      "duration_frames": 198,
+      "pause_after_ms": 450,
+      "cues": [
+        {
+          "id": "b55_bridge_to_ch5_c1",
+          "stage": 1,
+          "trigger_phrase": "why won't your insurance bill follow",
+          "matched_word": "why",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "draw",
+          "sfx_cue": "tick",
+          "resolved_frame": 10635,
+          "resolved_sec": 354.5
+        }
+      ]
+    },
+    {
+      "beat_id": "b56_sticky_shop_floor",
+      "visual_component": "EditorialClipping",
+      "start_frame": 10722,
+      "duration_frames": 181,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b56_sticky_shop_floor_c1",
+          "stage": 1,
+          "trigger_phrase": "body-shop labor and parts bills",
+          "matched_word": "body-shop",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "paper_slide",
+          "resolved_frame": 10787,
+          "resolved_sec": 359.57
+        }
+      ]
+    },
+    {
+      "beat_id": "b58_two_forces_locked",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 10903,
+      "duration_frames": 208,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b58_two_forces_locked_c1",
+          "stage": 1,
+          "trigger_phrase": "aluminum repair complexity or rising courtroom payouts",
+          "matched_word": "aluminum",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 10979,
+          "resolved_sec": 365.97
+        }
+      ]
+    },
+    {
+      "beat_id": "b59_fleet_turnover_lockin",
+      "visual_component": "EditorialClipping",
+      "start_frame": 11111,
+      "duration_frames": 199,
+      "pause_after_ms": 300,
+      "cues": [
+        {
+          "id": "b59_fleet_turnover_lockin_c1",
+          "stage": 1,
+          "trigger_phrase": "locking in higher shop bills",
+          "matched_word": "locking",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 11227,
+          "resolved_sec": 374.23
+        }
+      ]
+    },
+    {
+      "beat_id": "b60_solvency_reserve_lag",
+      "visual_component": "StatCallout",
+      "start_frame": 11309,
+      "duration_frames": 256,
+      "pause_after_ms": 300,
+      "cues": [
+        {
+          "id": "b60_solvency_reserve_lag_c1",
+          "stage": 1,
+          "trigger_phrase": "rebuild underwriting surplus",
+          "matched_word": "rebuild",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "punch",
+          "sfx_cue": "impact",
+          "resolved_frame": 11491,
+          "resolved_sec": 383.03
+        }
+      ]
+    },
+    {
+      "beat_id": "b62_litigation_pressure",
+      "visual_component": "EditorialClipping",
+      "start_frame": 11565,
+      "duration_frames": 217,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b62_litigation_pressure_c1",
+          "stage": 1,
+          "trigger_phrase": "Third-party litigation funding",
+          "matched_word": "Third-party",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "highlight",
+          "sfx_cue": "tick",
+          "resolved_frame": 11677,
+          "resolved_sec": 389.23
+        }
+      ]
+    },
+    {
+      "beat_id": "b63_permanent_cost_floor",
+      "visual_component": "MultiSeriesChart",
+      "start_frame": 11782,
+      "duration_frames": 264,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b63_permanent_cost_floor_c1",
+          "stage": 1,
+          "trigger_phrase": "permanent post-2024 cost floor",
+          "matched_word": "permanent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 11941,
+          "resolved_sec": 398.03
+        }
+      ]
+    },
+    {
+      "beat_id": "b66_solvency_reality",
+      "visual_component": "StatCallout",
+      "start_frame": 12045,
+      "duration_frames": 225,
+      "pause_after_ms": 350,
+      "cues": [
+        {
+          "id": "b66_solvency_reality_c1",
+          "stage": 1,
+          "trigger_phrase": "Modern claims simply cost too much",
+          "matched_word": "Modern",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 12202,
+          "resolved_sec": 406.73
+        }
+      ]
+    },
+    {
+      "beat_id": "b67_household_squeeze",
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 12269,
+      "duration_frames": 232,
+      "pause_after_ms": 400,
+      "cues": [
+        {
+          "id": "b67_household_squeeze_c1",
+          "stage": 1,
+          "trigger_phrase": "permanent heavyweight in American budgets",
+          "matched_word": "permanent",
+          "match_status": "matched",
+          "lead_ms": -150,
+          "action": "reveal",
+          "sfx_cue": "tick",
+          "resolved_frame": 12401,
+          "resolved_sec": 413.37
+        }
+      ]
+    }
+  ]
+}

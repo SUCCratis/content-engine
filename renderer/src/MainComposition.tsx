@@ -7,6 +7,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
+import { IntroSting, OutroCard } from "./components/Bookends";
 import { VisualRouter } from "./components/VisualRouter";
 import { EditorialPaperCanvas } from "./theme";
 import { StoryboardProps } from "./types";
@@ -66,6 +67,11 @@ export const MainComposition: React.FC<StoryboardProps> = ({
   audio_file,
   speech_intervals,
   beats,
+  title,
+  intro_start_frame,
+  intro_frames,
+  outro_start_frame,
+  outro_frames,
 }) => {
   const frame = useCurrentFrame();
   const theme = channel_profile.theme;
@@ -124,9 +130,11 @@ export const MainComposition: React.FC<StoryboardProps> = ({
           ))
       )}
 
-      {/* Subtle Paper-Slide Transition SFX Across Shot-Type Changes */}
+      {/* Subtle Paper-Slide Transition SFX at chapter changes only */}
       {beats.map((beat, idx) =>
-        idx > 0 && beat.shot_type !== beats[idx - 1].shot_type ? (
+        idx > 0 &&
+        (beat.chapter_label || "").split("—")[0].trim() !==
+          (beats[idx - 1].chapter_label || "").split("—")[0].trim() ? (
           <Sequence
             key={`trans_${beat.id}`}
             from={Math.max(0, beat.start_frame)}
@@ -138,7 +146,7 @@ export const MainComposition: React.FC<StoryboardProps> = ({
       )}
 
       {/* Beat Visual Sequences (zero global slide-deck chrome, zero burned-in captions) */}
-      {beats.map((beat) => (
+      {beats.filter((beat) => !beat.data_payload?.held).map((beat) => (
         <Sequence
           key={beat.id}
           from={beat.start_frame}
@@ -148,6 +156,23 @@ export const MainComposition: React.FC<StoryboardProps> = ({
           <VisualRouter beat={beat} theme={theme} />
         </Sequence>
       ))}
+
+      {/* Intro sting after the hook and the end card (channel bookends; silence in the narration) */}
+      {intro_frames ? (
+        <Sequence from={intro_start_frame || 0} durationInFrames={intro_frames} style={{ zIndex: 40 }}>
+          {/* no sound effect here: on the sting a paper slide reads as a breath (viewer review 12-13) */}
+          <IntroSting theme={theme} channelName={channel_profile.name} title={title} />
+        </Sequence>
+      ) : null}
+      {outro_frames ? (
+        <Sequence from={outro_start_frame || 0} durationInFrames={outro_frames} style={{ zIndex: 40 }}>
+          <OutroCard
+            theme={theme}
+            channelName={channel_profile.name}
+            line={channel_profile.bookends?.outro_line || ""}
+          />
+        </Sequence>
+      ) : null}
 
       {/* Clean 0.8s Warm Paper Visual Settle at End */}
       {endVeilOpacity > 0.001 && (

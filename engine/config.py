@@ -47,6 +47,10 @@ class EngineSettings:
     elevenlabs_s2s_remove_noise: bool = False
     # Post-render AI frame review: off | ollama:<model> | gemini[:<model>] (see engine/qa/frame_review.py).
     qa_review: str = "off"
+    # Thumbnail art model (Gemini image generation; paid per image).
+    image_model: str = "gemini-nano-banana-3"
+    # `engine watch` viewer review model (empty = the writer model).
+    watch_model: str = ""
     ollama_host: str = "http://127.0.0.1:11434"
     fps: int = 30
 
@@ -109,6 +113,8 @@ class EngineSettings:
             s2s_provider=os.getenv("S2S_PROVIDER", "").strip().lower(),
             elevenlabs_s2s_voice_id=os.getenv("ELEVENLABS_S2S_VOICE_ID", "").strip(),
             qa_review=os.getenv("QA_REVIEW", "off").strip(),
+            image_model=os.getenv("IMAGE_MODEL", "gemini-nano-banana-3").strip(),
+            watch_model=os.getenv("WATCH_MODEL", "").strip(),
             ollama_host=os.getenv("OLLAMA_HOST_URL", "http://127.0.0.1:11434").strip(),
             elevenlabs_s2s_model=os.getenv(
                 "ELEVENLABS_S2S_MODEL", "eleven_multilingual_sts_v2"

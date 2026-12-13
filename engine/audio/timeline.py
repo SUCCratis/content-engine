@@ -9,8 +9,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from engine.audio.base import AudioProvider, SynthesizedBeat, probe_duration_ms
+from engine.audio.base import AudioProvider, SynthesizedBeat, probe_duration_ms, proportional_word_timings
 from engine.audio.cue_aligner import align_storyboard_cues
+from engine.audio.pacing import plan_pauses
 from engine.models import Beat, ChannelAudio, Storyboard, WordTiming
 
 
@@ -178,14 +179,23 @@ def align_beats_to_frames(
     beats: list[Beat],
     synth_results: list[SynthesizedBeat],
     fps: int = 30,
+    held_before_ms: dict[int, int] | None = None,
+    pauses_ms: list[int] | None = None,
 ) -> tuple[list[Beat], int, list[tuple[int, int]]]:
-    """Compute exact 30fps frame offsets, word frames, and active speech intervals using tiered pauses."""
+    """Compute exact 30fps frame offsets, word frames, and active speech intervals using tiered pauses.
+
+    `held_before_ms[i]`: silence held before beat i that belongs to no beat (an intro sting); the
+    previous beat does not stretch over it. `pauses_ms`: the rest after each beat, in place of
+    `beat.pause_after_ms` (0 is allowed there: beats cut from one voiced passage run on directly).
+    """
     aligned: list[Beat] = []
     speech_intervals: list[tuple[int, int]] = []
     cursor_ms = 0
+    held_before_ms = held_before_ms or {}
 
-    for beat, synth in zip(beats, synth_results):
-        pause_ms = max(120, int(beat.pause_after_ms))
+    for i, (beat, synth) in enumerate(zip(beats, synth_results)):
+        cursor_ms += max(0, int(held_before_ms.get(i, 0)))
+        pause_ms = max(0, int(pauses_ms[i])) if pauses_ms is not None else max(120, int(beat.pause_after_ms))
         beat_span_ms = synth.duration_ms + pause_ms
 
         start_frame = int(round((cursor_ms / 1000.0) * fps))
@@ -230,74 +240,202 @@ def align_beats_to_frames(
     return aligned, total_frames, speech_intervals
 
 
+def intro_index(beats: list[Beat], intro_after: str) -> int:
+    """Index of the beat the intro sting plays before: after the hook beats, after the opening chapter
+    (the whole cold open), or at the very start."""
+    if intro_after == "start":
+        return 0
+    if intro_after == "first_chapter":
+        first = (beats[0].chapter_label or "").split("—")[0].strip() if beats else ""
+        nxt = [i for i, b in enumerate(beats) if (b.chapter_label or "").split("—")[0].strip() != first]
+        return nxt[0] if nxt else 0
+    hook = [i for i, b in enumerate(beats) if b.act == "hook"]
+    return (hook[-1] + 1) if hook and hook[-1] + 1 < len(beats) else 0
+
+
+def plan_passages(
+    beats: list[Beat],
+    channel_audio: ChannelAudio,
+    max_chars: int,
+    breaks: set[int] = frozenset(),
+) -> list[list[int]]:
+    """Group consecutive beats voiced in one take: same chapter, same voice settings (key beats use
+    another model), at most `max_chars` of text. A passage also starts at every index in `breaks`."""
+    groups: list[list[int]] = []
+    n = len(beats)
+    prev_audio = None
+    for i, b in enumerate(beats):
+        audio = beat_channel_audio(channel_audio, b, i, n).model_dump()
+        g = groups[-1] if groups else None
+        chars = sum(len(beats[j].narration) + 1 for j in g) if g else 0
+        if (
+            g is None
+            or i in breaks
+            or audio != prev_audio
+            or (b.chapter_label or "").split("—")[0].strip() != (beats[g[-1]].chapter_label or "").split("—")[0].strip()
+            or chars + len(b.narration) > max_chars
+        ):
+            groups.append([i])
+        else:
+            g.append(i)
+        prev_audio = audio
+    return groups
+
+
+def split_passage(
+    group: list[Beat], synth: SynthesizedBeat
+) -> list[SynthesizedBeat]:
+    """One voiced passage as per-beat timing slices of the same file (nothing is cut out of the audio).
+
+    Each boundary sits halfway through the silence between one beat's last word and the next beat's
+    first; the slices tile the passage exactly, so laying them end to end with no pause reproduces it.
+    """
+    counts = [len(b.narration.split()) for b in group]
+    words = synth.words
+    if len(words) != sum(counts):  # the voice's word list doesn't follow the script's spacing
+        text = " ".join(b.narration.strip() for b in group)
+        words = proportional_word_timings(text, synth.duration_ms)
+    bounds = [0]
+    k = 0
+    for c in counts[:-1]:
+        k += c
+        end_prev, start_next = words[k - 1].end_ms, words[k].start_ms
+        bounds.append(max(bounds[-1], end_prev + max(0, start_next - end_prev) // 2))
+    bounds.append(max(bounds[-1], synth.duration_ms))
+    out: list[SynthesizedBeat] = []
+    k = 0
+    for j, c in enumerate(counts):
+        lo = bounds[j]
+        seg_words = [
+            w.model_copy(update={"start_ms": w.start_ms - lo, "end_ms": w.end_ms - lo})
+            for w in words[k : k + c]
+        ]
+        k += c
+        out.append(
+            SynthesizedBeat(
+                audio_path=synth.audio_path,
+                duration_ms=bounds[j + 1] - lo,
+                words=seg_words,
+                timing_source=synth.timing_source,
+            )
+        )
+    return out
+
+
+def _silence(beats_dir: Path, cache: dict[int, Path], ms: int) -> Path:
+    if ms not in cache:
+        path = beats_dir / f"pause_{ms}ms.mp3"
+        _create_silence_mp3(path, ms)
+        cache[ms] = path
+    return cache[ms]
+
+
 def build_audio_and_timeline(
     storyboard: Storyboard,
     provider: AudioProvider,
     work_dir: Path,
     strict_cues: bool = False,
 ) -> tuple[Storyboard, Path, list[str]]:
-    """Synthesize every beat with SHA-256 caching, concatenate tiered-pause narration, and align cues."""
+    """Synthesize every beat with SHA-256 caching, concatenate tiered-pause narration, and align cues.
+
+    The channel's `audio.voice_by: passage` voices consecutive beats as one take (natural intonation
+    across sentences; text voices only, never recorded takes). The channel's bookends hold silence
+    for an intro sting after the hook and an end card after the last beat (music only).
+    """
+    # Rests between beats follow the script's structure (engine/audio/pacing.py); they only change the
+    # silence between clips, never which clips are voiced.
+    storyboard = storyboard.model_copy(update={"beats": plan_pauses(storyboard.beats)})
+    beats = storyboard.beats
+    audio_cfg = storyboard.channel_profile.audio
+    bookends = storyboard.channel_profile.bookends
+    fps = storyboard.fps
     work_dir = Path(work_dir)
     beats_dir = work_dir / "beats"
     cache_dir = work_dir / "cache"
     beats_dir.mkdir(parents=True, exist_ok=True)
 
+    intro_ms = int(round(max(0.0, bookends.intro_seconds) * 1000))
+    outro_ms = int(round(max(0.0, bookends.outro_seconds) * 1000))
+    intro_at = intro_index(beats, bookends.intro_after) if intro_ms and beats else -1
+
     pause_cache: dict[int, Path] = {}
     synth_results: list[SynthesizedBeat] = []
+    pauses: list[int] = []
     full_parts: list[Path] = []
 
+    by_passage = audio_cfg.voice_by == "passage" and getattr(provider, "voices_text", True)
+    groups = (
+        plan_passages(beats, audio_cfg, audio_cfg.passage_max_chars, breaks={intro_at} if intro_at > 0 else set())
+        if by_passage
+        else [[i] for i in range(len(beats))]
+    )
+
     provider.prepare(storyboard, work_dir)
-    for idx, beat in enumerate(storyboard.beats):
-        provider.bind_beat(beat.id, work_dir)
-        beat_mp3 = beats_dir / f"beat_{idx + 1:02d}_{beat.id}.mp3"
+    for group in groups:
+        first = beats[group[0]]
+        if group[0] == intro_at:
+            full_parts.append(_silence(beats_dir, pause_cache, intro_ms))
+        ca = beat_channel_audio(audio_cfg, first, group[0], len(beats))
+        if len(group) == 1:
+            provider.bind_beat(first.id, work_dir)
+            out_mp3 = beats_dir / f"beat_{group[0] + 1:02d}_{first.id}.mp3"
+            text = first.narration
+        else:
+            out_mp3 = beats_dir / f"passage_{group[0] + 1:02d}-{group[-1] + 1:02d}_{first.id}.mp3"
+            text = " ".join(beats[j].narration.strip() for j in group)
         synth = synthesize_beat_cached(
-            provider=provider,
-            text=beat.narration,
-            output_path=beat_mp3,
-            channel_audio=beat_channel_audio(
-                storyboard.channel_profile.audio, beat, idx, len(storyboard.beats)
-            ),
-            cache_dir=cache_dir,
+            provider=provider, text=text, output_path=out_mp3, channel_audio=ca, cache_dir=cache_dir
         )
-        synth_results.append(synth)
-        full_parts.append(beat_mp3)
+        parts = [synth] if len(group) == 1 else split_passage([beats[j] for j in group], synth)
+        synth_results.extend(parts)
+        full_parts.append(out_mp3)
+        last_pause = max(120, int(beats[group[-1]].pause_after_ms))
+        pauses.extend([0] * (len(group) - 1) + [last_pause])
+        full_parts.append(_silence(beats_dir, pause_cache, last_pause))
 
-        pause_ms = max(120, int(beat.pause_after_ms))
-        if pause_ms not in pause_cache:
-            p_path = beats_dir / f"pause_{pause_ms}ms.mp3"
-            _create_silence_mp3(p_path, pause_ms)
-            pause_cache[pause_ms] = p_path
-        full_parts.append(pause_cache[pause_ms])
-
+    if outro_ms:
+        full_parts.append(_silence(beats_dir, pause_cache, outro_ms))
     # Append a clean 800ms settle tail after the final beat for visual settle & music fade-out
     tail_ms = 800
-    tail_path = beats_dir / f"pause_{tail_ms}ms.mp3"
-    if not tail_path.exists():
-        _create_silence_mp3(tail_path, tail_ms)
-    full_parts.append(tail_path)
+    full_parts.append(_silence(beats_dir, pause_cache, tail_ms))
 
     full_narration = work_dir / "narration.mp3"
     _concat_mp3s(full_parts, full_narration)
 
     aligned_beats, total_frames, speech_intervals = align_beats_to_frames(
-        storyboard.beats,
+        beats,
         synth_results,
-        fps=storyboard.fps,
+        fps=fps,
+        held_before_ms={intro_at: intro_ms} if intro_at >= 0 else None,
+        pauses_ms=pauses,
     )
-    actual_full_frames = int(
-        math.ceil((probe_duration_ms(full_narration) / 1000.0) * storyboard.fps)
-    )
-    total_frames = max(total_frames + int(round((tail_ms / 1000.0) * storyboard.fps)), actual_full_frames)
+    updates: dict = {}
+    if intro_at >= 0 and aligned_beats:
+        nxt = aligned_beats[intro_at]
+        intro_frames = int(round(intro_ms / 1000.0 * fps))
+        updates.update(intro_start_frame=max(0, nxt.start_frame - intro_frames), intro_frames=intro_frames)
+    outro_frames = int(round(outro_ms / 1000.0 * fps))
+    actual_full_frames = int(math.ceil((probe_duration_ms(full_narration) / 1000.0) * fps))
+    total_frames = max(total_frames + outro_frames + int(round((tail_ms / 1000.0) * fps)), actual_full_frames)
     if aligned_beats:
         last_b = aligned_beats[-1]
-        extended_dur = max(last_b.duration_frames, total_frames - last_b.start_frame)
-        aligned_beats[-1] = last_b.model_copy(update={"duration_frames": extended_dur})
+        if outro_frames:
+            outro_start = last_b.start_frame + last_b.duration_frames
+            updates.update(outro_start_frame=outro_start, outro_frames=total_frames - outro_start)
+        else:
+            extended_dur = max(last_b.duration_frames, total_frames - last_b.start_frame)
+            aligned_beats[-1] = last_b.model_copy(update={"duration_frames": extended_dur})
 
     timed_sb = storyboard.model_copy(
         update={
             "beats": aligned_beats,
             "total_frames": total_frames,
             "speech_intervals": speech_intervals,
+            "intro_start_frame": 0,
+            "intro_frames": 0,
+            "outro_start_frame": 0,
+            "outro_frames": 0,
+            **updates,
         }
     )
     cued_sb, cue_warnings = align_storyboard_cues(timed_sb, strict=strict_cues)

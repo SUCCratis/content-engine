@@ -102,6 +102,11 @@ def frame_hash(path: Path) -> np.ndarray:
 # ---------------------------------------------------------------- checks
 
 
+def _held(b) -> bool:
+    """`Visual: hold` beats show the previous picture, so picture checks skip them."""
+    return (getattr(b, "visual", "") or "").strip().lower() == "hold"
+
+
 def check_duplicate_visuals(sb: Storyboard, hashes: dict[str, np.ndarray]) -> list[Finding]:
     """Two different picture beats (clippings, heroes, custom scenes) whose settled frames look the same.
 
@@ -109,7 +114,8 @@ def check_duplicate_visuals(sb: Storyboard, hashes: dict[str, np.ndarray]) -> li
     compared by their data in `check_repeated_figures` instead.
     """
     out: list[Finding] = []
-    picture = [(k, b) for k, b in enumerate(sb.beats) if b.id in hashes and not _figure_fingerprint(b)]
+    picture = [(k, b) for k, b in enumerate(sb.beats)
+               if b.id in hashes and not _figure_fingerprint(b) and not _held(b)]
     for j, (idx, bj) in enumerate(picture):
         for _, bi in picture[:j]:
             dist = int(np.count_nonzero(hashes[bi.id] != hashes[bj.id]))
@@ -128,7 +134,9 @@ def _figure_fingerprint(b) -> str:
         rows = p.get("rows") or p.get("bars") or p.get("items") or []
         return repr([(r.get("label"), r.get("value")) for r in rows if isinstance(r, dict)])
     if b.visual_component == VisualComponentType.MULTI_SERIES_CHART:
-        keys = ("labels", "values", "secondary_values", "threshold_index")
+        # Same lines on screen = same chart, even with a different drawn-to point or zoom: viewers
+        # see a repeat (check_repeated_figures reports a changed emphasis as a warn, not a fail).
+        keys = ("labels", "values", "secondary_values")
         return repr([p.get(k) for k in keys]) if p.get("values") else ""
     return ""
 
@@ -143,7 +151,10 @@ def check_repeated_figures(sb: Storyboard) -> list[Finding]:
             continue
         key = f"{b.visual_component.value}:{fp}"
         if key in seen:
-            out.append(Finding("repeated_figure", "fail",
+            p = b.data_payload or {}
+            emphasis = any(p.get(k) is not None for k in ("threshold_index", "reveal_through_index", "start_drawn_index", "zoom_tail"))
+            sev = "warn" if b.visual_component == VisualComponentType.MULTI_SERIES_CHART and emphasis else "fail"
+            out.append(Finding("repeated_figure", sev,
                                f"{b.visual_component.value} shows the same data as {seen[key]}"
                                + (f" ({fp})" if b.visual_component == VisualComponentType.STAT_CALLOUT else ""),
                                b.id, _beat_time(sb, i)))
@@ -155,14 +166,14 @@ def check_repeated_figures(sb: Storyboard) -> list[Finding]:
 def check_component_runs(sb: Storyboard) -> list[Finding]:
     out: list[Finding] = []
     run_start = 0
-    beats = sb.beats
+    beats = [b for b in sb.beats if not _held(b)]
     for i in range(1, len(beats) + 1):
         if i < len(beats) and beats[i].visual_component == beats[run_start].visual_component:
             continue
         if i - run_start > MAX_COMPONENT_RUN:
             out.append(Finding("component_run", "warn",
                                f"{i - run_start} {beats[run_start].visual_component.value} beats in a row",
-                               beats[run_start].id, _beat_time(sb, run_start)))
+                               beats[run_start].id, beats[run_start].start_frame / sb.fps))
         run_start = i
     return out
 
@@ -247,11 +258,42 @@ def check_ending_length(sb: Storyboard) -> list[Finding]:
     while k > 0 and sb.beats[k - 1].chapter_label == last_label:
         k -= 1
     start = sb.beats[k].start_frame / sb.fps
-    seconds = sb.total_frames / sb.fps - start
+    seconds = (sb.total_frames - sb.outro_frames) / sb.fps - start  # the end card is not the ending
     if seconds > ENDING_MAX_SECONDS:
         return [Finding("long_ending", "warn",
                         f'final chapter "{last_label}" runs {seconds:.0f}s (aim for <= {ENDING_MAX_SECONDS:.0f}s)',
                         sb.beats[k].id, start)]
+    return []
+
+
+def _mmss(seconds: float) -> str:
+    return f"{int(seconds // 60)}:{int(seconds % 60):02d}"
+
+
+def runtime_floor_line(sb: Storyboard) -> str:
+    """One line for the audio stage: runtime, intro/outro, and the margin over the channel's floor."""
+    runtime = sb.total_frames / sb.fps
+    extras = []
+    if sb.intro_frames:
+        extras.append(f"intro {sb.intro_frames / sb.fps:.1f}s")
+    if sb.outro_frames:
+        extras.append(f"end card {sb.outro_frames / sb.fps:.1f}s")
+    line = f"Runtime {_mmss(runtime)}" + (f" (incl. {', '.join(extras)})" if extras else "")
+    floor = sb.channel_profile.bookends.min_runtime_seconds
+    if floor > 0:
+        margin = runtime - floor
+        tag = "[green]" if margin >= 0 else "[bold red]"
+        line += f" | floor {_mmss(floor)}: {tag}{'+' if margin >= 0 else '-'}{abs(margin):.0f}s[/]"
+    return line
+
+
+def check_runtime_floor(sb: Storyboard) -> list[Finding]:
+    """The channel's minimum runtime (e.g. 8:00 plus a margin, for mid-roll ads)."""
+    floor = sb.channel_profile.bookends.min_runtime_seconds
+    runtime = sb.total_frames / sb.fps
+    if floor > 0 and runtime < floor:
+        return [Finding("runtime_floor", "fail",
+                        f"runs {_mmss(runtime)}, under the channel floor of {_mmss(floor)} by {floor - runtime:.0f}s")]
     return []
 
 
@@ -278,7 +320,7 @@ def check_clipping_crop(sb: Storyboard, assets_dir: Path) -> list[Finding]:
     """Clipping images where `objectFit: cover` hides strips that contain ink (not just blank margin)."""
     out: list[Finding] = []
     for i, b in enumerate(sb.beats):
-        if b.visual_component not in _CLIPPING_COMPONENTS:
+        if b.visual_component not in _CLIPPING_COMPONENTS or _held(b):
             continue
         asset = next((assets_dir / f"{b.id}{e}" for e in _ASSET_EXTS if (assets_dir / f"{b.id}{e}").exists()), None)
         img = _gray(asset) if asset else None
@@ -310,7 +352,8 @@ def run_mechanical_checks(sb: Storyboard, frames: dict[str, Path], assets_dir: P
     hashes = {bid: frame_hash(p) for bid, p in frames.items()}
     findings: list[Finding] = []
     for fn in (check_repeated_figures, check_component_runs, check_repeated_headlines,
-               check_repeated_narration, check_repeated_figures_spoken, check_ending_length):
+               check_repeated_narration, check_repeated_figures_spoken, check_ending_length,
+               check_runtime_floor):
         findings += fn(sb)
     findings += check_duplicate_visuals(sb, hashes)
     findings += check_clipping_crop(sb, assets_dir)

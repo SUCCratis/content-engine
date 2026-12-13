@@ -1,0 +1,84 @@
+{
+  "episode_title": "Why US Auto Insurance Surged 52.6% (And Why It Won't Drop)",
+  "writer_model_used": "gemini-4-neon",
+  "chapters": [
+    {
+      "chapter_num": 1,
+      "title": "The 52.6% Divergence",
+      "target_seconds": 45,
+      "key_question": "Why did US auto insurance premiums climb 52.6% from 2019 to 2026 even as broader consumer inflation cooled?",
+      "mechanisms_covered": [
+        "Motor Vehicle Insurance CPI 52.6% surge (6.2% annual compound rate)",
+        "Divergence from broader headline consumer inflation",
+        "Fast preview of total-loss repair complexity, social inflation, and commercial underwriting distress"
+      ]
+    },
+    {
+      "chapter_num": 2,
+      "title": "Engineered to Total",
+      "target_seconds": 95,
+      "key_question": "How did modern vehicle materials and repair complexity push total loss frequency to record highs?",
+      "mechanisms_covered": [
+        "Total Loss Frequency Peak (CCC Intelligent Solutions)",
+        "Aluminum body panels and specialized structural bonding agents",
+        "Repair cost inflation crossing insurer total-loss thresholds"
+      ]
+    },
+    {
+      "chapter_num": 3,
+      "title": "The Litigation Multiplier",
+      "target_seconds": 95,
+      "key_question": "How are litigation trends and third-party litigation funding injecting billions in excess losses into auto claims?",
+      "mechanisms_covered": [
+        "Social Inflation and Excess Losses (Triple-I)",
+        "Third-party litigation funding and rising legal severity",
+        "Excess liability losses across US auto and general liability insurers"
+      ]
+    },
+    {
+      "chapter_num": 4,
+      "title": "The Commercial Contagion",
+      "target_seconds": 95,
+      "key_question": "Why are US commercial auto insurers still posting severe underwriting losses after years of rate hikes?",
+      "mechanisms_covered": [
+        "Commercial Auto Underwriting Losses (AM Best)",
+        "Structural distress across the US P&C insurance sector",
+        "Persistent underwriting deficits forcing sustained repricing"
+      ]
+    },
+    {
+      "chapter_num": 5,
+      "title": "The New Structural Floor",
+      "target_seconds": 75,
+      "key_question": "Why will US auto insurance premiums remain structurally elevated even if vehicle prices stabilize?",
+      "mechanisms_covered": [
+        "Compounding impact of physical repair complexity and legal inflation",
+        "Structural repricing floor for P&C underwriting solvency",
+        "Long-term implications for US household transportation costs"
+      ]
+    }
+  ],
+  "thumbnail_concepts": [
+    {
+      "concept_name": "The Paper Cutaway Bumper",
+      "focal_visual": "An archival ink (#1A1918) editorial cutaway illustration of a modern car front bumper on warm textured paper (#F4F1EA), featuring a minor crimson-circled (#C62E24) fender dent beside a bold crimson rubber stamp reading 'TOTALED' and subtle ochre (#B87314) drafting lines.",
+      "text_overlay": "TOTALED FOR THIS?",
+      "curiosity_gap": "Viewers wonder how a minor everyday fender dent can financially write off an entire car and force everyone's insurance premiums sharply higher.",
+      "why_it_works": "Uses a single uncluttered Economist-style print graphic on warm paper (#F4F1EA) to trigger immediate driver frustration without spoiling the answer, paying off inside the opening minute as the script introduces the 52.6% surge and record total-loss frequency."
+    },
+    {
+      "concept_name": "The Crimson Renewal Stamp",
+      "focal_visual": "A daylight studio editorial overhead photograph of a crisp ivory state rate-filing notice / auto renewal sheet on a warm newsprint surface (#EAE4D7) displaying crisp, legible verified BLS +52.6% (2019–2026) index figures, heavily over-stamped in crimson ink (#C62E24) next to a single brass car key and archival ink (#1A1918) fountain pen.",
+      "text_overlay": "RATES UP 52.6%",
+      "curiosity_gap": "Confronts viewers with an unmistakable, verified 52.6% rate shock that far outpaces everyday inflation, prompting them to click to learn what broke inside the insurance math.",
+      "why_it_works": "Pairs a grounded CPI percentage unambiguously with the noun 'RATES' in bold Newsreader serif typography on a warm paper (#F4F1EA) print layout, delivering a high-authority macro hook that pays off within the first 15 seconds."
+    },
+    {
+      "concept_name": "The Gavel and the Fender",
+      "focal_visual": "A tactile FT-style print editorial collage on warm textured paper (#F4F1EA) showing a classic wooden courtroom gavel resting directly atop a crumpled silver aluminum car fender, framed by fine archival ink (#1A1918) hairline rules and a muted ochre (#B87314) paper clip.",
+      "text_overlay": "THE HIDDEN BILL",
+      "curiosity_gap": "Juxtaposes a courtroom gavel with a damaged car fender, making viewers wonder how legal battles and litigation funding are silently inflating their monthly auto bill.",
+      "why_it_works": "Highlights the underreported social inflation mechanism through a striking, single-focus warm-paper editorial visual without relying on chart summaries, paying off cleanly during the opening minute's preview of the three structural cost drivers."
+    }
+  ]
+}

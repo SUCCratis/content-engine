@@ -51,6 +51,123 @@ export const StatCallout: React.FC<{
   const compareRight = beat.data_payload?.compare_right as
     | { label: string; stat: string; tone?: string }
     | undefined;
+  const ledger = (beat.data_payload?.ledger || []) as {
+    stat: string;
+    label: string;
+    date?: string;
+    source?: string;
+  }[];
+
+  if (ledger.length > 0 && !(compareLeft && compareRight)) {
+    // Short list: the previous figure sits muted above, the new one slides in below.
+    // Each row names its own source (the rows come from different sources) and its label never
+    // repeats the row's own number (the figure is already shown large on the right).
+    const rows = [
+      ...ledger,
+      {
+        stat: heroStat,
+        label: (beat.data_payload?.row_label as string) || activeHeadline,
+        date: dateSpan,
+        source: (beat.data_payload?.row_source as string) || "",
+      },
+    ];
+    const rowIn = (i: number) =>
+      i < ledger.length
+        ? spring({ frame: frame + 4 - i * 4, fps, config: { damping: 20, stiffness: 120 } })
+        : statPop;
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          padding: "72px 96px 68px 96px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          boxSizing: "border-box",
+          transform: `translateY(${drift}px)`,
+        }}
+      >
+        <div style={{ width: `${ruleWidth}%`, height: 2.5, backgroundColor: theme.ink, marginBottom: 8 }} />
+        {rows.map((r, i) => {
+          const isNew = i === rows.length - 1;
+          const k = rowIn(i);
+          // Before the punch the new row is laid out but invisible (statPop is 0), so the rows above
+          // never shift when it appears.
+          return (
+            <div
+              key={i}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "190px 1fr auto",
+                alignItems: "baseline",
+                gap: 36,
+                padding: isNew ? "30px 0 26px 0" : "18px 0",
+                borderBottom: `1.5px solid ${theme.rule}`,
+                opacity: k,
+                transform: `translateY(${(1 - k) * (isNew ? 22 : 10)}px)`,
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: FONTS.sans,
+                  fontSize: isNew ? 26 : 22,
+                  fontWeight: 700,
+                  letterSpacing: 1.2,
+                  textTransform: "uppercase",
+                  color: theme.muted,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {r.date || ""}
+              </span>
+              <span style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <span
+                  style={{
+                    fontFamily: FONTS.serif,
+                    fontSize: isNew ? 56 : 34,
+                    fontWeight: isNew ? 700 : 500,
+                    lineHeight: 1.08,
+                    letterSpacing: isNew ? -1.1 : -0.4,
+                    color: isNew ? theme.ink : theme.muted,
+                  }}
+                >
+                  {r.label}
+                </span>
+                {r.source ? (
+                  <span
+                    style={{
+                      fontFamily: FONTS.mono,
+                      fontSize: isNew ? 22 : 19,
+                      fontWeight: 500,
+                      letterSpacing: 0.4,
+                      color: theme.muted,
+                    }}
+                  >
+                    {r.source}
+                  </span>
+                ) : null}
+              </span>
+              <span
+                style={{
+                  fontFamily: FONTS.sans,
+                  fontSize: isNew ? (r.stat.length > 8 ? 112 : 136) : 46,
+                  fontWeight: 800,
+                  letterSpacing: isNew ? -3 : -1,
+                  color: isNew ? heroColor : theme.muted,
+                  fontVariantNumeric: "tabular-nums",
+                  lineHeight: 1,
+                  textAlign: "right",
+                }}
+              >
+                {r.stat}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div

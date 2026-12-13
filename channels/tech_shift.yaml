@@ -8,6 +8,16 @@ editorial_lens: >
 tone: Crisp, technical-yet-accessible, kinetic, systems-minded
 target_audience: Engineers, founders, tech investors, and hardware/AI enthusiasts
 
+visual_grammar:  # what the writer may plan, beat to beat; checked by the linter
+  heroes_per_chapter: "1-3"        # illustrations, Blender clips, custom scenes
+  custom_scenes_per_episode: "2-4" # bespoke animated diagrams (CustomComponent + SceneBrief)
+  max_shot_share: 0.45             # no shot type over 45% of beats
+  illustration_style: ""
+
+viewer_review:  # `engine watch`: the niche and the channels that set the bar
+  niche: tech/semiconductor economics
+  reference_channels: [Asianometry, TechAltar, Coldfusion]
+
 routing:
   min_rpm: 12.0
   similarity_threshold: 0.22

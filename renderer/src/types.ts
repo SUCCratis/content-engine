@@ -70,6 +70,7 @@ export interface ChannelProfile {
   target_audience: string;
   theme: ChannelTheme;
   audio: ChannelAudio;
+  bookends?: { intro_seconds: number; outro_seconds: number; outro_line: string; min_runtime_seconds: number };
 }
 
 export interface WordTiming {
@@ -139,6 +140,11 @@ export type StoryboardProps = {
   speech_intervals: Array<[number, number]>;
   thumbnail_spec: ThumbnailSpec;
   beats: Beat[];
+  // Channel bookends, set by the audio stage (0 frames = none)
+  intro_start_frame?: number;
+  intro_frames?: number;
+  outro_start_frame?: number;
+  outro_frames?: number;
 };
 
 export interface CustomSceneProps {

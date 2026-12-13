@@ -382,7 +382,8 @@ export const MultiSeriesChart: React.FC<{
               />
             )}
 
-            {/* Threshold / Inflection Vertical Marker (appears only once time cursor reaches it) */}
+            {/* Threshold / Inflection Vertical Marker (appears only once time cursor reaches it). The label states the
+                primary series value at that year, so the marker wears the primary line colour, never the secondary's. */}
             {thresholdLabel && thresholdPop > 0.02 && (
               <g opacity={thresholdPop}>
                 <line
@@ -390,7 +391,7 @@ export const MultiSeriesChart: React.FC<{
                   x2={threshPt.x}
                   y1={padTop}
                   y2={padTop + plotH}
-                  stroke={theme.warning}
+                  stroke={primaryColor}
                   strokeWidth={2.5}
                   strokeDasharray="7 6"
                 />
@@ -400,7 +401,7 @@ export const MultiSeriesChart: React.FC<{
                   width={badgeW}
                   height={36}
                   rx={2}
-                  fill={theme.warning}
+                  fill={primaryColor}
                 />
                 <text
                   x={badgeX + badgeW / 2}

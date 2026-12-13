@@ -22,7 +22,8 @@ Used in `b01_hook.mp4`. The model's blue swoosh badge texture was replaced with 
 Blender scene and generators live in the session scratchpad (`scratchpad/blender/hero_b01.blend`, `scratchpad/assets/*.py`).
 
 ## Thumbnail
-- `thumbnail.png` is the creator's own image (made outside this pipeline; car badge removed), resized to 1280x720. Text shown: "+52.6%" (dossier: SETE 2019->2026) and "2019". The red arrow is illustrative, not to scale; the right-hand bar is labelled "NOW".
+- `thumbnail.png` = `thumbnail_c.png` ("THE HIDDEN BILL": gavel on a crumpled fender; no figures), chosen 12-13 after round-3 reviews (C: Click & Hook PASS, Visual PASS; A: Visual FAIL).
+- The creator's own earlier image ("+52.6%" / "2019", car badge removed) is kept at `_replaced/thumbnail_creator_own.png`.
 - Our earlier pipeline version ("THE 52.6% TRAP") is kept in the scratch folder only.
 
 
@@ -37,7 +38,7 @@ Contact sheet: `.scratch/visuals/contact_sheet_all.png`. Generators: `.scratch/v
 - b21_loss_severity: ccc, "larger share of claims entering the system have higher-severity outcomes".
 - b59_fleet_turnover_lockin: ccc, headline + bullets, highlight "12 million fewer vehicles 6 years old or newer".
 - b23_bridge_courtroom: iii, article headline banner.
-- b25_social_inflation: iii, excess litigation value vs. inflation in auto liability. The page never uses "social inflation"; closest passage.
+- b25_social_inflation (b28): iii, opening paragraph (accidents, repair and medical costs, then "another factor ...: litigation"). No figures; the page never uses "social inflation". 12-12: replaced the old crop, which began mid-sentence ("That figure is ...") and showed $143.6B-$173.1B that the narration never says.
 - b28_excess_defined: iii, "Putting a Price on the Litigation Trend", "excess value" definition.
 - b30_liability_swell: iii, Bugbee quote on claim severity / litigation activity.
 - b62_litigation_pressure: iii, closing "legal system abuse ... rising liability costs". No third-party litigation funding text on the page; closest passage.

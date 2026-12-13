@@ -12,6 +12,7 @@ from engine.audio.cue_aligner import export_cues_json
 from engine.audio.sfx_gen import ensure_ambient_music_bed
 from engine.config import EngineSettings
 from engine.models import Beat, ShotType, Storyboard
+from engine.packaging.edit_cuts import apply_edit_cuts, apply_holds
 
 SUPPORTED_IMAGE_EXTS: tuple[str, ...] = (".png", ".jpg", ".jpeg", ".webp")
 SUPPORTED_VIDEO_EXTS: tuple[str, ...] = (".mp4", ".mov", ".webm")
@@ -250,6 +251,130 @@ def _pick_beat_preview_frames(storyboard: Storyboard) -> list[tuple[str, int]]:
     return picks
 
 
+def sfx_beat_ids(beats: list[Beat]) -> set[str]:
+    """Beats allowed a cue sound: the opener, each chapter's first beat, `Voice: key` beats and the last beat.
+
+    A sound on every card makes the edit feel automated; this keeps a handful per episode.
+    """
+    allowed: set[str] = set()
+    prev_chapter = None
+    for i, b in enumerate(beats):
+        chapter = (b.chapter_label or "").split("—")[0].strip()
+        if i == 0 or i == len(beats) - 1 or chapter != prev_chapter or (b.voice or "").strip().lower() == "key":
+            allowed.add(b.id)
+        prev_chapter = chapter
+    return allowed
+
+
+def apply_sfx_budget(beats: list[Beat]) -> list[Beat]:
+    """Drop cue sounds outside the allowed beats (at most one sound per allowed beat)."""
+    allowed = sfx_beat_ids(beats)
+    out: list[Beat] = []
+    for b in beats:
+        kept = False
+        cues = []
+        for c in b.cues:
+            keep = b.id in allowed and c.sfx_cue is not None and not kept
+            kept = kept or keep
+            cues.append(c if keep or c.sfx_cue is None else c.model_copy(update={"sfx_cue": None}))
+        out.append(b.model_copy(update={"cues": cues}))
+    return out
+
+
+def clamp_beat_overlaps(beats: list[Beat]) -> list[Beat]:
+    """End each beat exactly where the next one starts.
+
+    Frame rounding can leave a beat running one frame into the next; on that frame both are drawn
+    and the incoming beat's fade-in shows the outgoing one through it (a visible double image).
+    """
+    out: list[Beat] = []
+    for b, nxt in zip(beats, beats[1:] + [None]):
+        if nxt is not None and b.start_frame + b.duration_frames > nxt.start_frame:
+            b = b.model_copy(update={"duration_frames": max(1, nxt.start_frame - b.start_frame)})
+        out.append(b)
+    return out
+
+
+LEDGER_MAX_ROWS = 1  # the previous figure only: longer running lists made four cards in a row look templated
+
+_FIGURE = (
+    r"(?:[+\-−]?\$\d[\d,]*(?:\.\d+)?\s*(?:trillion|billion|million|thousand|[TBMK]\b)?"  # $31,537  $4.9 Billion
+    r"|[+\-−]?\d[\d,]*(?:\.\d+)?\s*(?:%|percent\b)"  # 22.6%  55 percent
+    r"|[+\-−]?\d[\d,]*\.\d+)"  # 54.0
+    r"(?:\s*(?:to|–|—|-)\s*\$?\d[\d,]*(?:\.\d+)?\s*(?:%|percent\b|trillion|billion|million|thousand|[TBMK]\b)?)?"
+)
+_ARTICLE_FIGURE_RE = re.compile(rf"(?:\b(?:a|an|the)\s+)?{_FIGURE}", re.IGNORECASE)
+_LEDGER_FILLER = {
+    "a", "an", "the", "in", "at", "of", "to", "for", "since", "from", "by", "is", "was", "now",
+    "hit", "hits", "reach", "reaches", "reached", "top", "tops", "topped",
+}
+
+
+def ledger_row_label(headline: str, date_span: str = "") -> str:
+    """A card's headline without the figure it already shows large (and without its date, which has a column).
+
+    "Average Commercial Claim Hits $31,537" -> "Average Commercial Claim". A headline with no figure in
+    it is returned unchanged.
+    """
+    label = " ".join((headline or "").split())
+    stripped = _ARTICLE_FIGURE_RE.sub(" ", label)
+    if stripped == label:
+        return label
+
+    def tidy(text: str) -> str:
+        words = [w for w in re.split(r"\s+", text.strip()) if w]
+        while words and words[0].strip(",;:").lower() in _LEDGER_FILLER:
+            words.pop(0)
+        while words and words[-1].strip(",;:").lower() in _LEDGER_FILLER:
+            words.pop()
+        return re.sub(r"\s+([,;:])", r"\1", " ".join(words)).strip(" ,;:")
+
+    date = " ".join((date_span or "").split())
+    if date:
+        no_date = tidy(re.sub(re.escape(date), " ", stripped, flags=re.IGNORECASE))
+        if len(no_date.split()) >= 2:
+            return no_date
+    return tidy(stripped) or label
+
+
+def ledger_row_source(source_name: str) -> str:
+    """Short publisher name for a ledger row: first source, no `Source:` prefix, no parenthetical acronym."""
+    first = (source_name or "").split(";")[0]
+    first = re.sub(r"^\s*source:\s*", "", first, flags=re.IGNORECASE)
+    return re.sub(r"\s*\([^)]*\)", "", first).strip()
+
+
+def apply_stat_ledger(beats: list[Beat]) -> list[Beat]:
+    """Give each stat card the previous stat card's figure from its chapter (`data_payload.ledger`).
+
+    StatCallout then draws a short list instead of another identical card: the previous figure muted
+    above, the new one sliding in below. Every row names its own source and carries a label without
+    its figure, so one row never wears another row's source and never repeats its own number.
+    """
+    out: list[Beat] = []
+    seen: list[dict] = []
+    prev_chapter = None
+    for b in beats:
+        chapter = (b.chapter_label or "").split("—")[0].strip()
+        if chapter != prev_chapter:
+            seen = []
+        prev_chapter = chapter
+        payload = dict(b.data_payload or {})
+        stat = payload.get("hero_stat") or payload.get("reveal_stat")
+        if b.shot_type == ShotType.STAT_CALLOUT and stat and not payload.get("compare_left"):
+            date = payload.get("date_span") or ""
+            label = ledger_row_label(b.headline, date)
+            source = ledger_row_source(b.source_name)
+            if seen:
+                payload["ledger"] = seen[-LEDGER_MAX_ROWS:]
+                payload["row_label"] = label
+                payload["row_source"] = source
+            seen = seen + [{"stat": stat, "label": label, "date": date, "source": source}]
+            b = b.model_copy(update={"data_payload": payload})
+        out.append(b)
+    return out
+
+
 def _prepare_staged_props(
     settings: EngineSettings,
     storyboard: Storyboard,
@@ -289,6 +414,14 @@ def _prepare_staged_props(
                 else f"assets/{b.id}.png or .mp4"
             )
         updated_beats.append(b.model_copy(update={"data_payload": p}))
+    updated_beats = apply_sfx_budget(updated_beats)
+    updated_beats = apply_stat_ledger(updated_beats)
+    updated_beats = clamp_beat_overlaps(updated_beats)
+    # Picture changes on words, not in every pause (engine/packaging/edit_cuts.py). Visual timing only.
+    updated_beats = apply_edit_cuts(
+        updated_beats, intro_start_frame=storyboard.intro_start_frame if storyboard.intro_frames else -1
+    )
+    updated_beats = apply_holds(updated_beats)
 
     updated_audio_cfg = storyboard.channel_profile.audio.model_copy(
         update={"music_track_path": rel_music_bed}

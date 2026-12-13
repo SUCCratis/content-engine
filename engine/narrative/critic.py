@@ -68,6 +68,7 @@ _ANTITHESIS_PATTERNS: list[tuple[str, str]] = [
     ("not_x_but_y", r"\bnot\s+[^.,;]{2,35},?\s+but\b"),
     ("isnt_x_its_y", r"\b(isn['’]t|wasn['’]t)\s+[^.,;]{2,35}[—–-]+\s*it['’]s\b"),
     ("back_in_by", r"\bback in\s+\d{4}\b.+?\bby\s+\d{4}\b"),
+    ("negate_then_flip", r"\b\w+n['’]t\b[^.!?]{2,90}[.!?]\s+(?:Today|Instead|It|They|Their)\b"),
 ]
 
 _FALLBACK_ROTATION = [

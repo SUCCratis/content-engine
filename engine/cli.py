@@ -208,6 +208,53 @@ def cmd_qa(settings: EngineSettings, episode_dir: Path, review: str | None) -> i
     return 1 if report.failed else 0
 
 
+def cmd_watch(settings: EngineSettings, episode_dir: Path) -> int:
+    from engine.qa.viewer_review import run_viewer_review
+
+    ep_dir = episode_dir if episode_dir.is_absolute() else (settings.root_dir / episode_dir).resolve()
+    verdict, report = run_viewer_review(settings, ep_dir, log=lambda m: console.print(f"  {m}"))
+    color = {"SHIP": "green", "REVISE": "yellow", "SCRAP": "red"}.get(verdict, "white")
+    console.print(f"Viewer review: [{color}]{verdict}[/{color}] -> [cyan]{report.relative_to(ep_dir)}[/cyan]")
+    return 0
+
+
+def cmd_art(settings: EngineSettings, episode_dir: Path, beats: str, apply: bool, size: str, check: str | None) -> int:
+    import dataclasses
+
+    from engine.packaging.beat_art import make_beat_art
+
+    if check is not None:
+        settings = dataclasses.replace(settings, qa_review=check)
+    ep_dir = episode_dir if episode_dir.is_absolute() else (settings.root_dir / episode_dir).resolve()
+    results = make_beat_art(settings, ep_dir, beats.split(",") if beats else None, apply=apply, size=size,
+                            log=lambda m: console.print(f"  {m}"))
+    for r in results:
+        console.print(f"  {r.beat_id}: [cyan]{r.path.relative_to(ep_dir) if r.path else '-'}[/cyan]")
+        for n in r.notes:
+            console.print(f"     [yellow]{n}[/yellow]")
+    if not apply:
+        console.print("Candidates are in [cyan]assets/_art/[/cyan]; re-run with --apply, or copy one over the beat's file.")
+    return 0
+
+
+def cmd_thumbnail(settings: EngineSettings, episode_dir: Path, count: int, check: str | None) -> int:
+    import dataclasses
+
+    from engine.packaging.thumbnail import make_thumbnail_options
+
+    if check is not None:
+        settings = dataclasses.replace(settings, qa_review=check)
+    ep_dir = episode_dir if episode_dir.is_absolute() else (settings.root_dir / episode_dir).resolve()
+    options = make_thumbnail_options(settings, ep_dir, count=count, log=lambda m: console.print(f"  {m}"))
+    for o in options:
+        where = f"[cyan]{o.path.relative_to(ep_dir)}[/cyan]" if o.path else "[yellow]not made[/yellow]"
+        console.print(f"  {o.label}) {where} — \"{o.text}\" ({o.concept})")
+        for n in o.notes:
+            console.print(f"     [yellow]{n}[/yellow]")
+    console.print("Pick one and save it as [cyan]assets/thumbnail.png[/cyan].")
+    return 0 if any(o.path for o in options) else 1
+
+
 def print_qa_summary(report, path: Path) -> None:
     fails = sum(f.severity == "fail" for f in report.findings)
     warns = len(report.findings) - fails
@@ -295,6 +342,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="AI frame review: off | ollama:<model> | gemini[:<model>] (default: QA_REVIEW in .env, else off)",
     )
 
+    p_th = sub.add_parser("thumbnail", help="Draw AI thumbnail options (paid image calls) with exact typeset text")
+    p_th.add_argument("episode_dir", help="Path to episodes/<slug>")
+    p_th.add_argument("--count", type=int, default=3, help="Options to make, one per writer concept (default 3)")
+    p_th.add_argument(
+        "--check",
+        default=None,
+        help="Stray-text check for the art: off | ollama:<model> | gemini[:<model>] (default: QA_REVIEW)",
+    )
+
+    p_art = sub.add_parser("art", help="Draw illustration-beat art with the image model (paid image calls)")
+    p_art.add_argument("episode_dir", help="Path to episodes/<slug>")
+    p_art.add_argument("--beats", default="", help="Comma-separated beat ids or prefixes, e.g. b11,b58 (default: all hero beats)")
+    p_art.add_argument("--apply", action="store_true", help="Swap the new art in; old files move to assets/_replaced/")
+    p_art.add_argument("--size", default="1K", choices=["1K", "2K", "4K"], help="Image size (1K about $0.034, 2K $0.05)")
+    p_art.add_argument("--check", default=None, help="Stray-text check: off | ollama:<model> | gemini[:<model>] (default: QA_REVIEW)")
+
+    p_watch = sub.add_parser("watch", help="Paid model watches the final video + thumbnail -> 07_viewer_review.md")
+    p_watch.add_argument("episode_dir", help="Path to episodes/<slug>")
+
     p_demo = sub.add_parser("demo", help="Run reproducible ~60s housing demo")
     p_demo.add_argument("--channel", default="macro_signal")
     p_demo.add_argument("--no-render", action="store_true")
@@ -342,6 +408,12 @@ def main(argv: list[str] | None = None) -> int:
         from engine.studio.server import serve
 
         return serve(settings, Path(args.episode_dir), port=args.port, open_browser=not args.no_open)
+    if args.command == "watch":
+        return cmd_watch(settings, Path(args.episode_dir))
+    if args.command == "art":
+        return cmd_art(settings, Path(args.episode_dir), args.beats, args.apply, args.size, args.check)
+    if args.command == "thumbnail":
+        return cmd_thumbnail(settings, Path(args.episode_dir), args.count, args.check)
     if args.command == "qa":
         return cmd_qa(settings, Path(args.episode_dir), args.review)
     if args.command == "demo":

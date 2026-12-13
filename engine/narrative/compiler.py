@@ -42,8 +42,9 @@ class _OutlineAndThumbnailsDraft(BaseModel):
     """Strictly typed schema for multi-chapter outline + curiosity-gap thumbnail concepts."""
 
     episode_title: str
-    chapters: list[ChapterOutline] = Field(default_factory=list)
-    thumbnail_concepts: list[ThumbnailConcept] = Field(default_factory=list)
+    # Required (no default): with a default the schema marks them optional and the model may skip them.
+    chapters: list[ChapterOutline]
+    thumbnail_concepts: list[ThumbnailConcept]
 
 
 def assemble_script_prompt(
@@ -138,6 +139,7 @@ def assemble_script_prompt(
         )
 
     art_direction_block = format_channel_art_direction(channel)
+    grammar = channel.visual_grammar
 
     producer_block = (
         f"\nPRODUCER NOTE (MUST HONOR):\n{producer_note.strip()}\n"
@@ -236,22 +238,25 @@ Verified Facts:
    - Write natural spoken English. NEVER include `=`, parentheses `()`, base-period strings like `1982-84`, or `"jump of plus X%"`.
    - Spell out single-digit counts before nouns ("four ultrasonic sensors", "two states", "three carriers") so TTS never blurs "4" with "for" or "2" with "to".
    - Mix crisp 4-8 word punchy sentences with 14-22 word analytical sentences for human rhythm.
+   - Use the "negate, then flip" pattern ('X isn't Y. It's Z.', 'That wasn't A. It was B.', 'shouldn't... Today, it does.') at most twice per episode; state the point directly and carry the thought across beats with varied, multi-clause sentences.
 8. SHOTLIST PACING & REAL PRIMARY-SOURCE ARTIFACTS (`4 to 7 seconds per beat`):
    - Number beat IDs sequentially starting at `{b_first}_<short_slug>` (then `{b_second}_...`). {act_rule}
-   - NEVER emit two consecutive beats with the same `shot=` type; limit `media_or_3d_hero` to 1–2 beats per chapter.
+   - NEVER emit two consecutive beats with the same `shot=` type; use {grammar.heroes_per_chapter} `media_or_3d_hero` beats per chapter, and no shot type may fill more than {int(grammar.max_shot_share * 100)}% of the beats.
    - Alternate cleanly across these 4 shot types (`shot=`):
      - `data_chart` (a time series or comparison bars from the DATA INVENTORY)
      - `stat_callout` (brief kinetic single-figure punch from the DATA INVENTORY)
      - `editorial_clipping` (REAL primary-source artifacts only: actual regulatory filings, company earnings tables, research report pages, official statistics releases, or real documents with actual numbers — NEVER blank `■■■■` forms or fabricated CSS newspaper mockups)
-     - `media_or_3d_hero` (1-2 signature beats for a real photo, editorial illustration, or Blender 3D clip)
+     - `media_or_3d_hero` (a real photo, an editorial illustration, a Blender 3D clip, or a CUSTOM SCENE)
+   - CUSTOM SCENES ({grammar.custom_scenes_per_episode} per episode, never more than one per chapter, at the moments a mechanism is hardest to picture): a `media_or_3d_hero` beat with `CustomComponent: <PascalCaseName>` and `SceneBrief: <one or two sentences: what moves, in what order, synced to which spoken phrase>`. A custom scene is a bespoke animated diagram (a threshold being crossed, money flowing between parties, parts stacking into a cost), drawn with shapes and short labels — it shows NO number that is not in the DATA INVENTORY. Each scene name is used once.
 9. DATA BEATS ARE BUDGETED — EVERY CHART AND STAT CARD NAMES ITS DATA:
    - Every `data_chart` and `stat_callout` beat MUST include a `Data:` line with one ref from the DATA INVENTORY (copy it exactly). Other shot types have no `Data:` line.
    - `data_chart` takes `line:` or `bars:` refs; `stat_callout` takes one `stat:` ref. Combine two time series on one chart with `line:<a> + line:<b>`.
    - Each `stat:` and `bars:` ref may be used by ONE beat in the whole episode. A `line:` series may be used by at most {MAX_USES_PER_SERIES} beats, and a reuse MUST change the emphasis: `line:<id>@<label>` draws up to that label and marks it; `line:<id>@<label>..` zooms from that label to the end.
    - NEVER use a ref marked USED UP. When the inventory runs out, carry the argument with `editorial_clipping` and `media_or_3d_hero` beats instead — never invent a number or reuse a chart.
-   - A `stat_callout` beat's narration MUST say its figure in digits exactly as the inventory shows it (e.g. "22.6 percent", "$4.9 billion"), and its `Source:` / `SourceURL:` / `DatasetOrDate:` MUST be that inventory item's own source.
+   - A `stat_callout` beat's narration MUST say its figure in digits as the inventory shows it (e.g. "22.6 percent", "$4.9 billion"), dropping a trailing ".0" ("54 percent", never "54.0 percent", which the voice reads as "point zero"), and its `Source:` / `SourceURL:` / `DatasetOrDate:` MUST be that inventory item's own source.
    - Every `VisualDirection:` MUST strictly match the Channel Art Direction above.
    - Emit ONLY 1 `[CUE ...]` line per beat referencing an exact verbatim phrase from THAT beat's narration (never repeat cues from other beats).
+   - Sound effects are rare: add `sfx=` to a cue ONLY on a chapter's first beat or a `Voice: key` beat (about one per chapter). Every other cue has no `sfx=`.
 10. KEY LINES (optional): The opener and the final beat are always voiced with the channel's crisper premium voice. You MAY add a `Voice: key` line to at most 3 other beats in the whole episode — only the biggest reveal or turning-point lines. Most beats have no `Voice:` line.
 
 === REQUIRED OUTPUT FORMAT (PURE MARKDOWN, NO OUTER CODE FENCES) ===
@@ -288,6 +293,7 @@ def generate_outline_and_thumbnails(
     channel: ChannelProfile,
     writer_llm: LLMProvider,
     target_minutes: int = 7,
+    producer_note: str = "",
 ) -> tuple[str, list[ChapterOutline], list[ThumbnailConcept]]:
     """Generate a full multi-chapter documentary outline and 2-3 curiosity-gap thumbnail concepts."""
     if writer_llm.name == "demo":
@@ -385,7 +391,17 @@ def generate_outline_and_thumbnails(
         "Chapter 5 MUST synthesize the structural floor (~65–80s).\n"
         "3) 3 distinct ThumbnailConcepts strictly matching the Channel Art Direction, Semantic Clarity, and Grounded Dossier Numbers."
     )
+    note = producer_note.split("\n## ", 1)[0].strip()  # the editorial part, not asset lists
+    if note and not note.startswith("<!--"):
+        user_prompt += f"\n\nPRODUCER NOTE (MUST HONOR; it may override the chapter timings above):\n{note}"
     draft = writer_llm.complete_json(sys_prompt, user_prompt, _OutlineAndThumbnailsDraft)
+    if not draft.chapters:  # never write an empty script from an empty outline
+        draft = writer_llm.complete_json(
+            sys_prompt, user_prompt + "\n\nYour previous answer had NO chapters. Return all 5 chapters.",
+            _OutlineAndThumbnailsDraft,
+        )
+        if not draft.chapters:
+            raise RuntimeError("Writer returned an outline with no chapters twice; nothing was written.")
 
     thumb_errors = validate_thumbnail_concepts(draft.thumbnail_concepts, facts, channel)
     if thumb_errors:
@@ -481,7 +497,9 @@ def _normalize_chapter_beats(
                     "VisualDirection:",
                     "Data:",
                     "Voice:",
+                    "Visual:",
                     "CustomComponent:",
+                    "SceneBrief:",
                     "AssetFile:",
                     "[CUE ",
                 )
@@ -761,7 +779,7 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
             if comp != VisualComponentType.CUSTOM_SCENE:
                 comp = VisualComponentType.MEDIA_OR_3D_HERO
             payload = {
-                **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "custom_component", "unmute_video"}},
+                **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "custom_component", "scene_brief", "unmute_video"}},
                 "caption": b.visual_direction or b.sublabel,
                 "date_span": _extract_beat_date_span(b, facts) or default_span,
             }

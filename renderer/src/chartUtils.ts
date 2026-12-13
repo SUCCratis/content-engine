@@ -64,15 +64,40 @@ export function formatBeatSourceAttribution(beat: Beat): string {
   if (!rawName) {
     return "";
   }
-  const cleanName = rawName.replace(/^source:\s*/i, "").replace(/\s*\(Python computed\)/i, "").trim();
+  const cleanName = dedupeSourceNames(
+    rawName.replace(/^source:\s*/i, "").replace(/\s*\(Python computed\)/i, "").trim()
+  );
   const ds = (beat.dataset_or_date || "").trim();
   if (!ds) {
     return `Source: ${cleanName}`;
   }
-  // Keep multi-series dataset strings compact and readable on mobile
-  const compactDs = ds.includes(";")
-    ? ds.split(";")[0].trim()
-    : ds;
-  const combined = `Source: ${cleanName} · ${compactDs}`;
+  // A chart that draws several datasets gets the plain source names: naming only the first
+  // dataset's series ID would credit one series for the whole chart.
+  if (ds.includes(";")) {
+    return `Source: ${cleanName}`;
+  }
+  const combined = `Source: ${cleanName} · ${ds}`;
   return combined.length > 88 ? `Source: ${cleanName}` : combined;
+}
+
+/**
+ * "A (X); A (X)" and "A (X) & B (Y); B (Y)" list a source twice when several datasets share a
+ * publisher: keep each publisher once, in first-seen order, joined with " & ".
+ */
+export function dedupeSourceNames(name: string): string {
+  const parts = name
+    .split(";")
+    .flatMap((p) => p.split(/\)\s*&\s*/).map((q, i, arr) => (i < arr.length - 1 ? `${q})` : q)))
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const p of parts) {
+    const acronym = p.match(/\(([^)]+)\)\s*$/);
+    const key = (acronym ? acronym[1] : p).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    kept.push(p);
+  }
+  return kept.join(" & ");
 }

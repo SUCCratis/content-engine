@@ -83,6 +83,10 @@ _NON_BLS_PART_TERMS = (
 )
 
 
+# "54.0 percent" is read aloud as "fifty-four point zero"; spoken figures drop a trailing .0
+_TRAILING_ZERO_DECIMAL = re.compile(r"(?<![\d.])(\d[\d,]*)\.0+(?![\d])")
+
+
 def _find_missing_space_tokens(text: str) -> list[str]:
     bad: list[str] = []
     for match in re.finditer(r"\b\d+[A-Za-z]{2,}\b", text):
@@ -261,6 +265,35 @@ def validate_data_bindings(storyboard: Storyboard, facts: FactGraph, bound: bool
     return errors
 
 
+SHOT_MIX_MIN_BEATS = 12  # shorter scripts (single chapters, demos) are too small to judge
+
+
+def validate_shot_mix(storyboard: Storyboard) -> list[str]:
+    """Channel visual grammar: no shot type over its share, and custom scene names used once."""
+    errors: list[str] = []
+    beats = storyboard.beats
+    grammar = storyboard.channel_profile.visual_grammar
+    if len(beats) >= SHOT_MIX_MIN_BEATS:
+        counts: dict[str, int] = {}
+        for b in beats:
+            counts[b.shot_type.value] = counts.get(b.shot_type.value, 0) + 1
+        for shot, n in sorted(counts.items()):
+            if n / len(beats) > grammar.max_shot_share + 1e-9:
+                errors.append(
+                    f"[shot_mix] {n} of {len(beats)} beats are `{shot}` ({n / len(beats):.0%}); the channel allows "
+                    f"{grammar.max_shot_share:.0%}. Turn some into other shot types (custom scenes, illustrations, charts)."
+                )
+    seen: dict[str, str] = {}
+    for b in beats:
+        name = str(b.data_payload.get("custom_component", "")).strip()
+        if not name:
+            continue
+        if name in seen:
+            errors.append(f"[{b.id}] Custom scene '{name}' is already used by {seen[name]}; each scene appears once.")
+        seen.setdefault(name, b.id)
+    return errors
+
+
 def lint_storyboard_hard(
     storyboard: Storyboard,
     facts: FactGraph | None = None,
@@ -290,6 +323,10 @@ def lint_storyboard_hard(
         bad_concat = _find_missing_space_tokens(text)
         if bad_concat:
             errors.append(f"[{beat.id}] Narration has missing value-unit space: {bad_concat}")
+        for m in _TRAILING_ZERO_DECIMAL.finditer(text):
+            errors.append(
+                f"[{beat.id}] Narration says '{m.group(0)}' — the voice reads it as 'point zero'; write '{m.group(1)}'."
+            )
 
         # Homophone check (e.g., '4 ultrasonic' -> TTS blurs '4' with 'for')
         for m in _HOMOPHONE_DIGIT_PATTERN.finditer(text):
@@ -381,6 +418,7 @@ def lint_storyboard_hard(
     # 6. Data beats: own ref, budget, spoken stat, matching source, no duplicate renders
     if check_data and facts is not None:
         errors.extend(validate_data_bindings(storyboard, facts, bound=data_bound))
+        errors.extend(validate_shot_mix(storyboard))
 
     if fail_fast and errors:
         raise HardLintError(errors)
