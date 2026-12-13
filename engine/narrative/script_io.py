@@ -141,6 +141,12 @@ def write_script_md(storyboard: Storyboard, out_path: Path) -> Path:
                 lines.append(f"SceneBrief: {beat.data_payload['scene_brief']}")
         elif beat.data_payload.get("asset_file") and not str(beat.data_payload["asset_file"]).startswith("episode_assets/"):
             lines.append(f"AssetFile: {beat.data_payload.get('asset_file', '')}")
+        if beat.data_payload.get("recap_beats"):
+            lines.append(f"Recap: {', '.join(beat.data_payload['recap_beats'])}")
+        if beat.data_payload.get("highlight_band"):
+            hb = beat.data_payload["highlight_band"]
+            lbl = hb.get("label", "")
+            lines.append(f"HighlightBand: {hb.get('yPct', 36)},{hb.get('hPct', 24)},{lbl}")
         lines.append("")
         lines.append(beat.narration.strip())
         lines.append("")
@@ -229,6 +235,27 @@ def parse_script_md_strict(
             comp = VisualComponentType.CUSTOM_SCENE
         if current_meta.get("asset_file"):
             payload["asset_file"] = current_meta["asset_file"]
+        else:
+            payload.pop("asset_file", None)
+            payload.pop("asset_kind", None)
+        if current_meta.get("recap"):
+            payload["recap_beats"] = [
+                r.strip() for r in current_meta["recap"].split(",") if r.strip()
+            ]
+        else:
+            payload.pop("recap_beats", None)
+            payload.pop("recap_chips", None)
+        if current_meta.get("highlight_band"):
+            parts = [p.strip() for p in current_meta["highlight_band"].split(",", 2)]
+            try:
+                y_pct = float(parts[0])
+                h_pct = float(parts[1]) if len(parts) > 1 else 24.0
+                hb_label = parts[2] if len(parts) > 2 else ""
+                payload["highlight_band"] = {"yPct": y_pct, "hPct": h_pct, "label": hb_label, "tone": "warning"}
+            except ValueError:
+                pass
+        else:
+            payload.pop("highlight_band", None)
 
         src_name = current_meta.get("source") or (base.source_name if base else "")
         src_url = current_meta.get("source_url") or (base.source_url if base else "")
@@ -315,6 +342,8 @@ def parse_script_md_strict(
             ("CustomComponent:", "custom_component"),
             ("SceneBrief:", "scene_brief"),
             ("AssetFile:", "asset_file"),
+            ("Recap:", "recap"),
+            ("HighlightBand:", "highlight_band"),
         ):
             if line.startswith(prefix):
                 current_meta[key] = line.split(":", 1)[1].strip()

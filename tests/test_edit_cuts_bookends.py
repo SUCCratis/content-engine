@@ -205,3 +205,48 @@ def test_visual_line_round_trips_through_script_md(tmp_path: Path) -> None:
     assert [b.visual for b in parsed.beats] == ["", "hold"]
     assert all("Visual" not in b.narration for b in parsed.beats)
     assert all("Visual" not in b.narration for b in parse_script_beats(text))  # teleprompter never reads it
+
+
+def test_held_beat_sfx_suppressed_and_recap_chips_attached(tmp_path: Path) -> None:
+    from engine.audio.sfx_gen import ensure_sfx_library
+    from engine.models import CueSpec, SfxCue
+    from engine.packaging.render_bridge import attach_recap_chips, strip_held_sfx
+
+    b0 = Beat(
+        id="b01",
+        act="act1",
+        shot_type=ShotType.STAT_CALLOUT,
+        narration="Costs rose 54 percent.",
+        visual_component=VisualComponentType.STAT_CALLOUT,
+        headline="Repair Costs Surged Since 2019",
+        data_payload={"hero_stat": "+54.0%", "date_span": "2019–2026"},
+    )
+    b1 = Beat(
+        id="b02",
+        act="act2",
+        shot_type=ShotType.MEDIA_OR_3D_HERO,
+        narration="Both forces hit together.",
+        visual_component=VisualComponentType.MEDIA_OR_3D_HERO,
+        headline="Two Forces",
+        data_payload={"recap_beats": ["b01"]},
+    )
+    b2 = Beat(
+        id="b03",
+        act="act2",
+        shot_type=ShotType.EDITORIAL_CLIPPING,
+        narration="Held line.",
+        visual_component=VisualComponentType.EDITORIAL_CLIPPING,
+        headline="Held",
+        data_payload={"held": True},
+        cues=[CueSpec(id="b03_c1", stage=1, trigger_phrase="Held line", action="highlight", sfx_cue=SfxCue.WHOOSH)],
+    )
+    with_chips = attach_recap_chips([b0, b1, b2])
+    assert with_chips[1].data_payload["recap_chips"] == [
+        {"label": "Repair Costs Surged Since 2019", "stat": "+54.0%", "tone": "warning"}
+    ]
+    cleaned = strip_held_sfx(with_chips)
+    assert cleaned[2].cues[0].sfx_cue is None
+
+    sfx_dir = ensure_sfx_library(tmp_path / "sfx")
+    assert (sfx_dir / "intro_sting.wav").exists()
+    assert (sfx_dir / "outro_chime.wav").exists()

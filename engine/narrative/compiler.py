@@ -632,7 +632,7 @@ def _extract_beat_hero_stat(beat: Beat, fallback: str = "") -> str:
 
 def _clipping_payload(b: Beat, payload: dict, date_span: str) -> dict:
     return {
-        **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "highlight_box"}},
+        **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "highlight_box", "highlight_band"}},
         "caption": b.visual_direction or b.sublabel,
         "highlight_label": _extract_beat_hero_stat(b, ""),
         "date_span": date_span,
@@ -681,7 +681,7 @@ def _line_payload(items: list, ref, date_span: str) -> dict:
     return payload
 
 
-def _bars_payload(item, date_span: str) -> dict:
+def _bars_payload(item, date_span: str, beat: Beat | None = None) -> dict:
     s = item.series
     ranked = sorted(zip(s.labels, s.values), key=lambda lv: lv[1])
     hi = ranked[-1][1] if ranked else 0.0
@@ -690,12 +690,37 @@ def _bars_payload(item, date_span: str) -> dict:
         {"label": lbl, "value": val, "tone": "danger" if val == hi else ("positive" if val == lo else "warning")}
         for lbl, val in zip(s.labels, s.values)
     ]
-    return {
+    text_blob = (
+        f"{beat.headline if beat else ''} {beat.narration if beat else ''} {beat.visual_direction if beat else ''}"
+    ).lower()
+    use_vertical = len(items) in {3, 4, 5} and any(
+        kw in text_blob for kw in ("price stack", "top of the", "well above", "vertical", "column")
+    )
+    payload: dict = {
         "items": items,
         "unit": s.unit or "%",
         "date_span": date_span,
         "axis_subtitle": s.axis_subtitle or (f"{s.title} ({date_span})" if date_span else s.title),
     }
+    if use_vertical:
+        payload["orientation"] = "vertical"
+    return payload
+
+
+def _find_matching_series(lead, facts: FactGraph):
+    """Find a dossier time-series matching a stat item (for grounded inline sparklines)."""
+    ds_low = (lead.dataset_or_date or "").lower()
+    ref_low = (lead.ref or "").lower()
+    for s in facts.series:
+        if not s.labels or len(s.values) < 3:
+            continue
+        # Only time-series (year labels) qualify for sparklines
+        if not all(re.fullmatch(r"\d{4}(?:[-/]\d{1,2})?(?:[-/]\d{1,2})?", lbl.strip()) for lbl in s.labels):
+            continue
+        sid = (s.series_id or "").lower()
+        if sid and (sid in ds_low or ref_low.endswith(sid)):
+            return s
+    return None
 
 
 def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> Storyboard:
@@ -757,7 +782,7 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
                     payload = _line_payload(items, ref, date_span)
                 elif ref.kind == "bars":
                     comp = VisualComponentType.RANKED_BAR_BREAKDOWN
-                    payload = _bars_payload(lead, date_span)
+                    payload = _bars_payload(lead, date_span, beat=b)
                 else:
                     comp = VisualComponentType.STAT_CALLOUT
                     clean_src = names[0].split("(")[0].strip() if names else ""
@@ -770,6 +795,24 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
                         "reveal_label": b.headline,
                         "reveal_tone": "danger",
                     }
+                    matched_s = _find_matching_series(lead, facts)
+                    if matched_s is not None:
+                        payload["sparkline_labels"] = list(matched_s.labels)
+                        payload["sparkline_values"] = rebase_to_100(matched_s.values)
+                        # If narration contrasts the primary series, attach grounded benchmark note
+                        primary_s = facts.series[0] if facts.series else None
+                        if (
+                            primary_s is not None
+                            and primary_s.series_id != matched_s.series_id
+                            and primary_s.total_pct_change is not None
+                            and any(kw in b.narration.lower() for kw in ("yet ", "while ", "never fell", "compared", "versus"))
+                        ):
+                            sign = "+" if primary_s.total_pct_change >= 0 else ""
+                            payload["compare_note"] = {
+                                "label": primary_s.title,
+                                "stat": f"{sign}{primary_s.total_pct_change:.1f}%",
+                                "tone": "danger",
+                            }
 
         elif shot == ShotType.EDITORIAL_CLIPPING:
             comp = VisualComponentType.EDITORIAL_CLIPPING
@@ -779,7 +822,11 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
             if comp != VisualComponentType.CUSTOM_SCENE:
                 comp = VisualComponentType.MEDIA_OR_3D_HERO
             payload = {
-                **{k: v for k, v in payload.items() if k in {"asset_file", "asset_kind", "custom_component", "scene_brief", "unmute_video"}},
+                **{
+                    k: v
+                    for k, v in payload.items()
+                    if k in {"asset_file", "asset_kind", "custom_component", "scene_brief", "unmute_video", "recap_beats", "recap_chips"}
+                },
                 "caption": b.visual_direction or b.sublabel,
                 "date_span": _extract_beat_date_span(b, facts) or default_span,
             }

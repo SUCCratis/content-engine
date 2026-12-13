@@ -100,7 +100,7 @@ export const MultiSeriesChart: React.FC<{
   const width = 1728;
   const height = 620;
   const padLeft = 112;
-  const padRight = rebasedTo100 && secondaryValues ? 248 : 188;
+  const padRight = rebasedTo100 && secondaryValues ? 296 : 196;
   const padTop = 64;
   const padBottom = 72;
   const plotW = width - padLeft - padRight;
@@ -146,21 +146,41 @@ export const MultiSeriesChart: React.FC<{
   const secTargetPt =
     secPoints.length > 0 ? secPoints[Math.min(secPoints.length - 1, targetEndIdx)] : null;
 
-  // Collision-safe vertical placement for endpoint callouts (min 46px separation)
+  // Collision-safe vertical placement for endpoint callouts (min 64px separation when naming both lines)
+  const minCalloutSep = secTargetPt ? 64 : 46;
   let primaryEndY = targetPt.y;
   let secEndY = secTargetPt ? secTargetPt.y : primaryEndY + 120;
-  if (secTargetPt && Math.abs(primaryEndY - secEndY) < 46) {
+  if (secTargetPt && Math.abs(primaryEndY - secEndY) < minCalloutSep) {
     const mid = (primaryEndY + secEndY) / 2;
+    const half = Math.ceil(minCalloutSep / 2);
     if (primaryEndY <= secEndY) {
-      primaryEndY = mid - 25;
-      secEndY = mid + 25;
+      primaryEndY = mid - half;
+      secEndY = mid + half;
     } else {
-      secEndY = mid - 25;
-      primaryEndY = mid + 25;
+      secEndY = mid - half;
+      primaryEndY = mid + half;
     }
   }
-  primaryEndY = Math.max(padTop + 16, Math.min(padTop + plotH - 16, primaryEndY));
-  secEndY = Math.max(padTop + 16, Math.min(padTop + plotH - 16, secEndY));
+  primaryEndY = Math.max(padTop + 26, Math.min(padTop + plotH - 18, primaryEndY));
+  secEndY = Math.max(padTop + 26, Math.min(padTop + plotH - 18, secEndY));
+
+  const shortSeriesTag = (label: string): string => {
+    const cleaned = (label || "")
+      .replace(/\s*\([^)]*\)/g, "")
+      .replace(/\bIndex\b/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (cleaned.length <= 24) return cleaned;
+    // Keep the most distinctive trailing words if prefix is long
+    const words = cleaned.split(" ");
+    let out = "";
+    for (let i = words.length - 1; i >= 0; i--) {
+      const candidate = out ? `${words[i]} ${out}` : words[i];
+      if (candidate.length > 24 && out) break;
+      out = candidate;
+    }
+    return out || `${cleaned.slice(0, 22)}…`;
+  };
 
   const formatEndpointLabel = (val: number, u: string) => {
     if (rebasedTo100 && secTargetPt && !u) {
@@ -240,17 +260,37 @@ export const MultiSeriesChart: React.FC<{
         </div>
 
         {/* High-contrast inline series legend */}
-        <div style={{ display: "flex", alignItems: "center", gap: 28, paddingBottom: 4, flexShrink: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 28, height: 5, backgroundColor: primaryColor }} />
-            <span style={{ fontFamily: FONTS.sans, fontSize: 21, fontWeight: 700, color: theme.ink }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 22, paddingBottom: 4, flexShrink: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              backgroundColor: `${primaryColor}14`,
+              border: `1.5px solid ${primaryColor}55`,
+              padding: "6px 14px",
+              borderRadius: 3,
+            }}
+          >
+            <div style={{ width: 26, height: 5, backgroundColor: primaryColor }} />
+            <span style={{ fontFamily: FONTS.sans, fontSize: 21, fontWeight: 800, color: primaryColor }}>
               {primaryLabel}
             </span>
           </div>
           {secondaryLabel && secPoints.length > 0 && (
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ width: 28, height: 0, borderTop: `5px dashed ${theme.warning}` }} />
-              <span style={{ fontFamily: FONTS.sans, fontSize: 21, fontWeight: 700, color: theme.warning }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                backgroundColor: `${theme.warning}16`,
+                border: `1.5px solid ${theme.warning}60`,
+                padding: "6px 14px",
+                borderRadius: 3,
+              }}
+            >
+              <div style={{ width: 26, height: 0, borderTop: `5px dashed ${theme.warning}` }} />
+              <span style={{ fontFamily: FONTS.sans, fontSize: 21, fontWeight: 800, color: theme.warning }}>
                 {secondaryLabel}
               </span>
             </div>
@@ -503,9 +543,26 @@ export const MultiSeriesChart: React.FC<{
                   stroke={primaryColor}
                   strokeWidth={2}
                 />
+                {secTargetPt && primaryLabel && (
+                  <text
+                    x={targetPt.x + 34}
+                    y={primaryEndY - 14}
+                    textAnchor="start"
+                    fill={primaryColor}
+                    stroke={theme.bg}
+                    strokeWidth={5}
+                    paintOrder="stroke"
+                    fontFamily={FONTS.sans}
+                    fontSize={17}
+                    fontWeight={800}
+                    letterSpacing={0.3}
+                  >
+                    {shortSeriesTag(primaryLabel)}
+                  </text>
+                )}
                 <text
                   x={targetPt.x + 34}
-                  y={primaryEndY + 8}
+                  y={primaryEndY + (secTargetPt ? 12 : 8)}
                   textAnchor="start"
                   fill={primaryColor}
                   stroke={theme.bg}
@@ -529,9 +586,26 @@ export const MultiSeriesChart: React.FC<{
                       stroke={theme.warning}
                       strokeWidth={2}
                     />
+                    {secondaryLabel && (
+                      <text
+                        x={secTargetPt.x + 34}
+                        y={secEndY - 14}
+                        textAnchor="start"
+                        fill={theme.warning}
+                        stroke={theme.bg}
+                        strokeWidth={5}
+                        paintOrder="stroke"
+                        fontFamily={FONTS.sans}
+                        fontSize={17}
+                        fontWeight={800}
+                        letterSpacing={0.3}
+                      >
+                        {shortSeriesTag(secondaryLabel)}
+                      </text>
+                    )}
                     <text
                       x={secTargetPt.x + 34}
-                      y={secEndY + 8}
+                      y={secEndY + 12}
                       textAnchor="start"
                       fill={theme.warning}
                       stroke={theme.bg}

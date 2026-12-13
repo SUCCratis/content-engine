@@ -115,35 +115,22 @@ export const MainComposition: React.FC<StoryboardProps> = ({
         />
       ) : null}
 
-      {/* Restrained Cue-Synced Editorial SFX */}
-      {beats.flatMap((beat) =>
-        (beat.cues || [])
-          .filter((cue) => cue.sfx_cue && typeof cue.resolved_frame === "number")
-          .map((cue) => (
-            <Sequence
-              key={`${beat.id}_${cue.id}`}
-              from={Math.max(0, cue.resolved_frame as number)}
-              durationInFrames={36}
-            >
-              <Audio src={staticFile(`sfx/${cue.sfx_cue}.wav`)} volume={sfxVol} />
-            </Sequence>
-          ))
-      )}
-
-      {/* Subtle Paper-Slide Transition SFX at chapter changes only */}
-      {beats.map((beat, idx) =>
-        idx > 0 &&
-        (beat.chapter_label || "").split("—")[0].trim() !==
-          (beats[idx - 1].chapter_label || "").split("—")[0].trim() ? (
-          <Sequence
-            key={`trans_${beat.id}`}
-            from={Math.max(0, beat.start_frame)}
-            durationInFrames={24}
-          >
-            <Audio src={staticFile("sfx/paper_slide.wav")} volume={sfxVol * 0.45} />
-          </Sequence>
-        ) : null
-      )}
+      {/* Restrained Cue-Synced Editorial SFX (skip held beats where no visual cut occurs) */}
+      {beats
+        .filter((beat) => !beat.data_payload?.held)
+        .flatMap((beat) =>
+          (beat.cues || [])
+            .filter((cue) => cue.sfx_cue && typeof cue.resolved_frame === "number")
+            .map((cue) => (
+              <Sequence
+                key={`${beat.id}_${cue.id}`}
+                from={Math.max(0, cue.resolved_frame as number)}
+                durationInFrames={36}
+              >
+                <Audio src={staticFile(`sfx/${cue.sfx_cue}.wav`)} volume={sfxVol} />
+              </Sequence>
+            ))
+        )}
 
       {/* Beat Visual Sequences (zero global slide-deck chrome, zero burned-in captions) */}
       {beats.filter((beat) => !beat.data_payload?.held).map((beat) => (
@@ -157,15 +144,16 @@ export const MainComposition: React.FC<StoryboardProps> = ({
         </Sequence>
       ))}
 
-      {/* Intro sting after the hook and the end card (channel bookends; silence in the narration) */}
+      {/* Intro sting after the hook and the end card (channel bookends; bespoke harmonic stings) */}
       {intro_frames ? (
         <Sequence from={intro_start_frame || 0} durationInFrames={intro_frames} style={{ zIndex: 40 }}>
-          {/* no sound effect here: on the sting a paper slide reads as a breath (viewer review 12-13) */}
+          <Audio src={staticFile("sfx/intro_sting.wav")} volume={Math.max(0.18, sfxVol * 1.4)} />
           <IntroSting theme={theme} channelName={channel_profile.name} title={title} />
         </Sequence>
       ) : null}
       {outro_frames ? (
         <Sequence from={outro_start_frame || 0} durationInFrames={outro_frames} style={{ zIndex: 40 }}>
+          <Audio src={staticFile("sfx/outro_chime.wav")} volume={Math.max(0.16, sfxVol * 1.25)} />
           <OutroCard
             theme={theme}
             channelName={channel_profile.name}

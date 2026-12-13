@@ -1,14 +1,292 @@
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONTS } from "../fonts";
 import { Beat, ChannelTheme, cueLocalFrame, semanticColor } from "../types";
 
+interface ParsedRange {
+  lowText: string;
+  highText: string;
+  lowNum: number;
+  highNum: number;
+}
+
+function parseStatRange(stat: string): ParsedRange | null {
+  const m = (stat || "")
+    .trim()
+    .match(/^([$€£]?)(\d[\d,]*(?:\.\d+)?)([TBMK%]?)\s*[–—-]\s*([$€£]?)(\d[\d,]*(?:\.\d+)?)([TBMK%]?)$/);
+  if (!m) return null;
+  const [, c1, n1, s1, c2, n2, s2] = m;
+  const lowNum = parseFloat(n1.replace(/,/g, ""));
+  const highNum = parseFloat(n2.replace(/,/g, ""));
+  if (!Number.isFinite(lowNum) || !Number.isFinite(highNum) || highNum <= lowNum) return null;
+  return {
+    lowText: `${c1}${n1}${s1}`,
+    highText: `${c2 || c1}${n2}${s2 || s1}`,
+    lowNum,
+    highNum,
+  };
+}
+
+/** Unsigned 1%–99% share figure (e.g. "23.1%", NOT a signed "+54.0%" delta). */
+function parseUnsignedSharePct(stat: string): number | null {
+  const s = (stat || "").trim();
+  if (/^[+\-−]/.test(s)) return null;
+  const m = s.match(/^(\d+(?:\.\d+)?)%$/);
+  if (!m) return null;
+  const v = parseFloat(m[1]);
+  return Number.isFinite(v) && v >= 1 && v <= 99 ? v : null;
+}
+
+/** Crisp 10x10 editorial proportion grid visualizing a 1–99% share. */
+const ShareWaffleGrid: React.FC<{
+  pct: number;
+  progress: number;
+  accent: string;
+  theme: ChannelTheme;
+  compact?: boolean;
+}> = ({ pct, progress, accent, theme, compact = false }) => {
+  const filledUnits = pct * Math.max(0, Math.min(1, progress));
+  const cols = compact ? 20 : 10;
+  const rows = compact ? 5 : 10;
+  const tile = compact ? 22 : 24;
+  const gap = compact ? 7 : 6;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${cols}, ${tile}px)`,
+          gridTemplateRows: `repeat(${rows}, ${tile}px)`,
+          gap,
+        }}
+      >
+        {Array.from({ length: 100 }).map((_, idx) => {
+          const fill = Math.max(0, Math.min(1, filledUnits - idx));
+          return (
+            <div
+              key={idx}
+              style={{
+                width: tile,
+                height: tile,
+                backgroundColor: theme.rule,
+                borderRadius: 2,
+                overflow: "hidden",
+                position: "relative",
+              }}
+            >
+              {fill > 0.01 && (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: `${fill * 100}%`,
+                    backgroundColor: accent,
+                  }}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          fontFamily: FONTS.mono,
+          fontSize: 17,
+          fontWeight: 600,
+          color: theme.muted,
+          letterSpacing: 0.4,
+        }}
+      >
+        <span>
+          <strong style={{ color: accent }}>{pct.toFixed(1)}</strong> OF EVERY 100
+        </span>
+        <span>SHARE OF TOTAL</span>
+      </div>
+    </div>
+  );
+};
+
+/** Compact editorial sparkline for stats backed by a dossier time series. */
+const InlineSparkline: React.FC<{
+  labels: string[];
+  values: number[];
+  progress: number;
+  accent: string;
+  theme: ChannelTheme;
+  isPeakAndCool: boolean;
+}> = ({ labels, values, progress, accent, theme, isPeakAndCool }) => {
+  const W = 560;
+  const H = 210;
+  const padL = 22;
+  const padR = 24;
+  const padT = 36;
+  const padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const minV = Math.min(...values);
+  const maxV = Math.max(...values);
+  const lo = Math.min(minV, 100) - (maxV - minV) * 0.1;
+  const hi = maxV + (maxV - minV) * 0.12;
+  const span = Math.max(1, hi - lo);
+  const xFor = (i: number) => padL + (i / Math.max(1, values.length - 1)) * plotW;
+  const yFor = (v: number) => padT + plotH - ((v - lo) / span) * plotH;
+
+  let peakIdx = 0;
+  for (let i = 1; i < values.length; i++) {
+    if (values[i] > values[peakIdx]) peakIdx = i;
+  }
+
+  if (!isPeakAndCool) {
+    // Distinct open ascending column silhouette for monotonic growth series
+    const colW = Math.min(44, (plotW / values.length) * 0.64);
+    return (
+      <svg width={W} height={H} style={{ display: "block", overflow: "visible" }}>
+        <line
+          x1={padL}
+          x2={padL + plotW}
+          y1={padT + plotH}
+          y2={padT + plotH}
+          stroke={theme.ink}
+          strokeWidth={2}
+        />
+        {values.map((v, i) => {
+          const t = Math.max(0, Math.min(1, progress * values.length - i * 0.55));
+          const cx = padL + ((i + 0.5) / values.length) * plotW;
+          const fullH = Math.max(10, ((v - lo) / span) * plotH);
+          const barH = fullH * t;
+          const isLast = i === values.length - 1;
+          return (
+            <g key={i}>
+              <rect
+                x={cx - colW / 2}
+                y={padT + plotH - barH}
+                width={colW}
+                height={barH}
+                rx={2}
+                fill={isLast ? accent : i >= values.length - 3 ? `${accent}B0` : theme.rule}
+              />
+              {(i === 0 || isLast || i === Math.floor(values.length / 2)) && (
+                <text
+                  x={cx}
+                  y={H - 8}
+                  textAnchor="middle"
+                  fill={isLast ? theme.ink : theme.muted}
+                  fontFamily={FONTS.mono}
+                  fontSize={16}
+                  fontWeight={isLast ? 700 : 600}
+                >
+                  {labels[i] || ""}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
+  // Peak-and-cool editorial line sparkline
+  const pts = values.map((v, i) => ({ x: xFor(i), y: yFor(v), v, label: labels[i] || "" }));
+  const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const areaD = `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+  const peakPt = pts[peakIdx];
+  const endPt = pts[pts.length - 1];
+  const clipW = padL + progress * plotW + 10;
+
+  return (
+    <svg width={W} height={H} style={{ display: "block", overflow: "visible" }}>
+      <defs>
+        <clipPath id="statSparkClip">
+          <rect x={0} y={0} width={clipW} height={H} />
+        </clipPath>
+      </defs>
+      <line
+        x1={padL}
+        x2={padL + plotW}
+        y1={yFor(values[0])}
+        y2={yFor(values[0])}
+        stroke={theme.rule}
+        strokeWidth={1.5}
+        strokeDasharray="4 5"
+      />
+      <line
+        x1={padL}
+        x2={padL + plotW}
+        y1={padT + plotH}
+        y2={padT + plotH}
+        stroke={theme.ink}
+        strokeWidth={1.8}
+      />
+      <path d={areaD} fill={`${accent}1C`} clipPath="url(#statSparkClip)" />
+      <path
+        d={pathD}
+        fill="none"
+        stroke={accent}
+        strokeWidth={4.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        clipPath="url(#statSparkClip)"
+      />
+      {progress > peakIdx / Math.max(1, values.length - 1) && (
+        <g>
+          <line
+            x1={peakPt.x}
+            x2={peakPt.x}
+            y1={peakPt.y}
+            y2={padT + plotH}
+            stroke={theme.warning}
+            strokeWidth={1.8}
+            strokeDasharray="4 4"
+          />
+          <circle cx={peakPt.x} cy={peakPt.y} r={6.5} fill={theme.warning} stroke={theme.bg} strokeWidth={2.5} />
+          <text
+            x={peakPt.x}
+            y={peakPt.y - 14}
+            textAnchor="middle"
+            fill={theme.warning}
+            fontFamily={FONTS.mono}
+            fontSize={16}
+            fontWeight={700}
+          >
+            {`PEAK ${peakPt.label}`}
+          </text>
+        </g>
+      )}
+      {progress > 0.96 && (
+        <circle cx={endPt.x} cy={endPt.y} r={7} fill={accent} stroke={theme.bg} strokeWidth={2.5} />
+      )}
+      {[0, peakIdx, values.length - 1]
+        .filter((v, idx, arr) => arr.indexOf(v) === idx)
+        .map((i) => (
+          <text
+            key={i}
+            x={pts[i].x}
+            y={H - 8}
+            textAnchor="middle"
+            fill={i === values.length - 1 ? theme.ink : theme.muted}
+            fontFamily={FONTS.mono}
+            fontSize={16}
+            fontWeight={i === values.length - 1 ? 700 : 600}
+          >
+            {pts[i].label}
+          </text>
+        ))}
+    </svg>
+  );
+};
+
 /**
- * Bold, high-contrast Print Editorial typography slam built for 4–6 second stat_callout beats.
- * - Framed context card from frame 0 (eliminates blank cream void)
- * - The figure lands within ~0.6s (or on its cue if sooner): no loading meter or placeholder text
- * - The beat's own headline throughout (never swaps in the chapter title)
- * - Clean tabular sans-serif numerals (no slashed zeroes or decimal kerning gaps)
+ * Bold, high-contrast Print Editorial typography slam built for 4–16 second stat_callout beats.
+ * Automatically adapts layout to the underlying data shape so consecutive stat cards feel varied:
+ * - Ledger list (+ embedded 10x10 share proportion grid when the new figure is a 1–99% share)
+ * - Calibrated Low -> High range track when heroStat is a numeric range (e.g. "$274.8B–$337B")
+ * - Peak-and-Cool sparkline OR open ascending column silhouette when backed by a dossier time series
+ * - Split comparison card or monumental framed card fallback
  */
 export const StatCallout: React.FC<{
   beat: Beat;
@@ -30,6 +308,12 @@ export const StatCallout: React.FC<{
     frame >= punchFrame
       ? spring({ frame: frame - punchFrame, fps, config: { damping: 14, stiffness: 145 } })
       : 0;
+  const vizProgress = interpolate(
+    frame,
+    [punchFrame, Math.min(beat.duration_frames - 16, punchFrame + 36)],
+    [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }
+  );
 
   const drift = interpolate(frame, [0, beat.duration_frames], [0, -5], {
     extrapolateRight: "clamp",
@@ -57,11 +341,16 @@ export const StatCallout: React.FC<{
     date?: string;
     source?: string;
   }[];
+  const sparkValues = (beat.data_payload?.sparkline_values || []) as number[];
+  const sparkLabels = (beat.data_payload?.sparkline_labels || []) as string[];
+  const compareNote = beat.data_payload?.compare_note as
+    | { label: string; stat: string; tone?: string }
+    | undefined;
+
+  const parsedRange = parseStatRange(heroStat);
+  const sharePct = parseUnsignedSharePct(heroStat);
 
   if (ledger.length > 0 && !(compareLeft && compareRight)) {
-    // Short list: the previous figure sits muted above, the new one slides in below.
-    // Each row names its own source (the rows come from different sources) and its label never
-    // repeats the row's own number (the figure is already shown large on the right).
     const rows = [
       ...ledger,
       {
@@ -92,8 +381,6 @@ export const StatCallout: React.FC<{
         {rows.map((r, i) => {
           const isNew = i === rows.length - 1;
           const k = rowIn(i);
-          // Before the punch the new row is laid out but invisible (statPop is 0), so the rows above
-          // never shift when it appears.
           return (
             <div
               key={i}
@@ -102,7 +389,7 @@ export const StatCallout: React.FC<{
                 gridTemplateColumns: "190px 1fr auto",
                 alignItems: "baseline",
                 gap: 36,
-                padding: isNew ? "30px 0 26px 0" : "18px 0",
+                padding: isNew ? "28px 0 24px 0" : "18px 0",
                 borderBottom: `1.5px solid ${theme.rule}`,
                 opacity: k,
                 transform: `translateY(${(1 - k) * (isNew ? 22 : 10)}px)`,
@@ -165,6 +452,421 @@ export const StatCallout: React.FC<{
             </div>
           );
         })}
+
+        {/* Visual proportion grid for unsigned 1–99% share stats (e.g. 23.1% total loss frequency) */}
+        {sharePct !== null && (
+          <div
+            style={{
+              marginTop: 34,
+              padding: "24px 32px",
+              backgroundColor: theme.surface,
+              border: `1.5px solid ${theme.rule}`,
+              borderLeft: `5px solid ${heroColor}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 36,
+              opacity: statPop,
+              transform: `translateY(${(1 - statPop) * 14}px)`,
+            }}
+          >
+            <ShareWaffleGrid
+              pct={sharePct}
+              progress={vizProgress}
+              accent={heroColor}
+              theme={theme}
+              compact
+            />
+            <div style={{ maxWidth: 420, textAlign: "right" }}>
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  letterSpacing: 1.1,
+                  textTransform: "uppercase",
+                  color: theme.muted,
+                  marginBottom: 8,
+                }}
+              >
+                PROPORTION VISUALIZED
+              </div>
+              <div
+                style={{
+                  fontFamily: FONTS.serif,
+                  fontSize: 34,
+                  fontWeight: 700,
+                  color: theme.ink,
+                  lineHeight: 1.15,
+                }}
+              >
+                {`${Math.round(sharePct)} out of 100`}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Calibrated Range-Bar layout for X–Y numeric ranges (e.g. $274.8B–$337B)
+  if (parsedRange && !(compareLeft && compareRight)) {
+    const lowPct = (parsedRange.lowNum / parsedRange.highNum) * 100;
+    const barFill = interpolate(
+      frame,
+      [punchFrame, Math.min(beat.duration_frames - 16, punchFrame + 32)],
+      [0, 1],
+      { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }
+    );
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          padding: "72px 96px 68px 96px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          boxSizing: "border-box",
+          transform: `translateY(${drift}px)`,
+        }}
+      >
+        {dateSpan && (
+          <div
+            style={{
+              fontFamily: FONTS.sans,
+              fontSize: 23,
+              fontWeight: 700,
+              letterSpacing: 1.8,
+              color: theme.muted,
+              textTransform: "uppercase",
+              marginBottom: 16,
+              opacity: headIn,
+            }}
+          >
+            {dateSpan}
+          </div>
+        )}
+        <div
+          style={{
+            fontFamily: FONTS.serif,
+            fontSize: 68,
+            fontWeight: 700,
+            lineHeight: 1.06,
+            letterSpacing: -1.4,
+            color: theme.ink,
+            maxWidth: 1580,
+            opacity: headlineOpacity,
+          }}
+        >
+          {activeHeadline}
+        </div>
+        <div
+          style={{
+            width: `${ruleWidth}%`,
+            height: 2.5,
+            backgroundColor: theme.ink,
+            marginTop: 26,
+            marginBottom: 34,
+          }}
+        />
+        <div
+          style={{
+            backgroundColor: theme.surface,
+            border: `1.5px solid ${theme.rule}`,
+            borderLeft: `6px solid ${heroColor}`,
+            padding: "40px 52px 46px 52px",
+            display: "flex",
+            flexDirection: "column",
+            gap: 34,
+            opacity: headIn,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: FONTS.sans,
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: 1.1,
+              textTransform: "uppercase",
+              color: theme.muted,
+            }}
+          >
+            {contextLabel}
+          </div>
+
+          {/* Balanced Low vs High Range Columns (High end visually stronger so 337B reads larger than 274.8B) */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr auto 1fr",
+              alignItems: "end",
+              gap: 40,
+              opacity: statPop,
+              transform: `translateY(${(1 - statPop) * 14}px)`,
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontSize: 19,
+                  fontWeight: 700,
+                  letterSpacing: 1.2,
+                  color: theme.muted,
+                  textTransform: "uppercase",
+                  marginBottom: 10,
+                }}
+              >
+                LOW ESTIMATE
+              </div>
+              <div
+                style={{
+                  fontFamily: FONTS.sans,
+                  fontSize: 104,
+                  fontWeight: 700,
+                  color: theme.warning,
+                  letterSpacing: -2.5,
+                  fontVariantNumeric: "tabular-nums",
+                  lineHeight: 0.96,
+                }}
+              >
+                {parsedRange.lowText}
+              </div>
+            </div>
+
+            <div
+              style={{
+                fontFamily: FONTS.serif,
+                fontSize: 42,
+                fontStyle: "italic",
+                color: theme.muted,
+                paddingBottom: 16,
+              }}
+            >
+              to
+            </div>
+
+            <div style={{ textAlign: "right" }}>
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontSize: 19,
+                  fontWeight: 700,
+                  letterSpacing: 1.2,
+                  color: heroColor,
+                  textTransform: "uppercase",
+                  marginBottom: 10,
+                }}
+              >
+                HIGH ESTIMATE
+              </div>
+              <div
+                style={{
+                  fontFamily: FONTS.sans,
+                  fontSize: 128,
+                  fontWeight: 800,
+                  color: heroColor,
+                  letterSpacing: -3,
+                  fontVariantNumeric: "tabular-nums",
+                  lineHeight: 0.94,
+                }}
+              >
+                {parsedRange.highText}
+              </div>
+            </div>
+          </div>
+
+          {/* Calibrated Proportional Range Track */}
+          <div style={{ position: "relative", paddingTop: 12, paddingBottom: 28 }}>
+            <div
+              style={{
+                height: 22,
+                width: "100%",
+                backgroundColor: `${theme.rule}90`,
+                borderRadius: 3,
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: `${lowPct * barFill}%`,
+                  backgroundColor: `${theme.warning}C8`,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  left: `${lowPct * barFill}%`,
+                  top: 0,
+                  bottom: 0,
+                  width: `${(100 - lowPct) * barFill}%`,
+                  backgroundColor: heroColor,
+                }}
+              />
+            </div>
+            {/* Calibrated Axis Ticks */}
+            <div
+              style={{
+                position: "relative",
+                marginTop: 10,
+                height: 22,
+                fontFamily: FONTS.mono,
+                fontSize: 17,
+                fontWeight: 700,
+                color: theme.muted,
+              }}
+            >
+              <span style={{ position: "absolute", left: 0 }}>$0</span>
+              <span
+                style={{
+                  position: "absolute",
+                  left: `${lowPct}%`,
+                  transform: "translateX(-50%)",
+                  color: theme.warning,
+                }}
+              >
+                {parsedRange.lowText}
+              </span>
+              <span style={{ position: "absolute", right: 0, color: heroColor }}>
+                {parsedRange.highText}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Open frameless ascending-columns spread for monotonic series (distinct from boxed sparkline cards!)
+  const hasSparkline = sparkValues.length >= 3 && sparkLabels.length === sparkValues.length;
+  const sparkPeakIdx = hasSparkline
+    ? sparkValues.reduce((best, v, i, arr) => (v > arr[best] ? i : best), 0)
+    : 0;
+  const isPeakAndCool = hasSparkline && sparkPeakIdx > 0 && sparkPeakIdx < sparkValues.length - 1;
+
+  if (hasSparkline && !isPeakAndCool && !(compareLeft && compareRight)) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          padding: "72px 96px 68px 96px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          boxSizing: "border-box",
+          transform: `translateY(${drift}px)`,
+        }}
+      >
+        {dateSpan && (
+          <div
+            style={{
+              fontFamily: FONTS.sans,
+              fontSize: 23,
+              fontWeight: 700,
+              letterSpacing: 1.8,
+              color: theme.muted,
+              textTransform: "uppercase",
+              marginBottom: 14,
+              opacity: headIn,
+            }}
+          >
+            {dateSpan}
+          </div>
+        )}
+        <div
+          style={{
+            fontFamily: FONTS.serif,
+            fontSize: 68,
+            fontWeight: 700,
+            lineHeight: 1.06,
+            letterSpacing: -1.4,
+            color: theme.ink,
+            opacity: headlineOpacity,
+          }}
+        >
+          {activeHeadline}
+        </div>
+        <div
+          style={{
+            width: `${ruleWidth}%`,
+            height: 2.5,
+            backgroundColor: theme.ink,
+            marginTop: 24,
+            marginBottom: 42,
+          }}
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 560px",
+            gap: 64,
+            alignItems: "center",
+          }}
+        >
+          <div
+            style={{
+              opacity: statPop,
+              transform: `translateY(${(1 - statPop) * 16}px)`,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: FONTS.sans,
+                fontSize: heroStat.length > 8 ? 142 : 184,
+                fontWeight: 800,
+                color: heroColor,
+                letterSpacing: -4,
+                fontVariantNumeric: "tabular-nums",
+                lineHeight: 0.92,
+              }}
+            >
+              {heroStat}
+            </div>
+            <div
+              style={{
+                marginTop: 22,
+                fontFamily: FONTS.mono,
+                fontSize: 21,
+                fontWeight: 600,
+                letterSpacing: 0.8,
+                textTransform: "uppercase",
+                color: theme.muted,
+              }}
+            >
+              {contextLabel}
+            </div>
+          </div>
+          <div style={{ opacity: headIn }}>
+            <div
+              style={{
+                fontFamily: FONTS.mono,
+                fontSize: 17,
+                fontWeight: 700,
+                letterSpacing: 1.1,
+                textTransform: "uppercase",
+                color: theme.muted,
+                marginBottom: 10,
+              }}
+            >
+              ANNUAL CLIMB ({sparkLabels[0]}–{sparkLabels[sparkLabels.length - 1]})
+            </div>
+            <InlineSparkline
+              labels={sparkLabels}
+              values={sparkValues}
+              progress={vizProgress}
+              accent={heroColor}
+              theme={theme}
+              isPeakAndCool={false}
+            />
+          </div>
+        </div>
       </div>
     );
   }
@@ -229,7 +931,7 @@ export const StatCallout: React.FC<{
         }}
       />
 
-      {/* Either Split Comparison OR Framed Editorial Stage Card */}
+      {/* Either Split Comparison OR Framed Editorial Stage Card (+ Peak-and-Cool Sparkline or Share Grid) */}
       {compareLeft && compareRight ? (
         <div
           style={{
@@ -317,86 +1019,142 @@ export const StatCallout: React.FC<{
           }}
         >
           {/* Framed Context Label (visible from frame 0) */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span
               style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
+                fontFamily: FONTS.sans,
+                fontSize: 24,
+                fontWeight: 700,
+                letterSpacing: 1.1,
+                textTransform: "uppercase",
+                color: theme.muted,
+                fontVariantNumeric: "tabular-nums",
               }}
             >
+              {contextLabel}
+            </span>
+            {beat.sublabel ? (
               <span
                 style={{
                   fontFamily: FONTS.sans,
-                  fontSize: 24,
-                  fontWeight: 700,
-                  letterSpacing: 1.1,
-                  textTransform: "uppercase",
+                  fontSize: 21,
+                  fontWeight: 500,
                   color: theme.muted,
-                  fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {contextLabel}
+                {beat.sublabel}
               </span>
-              {beat.sublabel ? (
-                <span
-                  style={{
-                    fontFamily: FONTS.sans,
-                    fontSize: 21,
-                    fontWeight: 500,
-                    color: theme.muted,
-                  }}
-                >
-                  {beat.sublabel}
-                </span>
-              ) : null}
-            </div>
-
+            ) : null}
           </div>
 
-          {/* Monumental Hero Figure Stage */}
+          {/* Monumental Hero Figure Stage (+ optional Peak-and-Cool Sparkline or Share Grid) */}
           <div
             style={{
               minHeight: 184,
               display: "flex",
               alignItems: "center",
-              gap: 32,
+              justifyContent: "space-between",
+              gap: 48,
             }}
           >
-            {frame >= punchFrame ? (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 32,
-                  opacity: statPop,
-                  transform: `translateY(${(1 - statPop) * 16}px) scale(${0.96 + 0.04 * statPop})`,
-                  transformOrigin: "left center",
-                }}
-              >
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              {frame >= punchFrame ? (
                 <div
                   style={{
-                    width: 10,
-                    height: 152,
-                    backgroundColor: heroColor,
-                    flexShrink: 0,
-                  }}
-                />
-                <div
-                  style={{
-                    fontFamily: FONTS.sans,
-                    fontSize: heroStat.length > 8 ? 136 : 178,
-                    fontWeight: 800,
-                    color: heroColor,
-                    letterSpacing: -3,
-                    fontVariantNumeric: "tabular-nums",
-                    lineHeight: 0.96,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 32,
+                    opacity: statPop,
+                    transform: `translateY(${(1 - statPop) * 16}px) scale(${0.96 + 0.04 * statPop})`,
+                    transformOrigin: "left center",
                   }}
                 >
-                  {heroStat}
+                  <div
+                    style={{
+                      width: 10,
+                      height: 146,
+                      backgroundColor: heroColor,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div
+                    style={{
+                      fontFamily: FONTS.sans,
+                      fontSize: heroStat.length > 8 ? 136 : 168,
+                      fontWeight: 800,
+                      color: heroColor,
+                      letterSpacing: -3,
+                      fontVariantNumeric: "tabular-nums",
+                      lineHeight: 0.96,
+                    }}
+                  >
+                    {heroStat}
+                  </div>
                 </div>
+              ) : null}
+
+              {compareNote && frame >= punchFrame && (
+                <div
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 14,
+                    padding: "10px 18px",
+                    backgroundColor: theme.bg,
+                    border: `1px solid ${theme.rule}`,
+                    borderLeft: `4px solid ${semanticColor(theme, compareNote.tone || "danger")}`,
+                    opacity: vizProgress,
+                    alignSelf: "flex-start",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: FONTS.sans,
+                      fontSize: 20,
+                      fontWeight: 600,
+                      color: theme.muted,
+                    }}
+                  >
+                    {compareNote.label}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: FONTS.sans,
+                      fontSize: 24,
+                      fontWeight: 800,
+                      color: semanticColor(theme, compareNote.tone || "danger"),
+                      fontVariantNumeric: "tabular-nums",
+                    }}
+                  >
+                    {compareNote.stat}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {hasSparkline && isPeakAndCool && (
+              <div style={{ flexShrink: 0 }}>
+                <InlineSparkline
+                  labels={sparkLabels}
+                  values={sparkValues}
+                  progress={vizProgress}
+                  accent={heroColor}
+                  theme={theme}
+                  isPeakAndCool
+                />
               </div>
-            ) : null}
+            )}
+
+            {!hasSparkline && sharePct !== null && (
+              <div style={{ flexShrink: 0, opacity: statPop }}>
+                <ShareWaffleGrid
+                  pct={sharePct}
+                  progress={vizProgress}
+                  accent={heroColor}
+                  theme={theme}
+                />
+              </div>
+            )}
           </div>
         </div>
       )}

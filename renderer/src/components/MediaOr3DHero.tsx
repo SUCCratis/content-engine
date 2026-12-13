@@ -41,13 +41,26 @@ export const MediaOr3DHero: React.FC<{
   const { fps } = useVideoConfig();
 
   const cue1 = cueLocalFrame(beat, 1, 0.34);
-  const driftScale = interpolate(frame, [0, beat.duration_frames], [1.0, 1.038], {
+  const driftScale = interpolate(frame, [0, beat.duration_frames], [1.0, 1.045], {
+    extrapolateRight: "clamp",
+  });
+  // Deterministic gentle horizontal editorial pan so still illustrations feel alive
+  const panDir =
+    beat.id.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 2 === 0 ? -1 : 1;
+  const driftPanX = interpolate(frame, [0, beat.duration_frames], [0, panDir * 14], {
     extrapolateRight: "clamp",
   });
   const titleIn = spring({ frame: frame + 6, fps, config: { damping: 18, stiffness: 130 } });
   const cuePop =
     frame >= cue1
       ? spring({ frame: frame - cue1, fps, config: { damping: 16, stiffness: 130 } })
+      : 0;
+  const accentSweepPct =
+    frame >= cue1
+      ? interpolate(frame, [cue1, cue1 + 18], [0, 100], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
       : 0;
 
   const assetFile: string = beat.data_payload?.asset_file || "";
@@ -56,12 +69,21 @@ export const MediaOr3DHero: React.FC<{
   const expectedPath: string =
     beat.data_payload?.expected_asset_path || `assets/${beat.id}.png or .mp4`;
   const direction: string = beat.visual_direction || beat.data_payload?.caption || "";
+  const recapChips = (beat.data_payload?.recap_chips || []) as Array<{
+    label: string;
+    stat: string;
+    tone?: string;
+  }>;
 
-  // Fade lower-third out on longer video clips (>= 210 frames) so hero animations play cleanly
+  // Fade lower-third out on longer video clips (>= 210 frames) only AFTER the cue sub-label has been readable (~1.8s)
   let cardFadeOut = 1;
   if (assetKind === "video" && beat.duration_frames >= 210) {
-    const holdFrames = Math.round(3.5 * fps);
-    const fadeStart = Math.max(holdFrames, Math.min(holdFrames, cue1 - 22));
+    const minHold = Math.round(3.5 * fps);
+    const afterCueHold = cue1 + Math.round(1.8 * fps);
+    const fadeStart = Math.min(
+      Math.max(minHold, beat.duration_frames - 26),
+      Math.max(minHold, afterCueHold)
+    );
     cardFadeOut = interpolate(frame, [fadeStart, fadeStart + 18], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
@@ -70,10 +92,8 @@ export const MediaOr3DHero: React.FC<{
   const cardOpacity = titleIn * cardFadeOut;
 
   const firstCuePhrase = beat.cues?.[0]?.trigger_phrase || "";
-  const showCueSubLabel =
-    Boolean(firstCuePhrase) &&
-    cuePop > 0.05 &&
-    !hasSubstantialWordOverlap(beat.headline, firstCuePhrase);
+  const hasCueSubLabel =
+    Boolean(firstCuePhrase) && !hasSubstantialWordOverlap(beat.headline, firstCuePhrase);
 
   if (assetFile) {
     return (
@@ -103,12 +123,81 @@ export const MediaOr3DHero: React.FC<{
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              transform: `scale(${driftScale})`,
+              transform: `translateX(${driftPanX}px) scale(${driftScale})`,
             }}
           />
         )}
 
-        {/* Minimal High-Contrast Editorial Title Strip (Warm Paper Card) */}
+        {/* Optional Dossier-Grounded Comparative Recap Chips (top-right, never covering artwork center) */}
+        {recapChips.length > 0 && (
+          <div
+            style={{
+              position: "absolute",
+              top: 56,
+              right: 88,
+              display: "flex",
+              gap: 18,
+              opacity: titleIn,
+            }}
+          >
+            {recapChips.map((chip, idx) => {
+              const chipPop = spring({
+                frame: Math.max(0, frame - (10 + idx * 10)),
+                fps,
+                config: { damping: 18, stiffness: 130 },
+              });
+              const accent =
+                chip.tone === "warning"
+                  ? theme.warning
+                  : chip.tone === "positive"
+                    ? theme.positive
+                    : theme.danger;
+              return (
+                <div
+                  key={idx}
+                  style={{
+                    backgroundColor: `${theme.bg}F0`,
+                    border: `1.5px solid ${theme.rule}`,
+                    borderTop: `4px solid ${accent}`,
+                    padding: "14px 22px",
+                    boxShadow: "0 8px 24px rgba(26, 25, 24, 0.10)",
+                    opacity: chipPop,
+                    transform: `translateY(${(1 - chipPop) * 10}px)`,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: FONTS.sans,
+                      fontSize: 16,
+                      fontWeight: 700,
+                      letterSpacing: 1,
+                      textTransform: "uppercase",
+                      color: theme.muted,
+                      marginBottom: 4,
+                    }}
+                  >
+                    {chip.label}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: FONTS.sans,
+                      fontSize: 32,
+                      fontWeight: 800,
+                      letterSpacing: -0.8,
+                      color: accent,
+                      fontVariantNumeric: "tabular-nums",
+                      lineHeight: 1.05,
+                    }}
+                  >
+                    {chip.stat}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Minimal High-Contrast Editorial Title Strip (fixed geometry — headline never jumps when cue appears) */}
         {cardOpacity > 0.01 && (
           <div
             style={{
@@ -116,12 +205,13 @@ export const MediaOr3DHero: React.FC<{
               left: 88,
               bottom: 72,
               maxWidth: 1120,
-              backgroundColor: `${theme.bg}EB`,
+              backgroundColor: `${theme.bg}EF`,
               borderLeft: `6px solid ${theme.danger}`,
-              padding: "22px 32px",
+              padding: hasCueSubLabel ? "22px 32px 20px 32px" : "22px 32px",
               boxShadow: "0 12px 32px rgba(26, 25, 24, 0.16)",
               opacity: cardOpacity,
               transform: `translateY(${(1 - titleIn) * 16}px)`,
+              overflow: "hidden",
             }}
           >
             <div
@@ -135,21 +225,42 @@ export const MediaOr3DHero: React.FC<{
             >
               {beat.headline}
             </div>
-            {showCueSubLabel && (
+            {hasCueSubLabel && (
               <div
                 style={{
                   marginTop: 10,
-                  fontFamily: FONTS.mono,
-                  fontSize: 22,
-                  fontWeight: 700,
-                  color: theme.danger,
-                  textTransform: "uppercase",
-                  letterSpacing: 1,
-                  opacity: cuePop,
+                  minHeight: 28,
+                  display: "flex",
+                  alignItems: "center",
                 }}
               >
-                {firstCuePhrase}
+                <div
+                  style={{
+                    fontFamily: FONTS.mono,
+                    fontSize: 21,
+                    fontWeight: 700,
+                    color: theme.danger,
+                    textTransform: "uppercase",
+                    letterSpacing: 1,
+                    opacity: cuePop,
+                    transform: `translateX(${(1 - cuePop) * -10}px)`,
+                  }}
+                >
+                  {firstCuePhrase}
+                </div>
               </div>
+            )}
+            {accentSweepPct > 0 && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  bottom: 0,
+                  width: `${accentSweepPct}%`,
+                  height: 3,
+                  backgroundColor: theme.danger,
+                }}
+              />
             )}
           </div>
         )}

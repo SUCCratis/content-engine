@@ -15,6 +15,7 @@ _DURATION = re.compile(r"duration\s*=\s*([\d.]+)\s*s", re.I)
 _META_KEYS = {
     "chapter", "headline", "sublabel", "source", "sourceurl", "datasetordate",
     "visualdirection", "data", "voice", "visual", "component", "customcomponent", "scenebrief", "assetfile",
+    "recap", "highlightband",
 }
 
 

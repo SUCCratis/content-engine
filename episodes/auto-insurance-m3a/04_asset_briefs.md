@@ -23,23 +23,23 @@
 - **Visual Direction:** Warm daylight editorial studio photograph on `#F4F1EA` warm paper desk showing car keys beside a crisp, legible redacted state Department of Insurance rate-increase notice on `#EAE4D7` stock with `#1A1918` ink and subtle paper grain.
 - **Drop-in Path:** `assets/b01_renewal_shock.png` (or `.mp4` for Blender hero)
 
-### `b03_repair_pressure` — Pressure One: Modern Repair Complexity (`editorial_clipping`, ~6s)
+### `b03_repair_pressure` — Modern Repair Complexity (`editorial_clipping`, ~6s)
 - **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "First, modern vehicle designs turned routine repairs into high-cost rebuilds."
+- **Narration Line:** "In the body shop, modern vehicle designs turned routine repairs into high-cost rebuilds."
 - **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 - **Visual Direction:** Primary-source print clipping of the CCC Crash Course 2026 Report title page on `#EAE4D7` tactile paper over `#F4F1EA` warm paper, with Higher Severity underlined in `#B87314` ochre ink and subtle paper grain.
 - **Drop-in Path:** `assets/b03_repair_pressure.png` (or `.mp4` for Blender hero)
 
-### `b04_courtroom_pressure` — Pressure Two: Courtroom Liability (`media_or_3d_hero`, ~6s)
+### `b04_courtroom_pressure` — Courtroom Liability (`media_or_3d_hero`, ~6s)
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
-- **Narration Line:** "Second, aggressive litigation and outside funding pushed courtroom liability payouts far beyond normal inflation."
+- **Narration Line:** "In the courts, aggressive litigation and outside funding pushed courtroom liability payouts far past inflation."
 - **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
 - **Visual Direction:** Archival `#1A1918` ink editorial illustration on `#F4F1EA` warm paper depicting a civil courtroom docket and plaintiff claim folder on `#EAE4D7` stock, accented with `#C62E24` crimson margin rules and `#CFC8B8` hairlines.
 - **Drop-in Path:** `assets/b04_courtroom_pressure.png` (or `.mp4` for Blender hero)
 
-### `b05_commercial_pressure` — Pressure Three: Commercial Auto Losses (`editorial_clipping`, ~6s)
+### `b05_commercial_pressure` — Commercial Auto Losses (`editorial_clipping`, ~6s)
 - **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "Third, steep underwriting losses in commercial auto forced insurers to tighten pricing across every policy line."
+- **Narration Line:** "And behind the scenes, steep underwriting losses in commercial auto forced insurers to tighten pricing across every line."
 - **Provenance:** Captive.com (2025) — https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion
 - **Visual Direction:** Tactile print clipping of AM Best's commercial auto underwriting review in Risk & Insurance on `#EAE4D7` paper over `#F4F1EA` background, with `#1A1918` `Newsreader` headline and a `#C62E24` crimson underline on underwriting losses.
 - **Drop-in Path:** `assets/b05_commercial_pressure.png` (or `.mp4` for Blender hero)
@@ -48,7 +48,7 @@
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "To see why those bills won't come down, we start inside the modern American body shop."
 - **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-- **Visual Direction:** Archival `#1A1918` ink technical cutaway illustration of a modern sedan front bumper and aluminum body panels on `#F4F1EA` warm paper with `#C62E24` crimson callout lines, `#B87314` ochre accents, and subtle paper grain.
+- **Visual Direction:** Hand-inked archival editorial illustration on `#F4F1EA` warm paper of the front-quarter of a generic fictional modern sedan (no real make, model, grille emblem, or badge) inside a tidy body-shop bay, its front bumper cover neatly removed on a stand beside it to reveal a compact aluminum crash beam, wiring harness, and two small radar and camera modules, accented sparingly in `#B87314` ochre and `#C62E24` crimson, generous empty paper around the subject, zero text or labels.
 - **Drop-in Path:** `assets/b07_bridge_bodyshop.png` (or `.mp4` for Blender hero)
 
 ### `b08_body_shop_opener` — A Minor Dent, A Major Bill (`editorial_clipping`, ~6s)
@@ -146,7 +146,7 @@
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "A crash doesn't end when the tow truck leaves. Once lawyers step in, the math changes."
 - **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-- **Visual Direction:** Warm paper `#F4F1EA` editorial ink `#1A1918` illustration of a civil courtroom bench and legal docket on `#EAE4D7` textured stock, accented with `#C62E24` crimson rules and subtle paper grain.
+- **Visual Direction:** Richly crosshatched hand-inked editorial illustration on `#F4F1EA` warm paper of a heavy wooden courtroom gavel resting cleanly atop a solid carved oak soundblock beside a thick leather-bound legal docket stack tied with a `#C62E24` crimson ribbon, accurate solid foreground occlusion where the gavel overlaps the wood block, sparing `#B87314` ochre brass band on the gavel, generous clean paper around the composition, zero text.
 - **Drop-in Path:** `assets/b27_courtroom_shift.png` (or `.mp4` for Blender hero)
 
 ### `b28_social_inflation` — Triple-I Flags Social Inflation (`editorial_clipping`, ~7s)
@@ -167,7 +167,7 @@
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "A major driver is third-party litigation funding, where outside investors finance lawsuits in exchange for a payout share."
 - **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-- **Visual Direction:** Archival ink `#1A1918` cutaway diagram on warm `#F4F1EA` paper illustrating outside investor capital flowing into a legal case folder on `#EAE4D7` stock, accented with `#B87314` ochre arrows.
+- **Visual Direction:** Hand-inked print-editorial illustration on `#F4F1EA` warm paper of an open dark-leather investor briefcase on the left feeding neat stacks of crisp paper bills and gold coins along two clean `#B87314` ochre curved arrows directly into a thick courtroom litigation binder on the right, single unified flow with no stray objects or extra coin piles, sparing `#C62E24` crimson accents, zero text or letters.
 - **Drop-in Path:** `assets/b32_litigation_funding.png` (or `.mp4` for Blender hero)
 
 ### `b33_liability_swell` — Longer Fights, Larger Liability Claims (`editorial_clipping`, ~7s)
@@ -223,7 +223,7 @@
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "Yet personal auto drivers aren't the only ones feeling this squeeze. Commercial fleets face even steeper verdicts."
 - **Provenance:** Risk & Insurance (2025-2026) — https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-- **Visual Direction:** Warm daylight print-editorial ink `#1A1918` illustration on `#F4F1EA` paper with subtle grain, depicting a passenger sedan beside a heavy commercial delivery truck framed by `#CFC8B8` drafting rules and `#C62E24` crimson legal-file tags.
+- **Visual Direction:** Clean hand-inked print-editorial illustration on `#F4F1EA` warm paper showing a generic fictional mid-size passenger sedan (completely generic anonymous headlights and grille, no Subaru or real brand resemblance, no badges) driving beside a towering heavy commercial box truck on a simple ink road horizon line, sparing `#B87314` ochre and `#C62E24` crimson accents, clean uncluttered empty warm paper around both vehicles, strictly zero floating rulers, calipers, drafting frames, or price tags, zero text.
 - **Drop-in Path:** `assets/b44_personal_spillover.png` (or `.mp4` for Blender hero)
 
 ### `b45_bridge_commercial` — Next: The Commercial Capital Squeeze (`editorial_clipping`, ~7s)
@@ -272,7 +272,7 @@
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "Here's how fleet losses reach your driveway. Many major carriers write both commercial and personal auto."
 - **Provenance:** Risk & Insurance (2025-2026) — https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-- **Visual Direction:** Print-editorial archival cutaway illustration on `#F4F1EA` warm paper in `#1A1918` ink showing commercial fleet underwriting folders feeding into personal auto renewal envelopes across `#EAE4D7` paper surfaces with `#C62E24` crimson connectors.
+- **Visual Direction:** Hand-inked print-editorial architectural cross-section illustration on `#F4F1EA` warm paper showing one shared neoclassical insurance-company ledger house in the center connected by a thick `#C62E24` crimson pipeline from a heavy commercial delivery truck on the left straight through the central ledger vault to a small suburban house driveway with a generic fictional sedan on the right, clear left-to-right visual flow, sparing `#B87314` ochre shading, zero text or labels.
 - **Drop-in Path:** `assets/b55_contagion_to_personal.png` (or `.mp4` for Blender hero)
 
 ### `b56_capital_pool` — Shared P&C Capital Allocation (`editorial_clipping`, ~6s)
@@ -307,7 +307,7 @@
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "Crashes got no cheaper along the way. Carriers just pushed rates high enough to cover the bleed."
 - **Provenance:** Risk & Insurance (2025-2026) — https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-- **Visual Direction:** Archival `#1A1918` ink editorial balance-scale illustration on `#F4F1EA` warm paper where `#C62E24` crimson crash-payout weights sit balanced only by stacked `#1B6B46` forest green premium blocks on `#EAE4D7` trays.
+- **Visual Direction:** Hand-inked print-editorial illustration on `#F4F1EA` warm paper of a sturdy brass balance scale: the left pan holds a crumpled car bumper, a cracked headlight, and a thick stack of `#C62E24` crimson repair-and-legal invoice folders, while the right pan holds an equally heavy towering stack of crisp `#1B6B46` green-banded household renewal envelopes balancing the beam level, clear self-explanatory objects, generous empty warm paper, zero text or numbers.
 - **Drop-in Path:** `assets/b63_rates_covered_bleed.png` (or `.mp4` for Blender hero)
 
 ### `b64_capital_discipline_sticks` — Surplus Protection Stays Locked In (`editorial_clipping`, ~6s)

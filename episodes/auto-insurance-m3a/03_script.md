@@ -11,7 +11,7 @@ VisualDirection: Warm daylight editorial studio photograph on `#F4F1EA` warm pap
 
 Spotless driving records didn't stop U.S. auto insurance from jumping 52.6 percent since 2019.
 
-[CUE stage=1 action=reveal sfx=impact]: jumping 52.6 percent since 2019
+[CUE stage=1 action=reveal]: jumping 52.6 percent since 2019
 
 ## Beat: b02_inflation_gap | shot=data_chart | act=act1 | pause=350ms | duration=6s
 Chapter: Chapter 1 — The Safe-Driver Contradiction
@@ -22,43 +22,43 @@ DatasetOrDate: BLS CUSR0000SETE (2019-01 to 2026-10); FRED CPIAUCSL (2019-01-01 
 Data: line:s_primary + line:fred_cpiaucsl
 VisualDirection: Print-editorial dual-line chart on `#F4F1EA` warm paper with `#CFC8B8` gridlines, plotting Motor Vehicle Insurance CPI in `#C62E24` crimson diverging above Overall Consumer Price Index in `#6B665E` muted ink with `IBM Plex Mono` axis labels.
 
-Through 2026, overall consumer prices rose 30 percent, while auto coverage ran at a 6.2 percent yearly pace. Three structural pressures locked in that gap.
+Through 2026, overall consumer prices rose 30 percent, while auto coverage ran at a 6.2 percent yearly pace. That gap is being driven on three fronts.
 
 [CUE stage=1 action=focus]: overall consumer prices rose 30 percent
 
 ## Beat: b03_repair_pressure | shot=editorial_clipping | act=act1 | pause=350ms | duration=6s
 Chapter: Chapter 1 — The Safe-Driver Contradiction
-Headline: Pressure One: Modern Repair Complexity
+Headline: Modern Repair Complexity
 Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
 VisualDirection: Primary-source print clipping of the CCC Crash Course 2026 Report title page on `#EAE4D7` tactile paper over `#F4F1EA` warm paper, with Higher Severity underlined in `#B87314` ochre ink and subtle paper grain.
 
-First, modern vehicle designs turned routine repairs into high-cost rebuilds.
+In the body shop, modern vehicle designs turned routine repairs into high-cost rebuilds.
 
 [CUE stage=1 action=highlight]: routine repairs into high-cost rebuilds
 
 ## Beat: b04_courtroom_pressure | shot=media_or_3d_hero | act=act1 | pause=350ms | duration=6s
 Chapter: Chapter 1 — The Safe-Driver Contradiction
-Headline: Pressure Two: Courtroom Liability
+Headline: Courtroom Liability
 Source: Insurance Information Institute
 SourceURL: https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
 DatasetOrDate: 2016 through 2025
 VisualDirection: Archival `#1A1918` ink editorial illustration on `#F4F1EA` warm paper depicting a civil courtroom docket and plaintiff claim folder on `#EAE4D7` stock, accented with `#C62E24` crimson margin rules and `#CFC8B8` hairlines.
 
-Second, aggressive litigation and outside funding pushed courtroom liability payouts far beyond normal inflation.
+In the courts, aggressive litigation and outside funding pushed courtroom liability payouts far past inflation.
 
 [CUE stage=1 action=reveal]: pushed courtroom liability payouts
 
 ## Beat: b05_commercial_pressure | shot=editorial_clipping | act=act1 | pause=350ms | duration=6s
 Chapter: Chapter 1 — The Safe-Driver Contradiction
-Headline: Pressure Three: Commercial Auto Losses
+Headline: Commercial Auto Losses
 Source: Captive.com
 SourceURL: https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion
 DatasetOrDate: 2025
 VisualDirection: Tactile print clipping of AM Best's commercial auto underwriting review in Risk & Insurance on `#EAE4D7` paper over `#F4F1EA` background, with `#1A1918` `Newsreader` headline and a `#C62E24` crimson underline on underwriting losses.
 
-Third, steep underwriting losses in commercial auto forced insurers to tighten pricing across every policy line.
+And behind the scenes, steep underwriting losses in commercial auto forced insurers to tighten pricing across every line.
 
 [CUE stage=1 action=highlight]: steep underwriting losses in commercial auto
 
@@ -81,8 +81,7 @@ Headline: Inside the Modern Body Shop
 Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
-AssetFile: b07_bridge_bodyshop.png
-VisualDirection: Archival `#1A1918` ink technical cutaway illustration of a modern sedan front bumper and aluminum body panels on `#F4F1EA` warm paper with `#C62E24` crimson callout lines, `#B87314` ochre accents, and subtle paper grain.
+VisualDirection: Hand-inked archival editorial illustration on `#F4F1EA` warm paper of the front-quarter of a generic fictional modern sedan (no real make, model, grille emblem, or badge) inside a tidy body-shop bay, its front bumper cover neatly removed on a stand beside it to reveal a compact aluminum crash beam, wiring harness, and two small radar and camera modules, accented sparingly in `#B87314` ochre and `#C62E24` crimson, generous empty paper around the subject, zero text or labels.
 
 To see why those bills won't come down, we start inside the modern American body shop.
 
@@ -133,6 +132,7 @@ Headline: CCC Tracks the Body-Shop Shift
 Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
+HighlightBand: 41,19,CCC Crash Course 2026 Report · Record Total-Loss Severity
 VisualDirection: Tactile print clipping of the CCC Crash Course 2026 Report press release mounted on `#EAE4D7` stock over `#F4F1EA` warm paper, with `#1A1918` serif typography and a `#B87314` ochre highlighter mark over the headline on record total-loss frequency.
 
 By 2026, claims tracker CCC Intelligent Solutions documented a striking shift across American body shops.
@@ -151,7 +151,7 @@ VisualDirection: High-contrast print-editorial stat card on `#F4F1EA` warm paper
 
 Vehicle total loss frequency reached a historic high of 23.1 percent.
 
-[CUE stage=1 action=highlight sfx=impact]: 23.1 percent
+[CUE stage=1 action=highlight]: 23.1 percent
 
 ## Beat: b13_one_in_four | shot=editorial_clipping | act=act2 | pause=350ms | duration=7s
 Chapter: Chapter 2 — Built to Be Written Off
@@ -341,8 +341,7 @@ Headline: Inside the Auto Liability Courtroom
 Source: Insurance Information Institute
 SourceURL: https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
 DatasetOrDate: 2016 through 2025
-AssetFile: b24_courtroom_shift.png
-VisualDirection: Warm paper `#F4F1EA` editorial ink `#1A1918` illustration of a civil courtroom bench and legal docket on `#EAE4D7` textured stock, accented with `#C62E24` crimson rules and subtle paper grain.
+VisualDirection: Richly crosshatched hand-inked editorial illustration on `#F4F1EA` warm paper of a heavy wooden courtroom gavel resting cleanly atop a solid carved oak soundblock beside a thick leather-bound legal docket stack tied with a `#C62E24` crimson ribbon, accurate solid foreground occlusion where the gavel overlaps the wood block, sparing `#B87314` ochre brass band on the gavel, generous clean paper around the composition, zero text.
 
 A crash doesn't end when the tow truck leaves. Once lawyers step in, the math changes.
 
@@ -373,7 +372,7 @@ VisualDirection: Print-editorial stat card on `#F4F1EA` warm paper with `#EAE4D7
 
 According to Triple-I, from 2016 through 2025, auto and general liability combined saw excess losses of $274.8 billion to $337 billion.
 
-[CUE stage=1 action=reveal sfx=impact]: $274.8 billion to $337 billion.
+[CUE stage=1 action=reveal]: $274.8 billion to $337 billion.
 
 ## Beat: b30_excess_defined | shot=editorial_clipping | act=act2 | pause=300ms | duration=7s
 Chapter: Chapter 3 — The Courtroom Multiplier
@@ -407,8 +406,7 @@ Headline: Third-Party Litigation Funding Enters
 Source: Insurance Information Institute
 SourceURL: https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
 DatasetOrDate: 2016 through 2025
-AssetFile: b29_litigation_funding.png
-VisualDirection: Archival ink `#1A1918` cutaway diagram on warm `#F4F1EA` paper illustrating outside investor capital flowing into a legal case folder on `#EAE4D7` stock, accented with `#B87314` ochre arrows.
+VisualDirection: Hand-inked print-editorial illustration on `#F4F1EA` warm paper of an open dark-leather investor briefcase on the left feeding neat stacks of crisp paper bills and gold coins along two clean `#B87314` ochre curved arrows directly into a thick courtroom litigation binder on the right, single unified flow with no stray objects or extra coin piles, sparing `#C62E24` crimson accents, zero text or letters.
 
 A major driver is third-party litigation funding, where outside investors finance lawsuits in exchange for a payout share.
 
@@ -500,6 +498,7 @@ Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
 AssetFile: b39_two_forces_locked.jpg
+Recap: b09_repair_cpi_stat, b29_excess_losses_stat
 VisualDirection: Archival `#1A1918` ink cutaway editorial illustration on `#F4F1EA` warm paper pairing aluminum body panels and bonding seams with a courtroom gavel, accented in `#B87314` ochre and `#C62E24` crimson.
 
 Body-shop complexity and courtroom severity hit the exact same policy, raising the cost of every crash.
@@ -563,7 +562,7 @@ Headline: From Personal Claims to Commercial Fleets
 Source: Risk & Insurance
 SourceURL: https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
 DatasetOrDate: 2025-2026
-VisualDirection: Warm daylight print-editorial ink `#1A1918` illustration on `#F4F1EA` paper with subtle grain, depicting a passenger sedan beside a heavy commercial delivery truck framed by `#CFC8B8` drafting rules and `#C62E24` crimson legal-file tags.
+VisualDirection: Clean hand-inked print-editorial illustration on `#F4F1EA` warm paper showing a generic fictional mid-size passenger sedan (completely generic anonymous headlights and grille, no Subaru or real brand resemblance, no badges) driving beside a towering heavy commercial box truck on a simple ink road horizon line, sparing `#B87314` ochre and `#C62E24` crimson accents, clean uncluttered empty warm paper around both vehicles, strictly zero floating rulers, calipers, drafting frames, or price tags, zero text.
 
 Yet personal auto drivers aren't the only ones feeling this squeeze. Commercial fleets face even steeper verdicts.
 
@@ -607,7 +606,7 @@ VisualDirection: Print-editorial stat card on `#EAE4D7` surface over `#F4F1EA` w
 
 In 2024, U.S. commercial auto insurers posted $4.9 billion in underwriting losses—meaning claims and costs beat premiums.
 
-[CUE stage=1 action=reveal sfx=impact]: $4.9 billion in underwriting losses
+[CUE stage=1 action=reveal]: $4.9 billion in underwriting losses
 
 ## Beat: b49_years_of_red_ink | shot=media_or_3d_hero | act=act3 | pause=350ms | duration=6s
 Chapter: Chapter 4 — The Commercial Capital Squeeze
@@ -678,8 +677,7 @@ Headline: Losses Spill Into Personal Policies
 Source: Risk & Insurance
 SourceURL: https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
 DatasetOrDate: 2025-2026
-AssetFile: b46_contagion_to_personal.png
-VisualDirection: Print-editorial archival cutaway illustration on `#F4F1EA` warm paper in `#1A1918` ink showing commercial fleet underwriting folders feeding into personal auto renewal envelopes across `#EAE4D7` paper surfaces with `#C62E24` crimson connectors.
+VisualDirection: Hand-inked print-editorial architectural cross-section illustration on `#F4F1EA` warm paper showing one shared neoclassical insurance-company ledger house in the center connected by a thick `#C62E24` crimson pipeline from a heavy commercial delivery truck on the left straight through the central ledger vault to a small suburban house driveway with a generic fictional sedan on the right, clear left-to-right visual flow, sparing `#B87314` ochre shading, zero text or labels.
 
 Here's how fleet losses reach your driveway. Many major carriers write both commercial and personal auto.
 
@@ -744,7 +742,7 @@ Headline: Higher Rates Stopped the Bleed
 Source: Risk & Insurance
 SourceURL: https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
 DatasetOrDate: 2025-2026
-VisualDirection: Archival `#1A1918` ink editorial balance-scale illustration on `#F4F1EA` warm paper where `#C62E24` crimson crash-payout weights sit balanced only by stacked `#1B6B46` forest green premium blocks on `#EAE4D7` trays.
+VisualDirection: Hand-inked print-editorial illustration on `#F4F1EA` warm paper of a sturdy brass balance scale: the left pan holds a crumpled car bumper, a cracked headlight, and a thick stack of `#C62E24` crimson repair-and-legal invoice folders, while the right pan holds an equally heavy towering stack of crisp `#1B6B46` green-banded household renewal envelopes balancing the beam level, clear self-explanatory objects, generous empty warm paper, zero text or numbers.
 
 Crashes got no cheaper along the way. Carriers just pushed rates high enough to cover the bleed.
 
@@ -787,7 +785,7 @@ VisualDirection: Primary-source Risk & Insurance / AM Best underwriting review c
 
 Not to 2019 levels. The mix of claims keeps shifting toward more severe, more costly outcomes.
 
-[CUE stage=1 action=highlight sfx=whoosh]: more severe, more costly outcomes
+[CUE stage=1 action=highlight]: more severe, more costly outcomes
 
 ## Beat: b67_three_cost_floors | shot=media_or_3d_hero | act=payoff | pause=350ms | duration=8s
 Chapter: Chapter 5 — The Permanent Cost Floor

@@ -102,13 +102,68 @@ def _gen_riser(dur: float = 0.55) -> np.ndarray:
     return 0.24 * np.sin(phase) * env
 
 
-def _gen_impact(dur: float = 0.40) -> np.ndarray:
-    """Muted low editorial thud for major numeric reveals."""
+def _gen_impact(dur: float = 0.34) -> np.ndarray:
+    """Restrained warm felt-mallet editorial pulse (no harsh electronic click or boom)."""
     n = int(SAMPLE_RATE * dur)
     t = np.linspace(0, dur, n, endpoint=False)
-    sub = np.sin(2 * np.pi * (86 * np.exp(-7 * t) + 44) * t) * np.exp(-7.0 * t)
-    click = np.sin(2 * np.pi * 340 * t) * np.exp(-60 * t)
-    return 0.42 * (sub + 0.20 * click)
+    attack = np.minimum(1.0, t / 0.012)
+    body = np.sin(2 * np.pi * 73.42 * t) * np.exp(-9.5 * t)
+    warm = 0.35 * np.sin(2 * np.pi * 146.83 * t) * np.exp(-14.0 * t)
+    return 0.28 * attack * (body + warm)
+
+
+def _gen_intro_sting(dur: float = 1.6) -> np.ndarray:
+    """Warm documentary Dm9 editorial sting tuned to the ambient bed (soft felt-chord bloom)."""
+    n = int(SAMPLE_RATE * dur)
+    t = np.linspace(0, dur, n, endpoint=False)
+    # Soft staggered Dm9 voicing: D2, A2, F3, A3, E4 (subtle editorial bell/felt-piano bloom)
+    notes = [
+        (73.42, 0.30, 0.00, 2.2),
+        (146.83, 0.26, 0.02, 2.4),
+        (220.00, 0.20, 0.05, 2.8),
+        (349.23, 0.14, 0.08, 3.1),
+        (329.63, 0.12, 0.11, 3.3),
+    ]
+    sig = np.zeros(n, dtype=np.float64)
+    for freq, amp, onset, decay in notes:
+        dt = np.maximum(0.0, t - onset)
+        active = (t >= onset).astype(np.float64)
+        atk = 1.0 - np.exp(-dt / 0.028)
+        env = active * atk * np.exp(-decay * dt)
+        tone = np.sin(2 * np.pi * freq * dt) + 0.16 * np.sin(2 * np.pi * (2 * freq) * dt)
+        sig += amp * tone * env
+    # Gentle low-pass smoothing + clean tail fade
+    kernel = np.ones(14) / 14.0
+    sig = np.convolve(sig, kernel, mode="same")
+    tail = np.clip((dur - t) / 0.18, 0.0, 1.0)
+    peak = float(np.max(np.abs(sig))) + 1e-9
+    return 0.42 * (sig / peak) * tail
+
+
+def _gen_outro_chime(dur: float = 2.0) -> np.ndarray:
+    """Warm resolving closing chord for the end card (D2 + A2 + D3 + E3 felt decay)."""
+    n = int(SAMPLE_RATE * dur)
+    t = np.linspace(0, dur, n, endpoint=False)
+    notes = [
+        (73.42, 0.32, 0.00, 1.6),
+        (110.00, 0.24, 0.03, 1.8),
+        (146.83, 0.22, 0.06, 2.0),
+        (220.00, 0.16, 0.10, 2.3),
+        (293.66, 0.12, 0.14, 2.6),
+    ]
+    sig = np.zeros(n, dtype=np.float64)
+    for freq, amp, onset, decay in notes:
+        dt = np.maximum(0.0, t - onset)
+        active = (t >= onset).astype(np.float64)
+        atk = 1.0 - np.exp(-dt / 0.045)
+        env = active * atk * np.exp(-decay * dt)
+        tone = np.sin(2 * np.pi * freq * dt) + 0.12 * np.sin(2 * np.pi * (2 * freq) * dt)
+        sig += amp * tone * env
+    kernel = np.ones(18) / 18.0
+    sig = np.convolve(sig, kernel, mode="same")
+    tail = np.clip((dur - t) / 0.25, 0.0, 1.0)
+    peak = float(np.max(np.abs(sig))) + 1e-9
+    return 0.36 * (sig / peak) * tail
 
 
 def ensure_sfx_library(sfx_dir: Path) -> Path:
@@ -123,6 +178,8 @@ def ensure_sfx_library(sfx_dir: Path) -> Path:
         "thud.wav": _gen_thud,
         "riser.wav": _gen_riser,
         "impact.wav": _gen_impact,
+        "intro_sting.wav": _gen_intro_sting,
+        "outro_chime.wav": _gen_outro_chime,
     }
     for fname, fn in generators.items():
         target = sfx_dir / fname

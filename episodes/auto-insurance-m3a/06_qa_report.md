@@ -4,4 +4,4 @@
 
 | Time | Beat | Check | Severity | Finding |
 |---|---|---|---|---|
-| 4:02 | b31_cpi_baseline_chart | repeated_figure | warn | MultiSeriesChart shows the same data as b02_inflation_gap |
+| 4:03 | b31_cpi_baseline_chart | repeated_figure | warn | MultiSeriesChart shows the same data as b02_inflation_gap |

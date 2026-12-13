@@ -375,6 +375,51 @@ def apply_stat_ledger(beats: list[Beat]) -> list[Beat]:
     return out
 
 
+def attach_recap_chips(beats: list[Beat]) -> list[Beat]:
+    """Resolve `data_payload.recap_beats` into grounded `recap_chips` from earlier bound beats."""
+    by_id = {b.id: b for b in beats}
+    out: list[Beat] = []
+    for b in beats:
+        refs = (b.data_payload or {}).get("recap_beats") or []
+        if not refs:
+            out.append(b)
+            continue
+        chips: list[dict] = []
+        for idx, rid in enumerate(refs):
+            src = by_id.get(rid)
+            if not src:
+                continue
+            sp = src.data_payload or {}
+            stat = sp.get("hero_stat") or sp.get("reveal_stat")
+            if not stat:
+                continue
+            label = ledger_row_label(src.headline, sp.get("date_span") or "")
+            chips.append(
+                {
+                    "label": label,
+                    "stat": str(stat),
+                    "tone": "warning" if idx == 0 else "danger",
+                }
+            )
+        if chips:
+            p = dict(b.data_payload or {})
+            p["recap_chips"] = chips
+            b = b.model_copy(update={"data_payload": p})
+        out.append(b)
+    return out
+
+
+def strip_held_sfx(beats: list[Beat]) -> list[Beat]:
+    """Suppress cue SFX on `held` beats where no visual cut or motion occurs."""
+    out: list[Beat] = []
+    for b in beats:
+        if (b.data_payload or {}).get("held") and any(c.sfx_cue is not None for c in b.cues):
+            cues = [c.model_copy(update={"sfx_cue": None}) for c in b.cues]
+            b = b.model_copy(update={"cues": cues})
+        out.append(b)
+    return out
+
+
 def _prepare_staged_props(
     settings: EngineSettings,
     storyboard: Storyboard,
@@ -416,12 +461,14 @@ def _prepare_staged_props(
         updated_beats.append(b.model_copy(update={"data_payload": p}))
     updated_beats = apply_sfx_budget(updated_beats)
     updated_beats = apply_stat_ledger(updated_beats)
+    updated_beats = attach_recap_chips(updated_beats)
     updated_beats = clamp_beat_overlaps(updated_beats)
     # Picture changes on words, not in every pause (engine/packaging/edit_cuts.py). Visual timing only.
     updated_beats = apply_edit_cuts(
         updated_beats, intro_start_frame=storyboard.intro_start_frame if storyboard.intro_frames else -1
     )
     updated_beats = apply_holds(updated_beats)
+    updated_beats = strip_held_sfx(updated_beats)
 
     updated_audio_cfg = storyboard.channel_profile.audio.model_copy(
         update={"music_track_path": rel_music_bed}

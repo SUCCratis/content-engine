@@ -1,0 +1,65 @@
+# Producer Review Notes — auto-insurance-m3a
+
+- **Video:** `episodes/auto-insurance-m3a/final/video_16x9.mp4`
+- **Updated:** 2026-12-13 17:01
+- **Notes:** 30 (30 visual)
+
+## Notes (Chronological)
+
+- [ ] **`00:03.8`** `[visual]` · `b01_renewal_shock` (MediaOr3DHero, `b01_renewal_shock.mp4`) — the secondary text is shown for very little time before the title card fades, and the sfx feels a bit out of place.
+  - *Line:* "Spotless driving records didn't stop U.S. auto insurance from jumping 52.6 percent since 2019."
+- [ ] **`00:20.9`** `[visual]` · `b02_inflation_gap` (MultiSeriesChart, *Outpacing Everyday Inflation*) — maybe saying "3 resaons" and then saying "first..." "second..." and "third,,," sounds too robotic, maybe dont number them or dont number them so robotically as in reading bullet points, make it more like spoken word way of expressing info.
+  - *Line:* "Through 2026, overall consumer prices rose 30 percent, while auto coverage ran at a 6.2 percent yearly pace. Three structural pressures l..."
+- [ ] **`00:26.2`** `[visual]` · `b03_repair_pressure` (EditorialClipping, `b03_repair_pressure.png`) — the "second..." from the previous note, sounds robotic.
+  - *Line:* "First, modern vehicle designs turned routine repairs into high-cost rebuilds."
+- [ ] **`00:34.8`** `[visual]` · `b05_commercial_pressure` (EditorialClipping, `b05_commercial_pressure.png`) — "third" same commend as the previous 2
+  - *Line:* "Third, steep underwriting losses in commercial auto forced insurers to tighten pricing across every policy line."
+- [ ] **`00:45.0`** `[visual]` · `b06_used_cars_contrast` (StatCallout, *Vehicle Prices Cooled, Premiums Didn't*) — visual is too bland for what is being said.
+  - *Line:* "Used car and truck prices peaked in 2022 and cooled, ending up 29.1 percent since 2019, yet premiums never fell back alongside them."
+- [ ] **`00:53.5`** `[visual]` · `b07_bridge_bodyshop` (MediaOr3DHero, `b07_bridge_bodyshop.png`) — I dont like how this car looks at all, it looks ai generated with clip and i dont like it
+  - *Line:* "To see why those bills won't come down, we start inside the modern American body shop."
+- [ ] **`00:59.8`** `[visual]` · `intro_sting` (IntroSting) — I dont like the subtext under the title, and I dont like how it has no sfx. this is the title of the channel and the episode name. so it should be more unique.
+- [ ] **`01:01.2`** `[visual]` · `intro_sting` (IntroSting) — as it fades, we can still see the previous visual under it and it looks bad.
+- [ ] **`01:11.2`** `[visual]` · `b09_repair_cpi_stat` (StatCallout, *Repair Bills Surged Since 2019*) — same template visual as the 00:45 one, it looks visually boring.
+  - *Line:* "Between 2019 and 2026, U.S. motor vehicle maintenance and repair costs jumped 54 percent."
+- [ ] **`01:26.3`** `[visual]` · `b11_total_loss_report` (EditorialClipping, `b11_total_loss_report.png`) — visual is boring again, i like the headline, but the slow zoom and no additional info in a unique way is boring.
+  - *Line:* "By 2026, claims tracker CCC Intelligent Solutions documented a striking shift across American body shops."
+- [ ] **`01:34.9`** `[visual]` · `b12_total_loss_stat` (StatCallout, *Record Total Loss Frequency*) — sfx is a bit off place here. and the visual is just presentation, it doesnt add something as the narrator gives info.
+  - *Line:* "Vehicle total loss frequency reached a historic high of 23.1 percent."
+- [ ] **`01:47.8`** `[visual]` · `b14_old_steel_bumpers` (MediaOr3DHero, `b14_old_steel_bumpers.jpg`) — the visual is okay, but its just an image, with nothing else.
+  - *Line:* "Collision repair used to be simple. Stamped-steel bumpers and panels could be hammered straight and bolted back on."
+- [ ] **`02:03.0`** `[visual]` · `b16_aluminum_cutaway` (MediaOr3DHero, `b16_aluminum_cutaway.jpg`) — i dont like how the title card jumps/blinks up when the lower text appears. it feels unpolished.
+  - *Line:* "A minor bump can now mean replacing a sensor and recalibrating it, not just straightening a panel."
+- [ ] **`02:11.8`** `[visual]` · `b17_comparison_bars` (RankedBarBreakdown, *Repair Inflation Leads the Price Stack*) — maybe instead of horizontal graph bars they could be vertical? so it looks like its "above" the others? (since it says above the price stack)
+  - *Line:* "That complexity pushed repair inflation to the top of the price stack, well above overall consumer prices."
+- [ ] **`02:42.8`** `[visual]` · `b21_used_cars_decline` (MultiSeriesChart, *Used Vehicle Values Cooled After 2022*) — maybe make easier to read what the red line is and what the orange one is.
+  - *Line:* "Then from 2022 through 2026, used vehicle prices cooled, steadily lowering the cash value of cars on the road."
+- [ ] **`02:56.1`** `[visual]` · `b23_repair_climb_2022` (MediaOr3DHero, `b23_repair_climb_2022.jpg`) — title jumps again,. and the visual is nice, but if its only that its a bit boring.
+  - *Line:* "From 2022 to 2026, the repair index never flattened out. Every year added another layer of cost."
+- [ ] **`03:14.2`** `[visual]` · `b25_insurance_tracks_repairs` (MediaOr3DHero, `b25_insurance_tracks_repairs.jpg`) — title jumps again. maybe lets fix for all titles, I wont comment again for this
+  - *Line:* "Because these high-tech cars stay on the road for years, motor vehicle insurance stayed near its 2025 record through 2026."
+- [ ] **`03:25.4`** `[visual]` · `b27_courtroom_shift` (MediaOr3DHero, `b24_courtroom_shift.png`) — I like the idea of the visual of a court hammer, but this one feels a bit bland, and some lines of the hammer are τενμνοντε, by the lines oif the wood thats supoposed to be below and not overlay the hammer where the hammer should cover it.
+  - *Line:* "A crash doesn't end when the tow truck leaves. Once lawyers step in, the math changes."
+- [ ] **`03:41.3`** `[visual]` · `b29_excess_losses_stat` (StatCallout, *Billions in Excess Liability Losses*) — the numbers look weird. 274.8 is bigger in length than the other one that is supposed to be bigger. also just this for visual feels too bland.
+  - *Line:* "According to Triple-I, from 2016 through 2025, auto and general liability combined saw excess losses of $274.8 billion to $337 billion."
+- [ ] **`03:48.5`** `[visual]` · `b29_excess_losses_stat` (StatCallout, *Billions in Excess Liability Losses*) — sfx is out of place here.
+  - *Line:* "According to Triple-I, from 2016 through 2025, auto and general liability combined saw excess losses of $274.8 billion to $337 billion."
+- [ ] **`04:11.8`** `[visual]` · `b32_litigation_funding` (MediaOr3DHero, `b29_litigation_funding.png`) — visual is nice with the money that goes in, but what are the other coins on the left-bottom?
+  - *Line:* "A major driver is third-party litigation funding, where outside investors finance lawsuits in exchange for a payout share."
+- [ ] **`05:08.2`** `[visual]` · `b39_two_forces_locked` (MediaOr3DHero, `b39_two_forces_locked.jpg`) — visual is nice but a bit bland, maybe add some previous info before the peak that was already mentioned for comparison?
+  - *Line:* "Body-shop complexity and courtroom severity hit the exact same policy, raising the cost of every crash."
+- [ ] **`05:44.1`** `[visual]` · `b44_personal_spillover` (MediaOr3DHero, `b44_personal_spillover.jpg`) — this visual is a bit chaotic, what are all those rullers and price tags? also the car looks a bit like a subaru legacy, which I want to avoid copyright things
+  - *Line:* "Yet personal auto drivers aren't the only ones feeling this squeeze. Commercial fleets face even steeper verdicts."
+- [ ] **`06:08.3`** `[visual]` · `b48_underwriting_loss` (StatCallout, *$4.9 Billion in Commercial Underwriting Losses*) — sfx is a bit out of place
+  - *Line:* "In 2024, U.S. commercial auto insurers posted $4.9 billion in underwriting losses—meaning claims and costs beat premiums."
+- [ ] **`06:58.7`** `[visual]` · `b55_contagion_to_personal` (MediaOr3DHero, `b46_contagion_to_personal.png`) — I dont understand the visual.
+  - *Line:* "Here's how fleet losses reach your driveway. Many major carriers write both commercial and personal auto."
+- [ ] **`07:36.1`** `[visual]` · `b63_rates_covered_bleed` (MediaOr3DHero, `b63_rates_covered_bleed.jpg`) — I dont understand the visual, that much
+  - *Line:* "Crashes got no cheaper along the way. Carriers just pushed rates high enough to cover the bleed."
+- [ ] **`07:47.6`** `[visual]` · `b65_bridge_permanent_floor` (MediaOr3DHero, `b65_bridge_permanent_floor.jpg`) — sfx out of place, something like a pencil sound idk
+  - *Line:* "With repair complexity, courtroom costs, and tightened capital all locked in, will premiums ever come back down?"
+- [ ] **`07:52.6`** `[visual]` · `b65_bridge_permanent_floor` (MediaOr3DHero, `b65_bridge_permanent_floor.jpg`) — again sfx out of palce
+  - *Line:* "With repair complexity, courtroom costs, and tightened capital all locked in, will premiums ever come back down?"
+- [ ] **`08:03.5`** `[visual]` · `b67_three_cost_floors` (CustomScene, `ThreeCostFloorsStack`) — the renewal price hovers above and it is not serving some purpose to my eyes. should it be like that? and then I see it corrects to the top of the three blocks when they all arrive.
+  - *Line:* "Three costs hold that floor in place: cars that cost more to fix, courtrooms that pay out more, and insurers rebuilding the capital they..."
+- [ ] **`08:10.6`** `[visual]` · `end_card` (EndCard) — I dont know how I feel about this outro page, it looks a bit bland and no sfx.

@@ -1,6 +1,6 @@
 # Producer Tasks — Why Your Car Insurance Surged 52.6% (Even If You Never Crashed)
 - **Episode:** `episodes/auto-insurance-m3a/`
-- **Status:** 32/47 beat assets ready | Thumbnail: ready
+- **Status:** 35/47 beat assets ready | Thumbnail: ready
 - **Already automated by Remotion:** 16 chart/stat beats (no action needed).
 
 ## 1. Screenshots / Clippings (`editorial_clipping`)
@@ -76,7 +76,7 @@ _Capture real primary-source artifacts (regulatory filings, earnings tables, pri
   - **Highlight:** `showing courtroom pressure across liability lines.`
   - **Source:** [Insurance Information Institute](https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs)
 
-- [x] **`assets/b37_dual_squeeze.png`** (~7s)
+- [x] **`assets/b37_dual_squeeze.png`** (~8s)
   - **What to capture:** Paired editorial report clippings on warm paper contrasting "Physical Repair Complexity" in ochre beside "Auto Liability Litigation" in crimson.
   - **Highlight:** `pricing for unpredictable courtroom awards too.`
   - **Source:** [Insurance Information Institute](https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs)
@@ -135,15 +135,15 @@ _Capture real primary-source artifacts (regulatory filings, earnings tables, pri
   - **Plays over line:** "Spotless driving records didn't stop U.S. auto insurance from jumping 52.6 percent since 2019."
 
 - [x] **`assets/b04_courtroom_pressure.jpg`**
-  - **Export specs:** `1920x1080 | 30fps | ~8s | muted`
+  - **Export specs:** `1920x1080 | 30fps | ~7s | muted`
   - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/auto-insurance-m3a --beats b04_courtroom_pressure`
   - **Shot:** Ink editorial illustration on warm paper depicting a civil courtroom docket and plaintiff claim folder on stock, accented with crimson margin rules and hairlines.
-  - **Plays over line:** "Second, aggressive litigation and outside funding pushed courtroom liability payouts far beyond normal inflation."
+  - **Plays over line:** "In the courts, aggressive litigation and outside funding pushed courtroom liability payouts far past inflation."
 
-- [x] **`assets/b07_bridge_bodyshop.png`**
+- [x] **`assets/b07_bridge_bodyshop.jpg`**
   - **Export specs:** `1920x1080 | 30fps | ~6s | muted`
   - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/auto-insurance-m3a --beats b07_bridge_bodyshop`
-  - **Shot:** Ink technical cutaway illustration of a modern sedan front bumper and aluminum body panels on warm paper with crimson callout lines, ochre accents, and subtle paper grain.
+  - **Shot:** Hand-inked archival editorial illustration on warm paper of the front-quarter of a generic fictional modern sedan (no real make, model, grille emblem, or badge) inside a tidy body-shop bay, its front bumper cover neatly removed on a stand beside it to reveal a compact aluminum crash beam, wiring harness, and two small radar and camera modules, accented sparingly in ochre and crimson, generous empty paper around the subject, zero text or labels.
   - **Plays over line:** "To see why those bills won't come down, we start inside the modern American body shop."
 
 - [x] **`assets/b14_old_steel_bumpers.jpg`**
@@ -175,16 +175,16 @@ _Capture real primary-source artifacts (regulatory filings, earnings tables, pri
   - **Shot:** Hand-inked editorial illustration of a long row of ordinary parked sedans and hatchbacks under a street lamp, all generic fictional car designs: no real make or model look-alike, no brand grille or badge, and no roof-mounted sensor pods, domes or antennas on any car. The nearest car has its front bumper cover off, showing a small camera and a radar module behind it.
   - **Plays over line:** "Because these high-tech cars stay on the road for years, motor vehicle insurance stayed near its 2025 record through 2026."
 
-- [ ] **`assets/b27_courtroom_shift.mp4`** (or `.png` / `.mov` / `.webm`)
+- [x] **`assets/b27_courtroom_shift.jpg`**
   - **Export specs:** `1920x1080 | 30fps | ~6s | muted`
   - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/auto-insurance-m3a --beats b27_courtroom_shift`
-  - **Shot:** Paper editorial ink illustration of a civil courtroom bench and legal docket on textured stock, accented with crimson rules and subtle paper grain.
+  - **Shot:** Richly crosshatched hand-inked editorial illustration on warm paper of a heavy wooden courtroom gavel resting cleanly atop a solid carved oak soundblock beside a thick leather-bound legal docket stack tied with a crimson ribbon, accurate solid foreground occlusion where the gavel overlaps the wood block, sparing ochre brass band on the gavel, generous clean paper around the composition, zero text.
   - **Plays over line:** "A crash doesn't end when the tow truck leaves. Once lawyers step in, the math changes."
 
-- [ ] **`assets/b32_litigation_funding.mp4`** (or `.png` / `.mov` / `.webm`)
+- [x] **`assets/b32_litigation_funding.jpg`**
   - **Export specs:** `1920x1080 | 30fps | ~8s | muted`
   - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/auto-insurance-m3a --beats b32_litigation_funding`
-  - **Shot:** Ink cutaway diagram on warm paper illustrating outside investor capital flowing into a legal case folder on stock, accented with ochre arrows.
+  - **Shot:** Hand-inked print-editorial illustration on warm paper of an open dark-leather investor briefcase on the left feeding neat stacks of paper bills and gold coins along two clean ochre curved arrows directly into a thick courtroom litigation binder on the right, single unified flow with no stray objects or extra coin piles, sparing crimson accents, zero text or letters.
   - **Plays over line:** "A major driver is third-party litigation funding, where outside investors finance lawsuits in exchange for a payout share."
 
 - [x] **`custom/CourtroomExcessGap.tsx`**
@@ -201,7 +201,7 @@ _Capture real primary-source artifacts (regulatory filings, earnings tables, pri
 - [x] **`assets/b44_personal_spillover.jpg`**
   - **Export specs:** `1920x1080 | 30fps | ~7s | muted`
   - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/auto-insurance-m3a --beats b44_personal_spillover`
-  - **Shot:** Warm daylight print-editorial ink illustration on warm paper with subtle grain, depicting a passenger sedan beside a heavy commercial delivery truck framed by drafting rules and crimson legal-file tags.
+  - **Shot:** Clean hand-inked print-editorial illustration on warm paper showing a generic fictional mid-size passenger sedan (completely generic anonymous headlights and grille, no Subaru or real brand resemblance, no badges) driving beside a towering heavy commercial box truck on a simple ink road horizon line, sparing ochre and crimson accents, clean uncluttered empty paper around both vehicles, strictly zero floating rulers, calipers, drafting frames, or price tags, zero text.
   - **Plays over line:** "Yet personal auto drivers aren't the only ones feeling this squeeze. Commercial fleets face even steeper verdicts."
 
 - [ ] **`assets/b46_commercial_bleed.mp4`** (or `.png` / `.mov` / `.webm`)
@@ -222,10 +222,10 @@ _Capture real primary-source artifacts (regulatory filings, earnings tables, pri
   - **Shot:** Ink technical drafting illustration on warm paper: a heavy commercial box truck and a generic passenger sedan parked side by side at rest, each standing on its own simple platform scale, the truck's scale pressed far lower; light grid rules. No arrows, no force or motion lines, no crash, no text; generic vehicles that resemble no real make or model.
   - **Plays over line:** "Heavy commercial vehicles carry greater mass on the highway, turning routine wrecks into massive injury claims."
 
-- [ ] **`assets/b55_contagion_to_personal.mp4`** (or `.png` / `.mov` / `.webm`)
+- [x] **`assets/b55_contagion_to_personal.jpg`**
   - **Export specs:** `1920x1080 | 30fps | ~7s | muted`
   - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/auto-insurance-m3a --beats b55_contagion_to_personal`
-  - **Shot:** Print-editorial archival cutaway illustration on warm paper in dark ink showing commercial fleet underwriting folders feeding into personal auto renewal envelopes across paper surfaces with crimson connectors.
+  - **Shot:** Hand-inked print-editorial architectural cross-section illustration on warm paper showing one shared neoclassical insurance-company ledger house in the center connected by a thick crimson pipeline from a heavy commercial delivery truck on the left straight through the central ledger vault to a small suburban house driveway with a generic fictional sedan on the right, clear left-to-right visual flow, sparing ochre shading, zero text or labels.
   - **Plays over line:** "Here's how fleet losses reach your driveway. Many major carriers write both commercial and personal auto."
 
 - [x] **`custom/SharedCapitalSqueeze.tsx`**
@@ -242,7 +242,7 @@ _Capture real primary-source artifacts (regulatory filings, earnings tables, pri
 - [x] **`assets/b63_rates_covered_bleed.jpg`**
   - **Export specs:** `1920x1080 | 30fps | ~6s | muted`
   - **Quick option (paid, ~$0.03):** `uv run python -m engine art episodes/auto-insurance-m3a --beats b63_rates_covered_bleed`
-  - **Shot:** Ink editorial balance-scale illustration on warm paper where crimson crash-payout weights sit balanced only by stacked forest green premium blocks on trays.
+  - **Shot:** Hand-inked print-editorial illustration on warm paper of a sturdy brass balance scale: the left pan holds a crumpled car bumper, a cracked headlight, and a thick stack of crimson repair-and-legal invoice folders, while the right pan holds an equally heavy towering stack of crisp green-banded household renewal envelopes balancing the beam level, clear self-explanatory objects, generous empty paper, zero text or numbers.
   - **Plays over line:** "Crashes got no cheaper along the way. Carriers just pushed rates high enough to cover the bleed."
 
 - [x] **`assets/b65_bridge_permanent_floor.jpg`**
