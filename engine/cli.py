@@ -334,6 +334,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--port", type=int, default=8765, help="Local port (next free one is used if busy)")
     p_rec.add_argument("--no-open", action="store_true", help="Do not open the browser")
 
+    p_rev = sub.add_parser(
+        "review", help="Watch the rendered video and capture timestamped notes -> 08_producer_notes.md"
+    )
+    p_rev.add_argument("target", help="Path to episodes/<slug> or a standalone video file")
+    p_rev.add_argument("--video", default=None, help="Optional override path to the video file")
+    p_rev.add_argument("--out", default=None, help="Optional override path for the Markdown notes file")
+    p_rev.add_argument("--port", type=int, default=8770, help="Local port (next free one is used if busy)")
+    p_rev.add_argument("--no-open", action="store_true", help="Do not open the browser")
+
     p_qa = sub.add_parser("qa", help="Check the finished render for repeats, crops and mismatched frames")
     p_qa.add_argument("episode_dir", help="Path to episodes/<slug>")
     p_qa.add_argument(
@@ -408,6 +417,16 @@ def main(argv: list[str] | None = None) -> int:
         from engine.studio.server import serve
 
         return serve(settings, Path(args.episode_dir), port=args.port, open_browser=not args.no_open)
+    if args.command == "review":
+        from engine.review.server import serve as serve_review
+
+        return serve_review(
+            Path(args.target),
+            video=Path(args.video) if args.video else None,
+            out=Path(args.out) if args.out else None,
+            port=args.port,
+            open_browser=not args.no_open,
+        )
     if args.command == "watch":
         return cmd_watch(settings, Path(args.episode_dir))
     if args.command == "art":

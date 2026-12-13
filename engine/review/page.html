@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Review Notes</title>
+<style>
+  :root {
+    --bg: #141413;
+    --panel: #1c1b19;
+    --panel-2: #242320;
+    --border: #32302b;
+    --text: #f2efe8;
+    --muted: #9e988c;
+    --accent: #e09f3e;
+    --danger: #d9534f;
+    --ok: #3ea36b;
+    --visual: #60a5fa;
+    --audio: #c084fc;
+    --script: #f59e0b;
+    --pacing: #34d399;
+    --data: #f472b6;
+    --other: #9ca3af;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px;
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-rows: 48px 1fr;
+    height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ep-badge {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    padding: 3px 8px; border-radius: 5px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--accent);
+    white-space: nowrap;
+  }
+  .ep-title {
+    font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .save-status {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .save-status.ok { color: var(--ok); }
+  button {
+    font-family: inherit; font-size: 13px; cursor: pointer;
+    border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text);
+    padding: 6px 12px; transition: background 0.12s, border-color 0.12s;
+  }
+  button:hover { background: #2e2c28; border-color: #4a4740; }
+  button.primary {
+    background: var(--accent); color: #161512; border-color: var(--accent); font-weight: 600;
+  }
+  button.primary:hover { background: #eab158; border-color: #eab158; }
+  button.done-btn {
+    background: var(--ok); color: #0e1a13; border-color: var(--ok); font-weight: 600;
+  }
+  button.done-btn:hover { background: #4cb97c; border-color: #4cb97c; }
+  button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 4px 7px; }
+  button.ghost:hover { color: var(--text); background: var(--panel-2); }
+  button.danger:hover { color: #fff; background: var(--danger); border-color: var(--danger); }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    min-height: 0;
+  }
+  .stage {
+    display: flex; flex-direction: column; min-height: 0;
+    padding: 14px 16px; gap: 10px;
+    overflow: hidden;
+  }
+  .video-wrap {
+    position: relative; flex: 1 1 auto; min-height: 0;
+    background: #000; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  video {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    outline: none;
+  }
+  .play-overlay {
+    position: absolute; inset: 0;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+  .play-overlay.show { display: flex; }
+  .play-pill {
+    padding: 12px 22px; border-radius: 999px;
+    background: rgba(20, 20, 19, 0.9); border: 1px solid var(--accent);
+    color: var(--text); font-weight: 600; font-size: 15px;
+  }
+
+  /* Custom scrubber + note markers */
+  .controls {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .scrub-wrap {
+    position: relative; height: 22px; display: flex; align-items: center; cursor: pointer;
+  }
+  .scrub-track {
+    position: relative; width: 100%; height: 6px;
+    background: #33312c; border-radius: 3px;
+  }
+  .scrub-fill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: var(--accent); border-radius: 3px; width: 0%;
+    pointer-events: none;
+  }
+  .scrub-markers {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .scrub-marker {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid #141413; pointer-events: auto; cursor: pointer;
+  }
+  .scrub-marker:hover { transform: translate(-50%, -50%) scale(1.35); }
+
+  .ctrl-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .ctrl-left, .ctrl-right { display: flex; align-items: center; gap: 8px; }
+  .timecode {
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+    min-width: 138px;
+  }
+  .speed-group { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .speed-btn {
+    border: none; border-radius: 0; padding: 4px 8px; font-size: 12px; font-family: var(--mono);
+    background: transparent; color: var(--muted);
+  }
+  .speed-btn.active { background: var(--accent); color: #161512; font-weight: 700; }
+
+  .beat-bar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; display: flex; flex-direction: column; gap: 3px;
+    min-height: 52px;
+  }
+  .beat-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .beat-id { color: var(--accent); font-weight: 600; }
+  .beat-comp { color: var(--muted); }
+  .beat-line {
+    font-size: 13px; color: #d8d3c8;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Note composer */
+  .composer {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .composer.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(224, 159, 62, 0.22);
+  }
+  .composer-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .composer-ts {
+    font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 600;
+  }
+  .cat-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .cat-chip {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+  }
+  .cat-chip.selected { color: #111; border-color: transparent; }
+  .cat-chip[data-cat="visual"].selected { background: var(--visual); }
+  .cat-chip[data-cat="audio"].selected { background: var(--audio); }
+  .cat-chip[data-cat="script"].selected { background: var(--script); }
+  .cat-chip[data-cat="pacing"].selected { background: var(--pacing); }
+  .cat-chip[data-cat="data"].selected { background: var(--data); }
+  .cat-chip[data-cat="other"].selected { background: var(--other); }
+
+  .composer-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  textarea#noteInput {
+    flex: 1; resize: none; min-height: 44px; max-height: 110px;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 10px; font-family: inherit; font-size: 14px; line-height: 1.35;
+    outline: none;
+  }
+  textarea#noteInput:focus { border-color: var(--accent); }
+  .composer-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted); gap: 8px; flex-wrap: wrap;
+  }
+  .composer-foot label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  kbd {
+    font-family: var(--mono); font-size: 11px;
+    padding: 1px 5px; border-radius: 4px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .side-head {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .side-head-row { display: flex; align-items: center; justify-content: space-between; }
+  .side-title { font-weight: 700; font-size: 14px; }
+  .note-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .filter-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .filter-btn {
+    font-size: 11px; padding: 2px 7px; border-radius: 999px;
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+  }
+  .filter-btn.active { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+
+  .notes-list {
+    flex: 1 1 auto; overflow-y: auto; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .empty-state {
+    color: var(--muted); text-align: center; padding: 36px 16px; line-height: 1.6;
+  }
+  .note-card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .note-card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .note-card-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ts-btn {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px;
+    background: #141413; border: 1px solid var(--border); color: var(--accent);
+  }
+  .ts-btn:hover { border-color: var(--accent); }
+  .cat-pill {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 2px 6px; border-radius: 4px; color: #111;
+  }
+  .cat-pill.visual { background: var(--visual); }
+  .cat-pill.audio { background: var(--audio); }
+  .cat-pill.script { background: var(--script); }
+  .cat-pill.pacing { background: var(--pacing); }
+  .cat-pill.data { background: var(--data); }
+  .cat-pill.other { background: var(--other); }
+  .beat-tag { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .note-text { white-space: pre-wrap; line-height: 1.4; word-break: break-word; }
+  .note-actions { display: flex; gap: 2px; }
+  .note-edit-box { display: flex; flex-direction: column; gap: 6px; }
+  .note-edit-box textarea {
+    width: 100%; min-height: 54px; resize: vertical;
+    background: var(--bg); color: var(--text); border: 1px solid var(--accent);
+    border-radius: 5px; padding: 6px 8px; font-family: inherit; font-size: 13px;
+  }
+  .side-foot {
+    padding: 8px 12px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); line-height: 1.5;
+  }
+
+  /* Done modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--ok); border-radius: 10px;
+    padding: 22px 24px; max-width: 520px; width: 92%;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal h2 { margin: 0; font-size: 18px; color: var(--ok); }
+  .path-box {
+    font-family: var(--mono); font-size: 12px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; word-break: break-all; color: var(--text);
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  @media (max-width: 980px) {
+    .main { grid-template-columns: 1fr; grid-template-rows: 1fr 260px; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-wrap">
+      <span class="ep-badge" id="epBadge">loading...</span>
+      <span class="ep-title" id="epTitle"></span>
+    </div>
+    <div class="header-actions">
+      <span class="save-status" id="saveStatus">Auto-saved</span>
+      <button class="done-btn" id="doneBtn" title="Save notes and stop the local review server">Save &amp; Close</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage">
+      <div class="video-wrap">
+        <video id="video" src="/video" preload="metadata" playsinline></video>
+        <div class="play-overlay" id="playOverlay">
+          <div class="play-pill">Click or press Space to play</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="scrub-wrap" id="scrubWrap" title="Click or drag to seek">
+          <div class="scrub-track">
+            <div class="scrub-fill" id="scrubFill"></div>
+            <div class="scrub-markers" id="scrubMarkers"></div>
+          </div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-left">
+            <button id="playBtn" title="Space">Play</button>
+            <button id="backBtn" title="Left arrow (-2s)">-2s</button>
+            <button id="fwdBtn" title="Right arrow (+2s)">+2s</button>
+            <span class="timecode" id="timecode">00:00.0 / 00:00.0</span>
+          </div>
+          <div class="ctrl-right">
+            <div class="speed-group" title="Playback speed (1 / 2 / 3)">
+              <button class="speed-btn active" data-rate="1">1x</button>
+              <button class="speed-btn" data-rate="1.25">1.25x</button>
+              <button class="speed-btn" data-rate="1.5">1.5x</button>
+            </div>
+            <button class="primary" id="newNoteBtn" title="Shortcut: N">+ Note (N)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="beat-bar" id="beatBar">
+        <div class="beat-meta">
+          <span class="beat-id" id="beatId">—</span>
+          <span class="beat-comp" id="beatComp"></span>
+        </div>
+        <div class="beat-line" id="beatLine">Press Space to play/pause, then N to drop a timestamped note.</div>
+      </div>
+
+      <div class="composer" id="composer">
+        <div class="composer-top">
+          <span class="composer-ts" id="composerTs">Press N to capture current timestamp</span>
+          <div class="cat-row" id="catRow">
+            <button type="button" class="cat-chip selected" data-cat="visual">Visual</button>
+            <button type="button" class="cat-chip" data-cat="audio">Audio</button>
+            <button type="button" class="cat-chip" data-cat="script">Script</button>
+            <button type="button" class="cat-chip" data-cat="pacing">Pacing</button>
+            <button type="button" class="cat-chip" data-cat="data">Data</button>
+            <button type="button" class="cat-chip" data-cat="other">Other</button>
+          </div>
+        </div>
+        <div class="composer-input-row">
+          <textarea id="noteInput" rows="2" placeholder="Press N while watching (or after pausing with Space) to add a note at this timestamp..."></textarea>
+          <button class="primary" id="addNoteBtn">Save Note</button>
+        </div>
+        <div class="composer-foot">
+          <span><kbd>Space</kbd> play/pause · <kbd>N</kbd> note · <kbd>Enter</kbd> save · <kbd>Esc</kbd> cancel · <kbd>←</kbd><kbd>→</kbd> ±2s · <kbd>,</kbd><kbd>.</kbd> ±1f · <kbd>[</kbd><kbd>]</kbd> prev/next beat</span>
+          <label><input type="checkbox" id="autoResume" checked> Resume video on save</label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="side-head">
+        <div class="side-head-row">
+          <span class="side-title">Timestamped Notes</span>
+          <span class="note-count" id="noteCount">0 notes</span>
+        </div>
+        <div class="filter-row" id="filterRow">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="visual">Visual</button>
+          <button class="filter-btn" data-filter="audio">Audio</button>
+          <button class="filter-btn" data-filter="script">Script</button>
+          <button class="filter-btn" data-filter="pacing">Pacing</button>
+          <button class="filter-btn" data-filter="data">Data</button>
+          <button class="filter-btn" data-filter="other">Other</button>
+        </div>
+      </div>
+      <div class="notes-list" id="notesList"></div>
+      <div class="side-foot" id="sideFoot">Output: —</div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="doneModal">
+  <div class="modal">
+    <h2>Notes Saved &amp; Server Stopped</h2>
+    <p id="doneSummary" style="margin:0;color:var(--muted)"></p>
+    <div class="path-box" id="donePath"></div>
+    <p style="margin:0;font-size:13px;color:var(--muted)">
+      You can close this browser tab now and point your agent to the file above.
+    </p>
+    <div class="modal-actions">
+      <button id="copyPathBtn">Copy Path</button>
+      <button class="primary" id="closeTabBtn">Close Tab</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const video = document.getElementById("video");
+  const playOverlay = document.getElementById("playOverlay");
+  const playBtn = document.getElementById("playBtn");
+  const backBtn = document.getElementById("backBtn");
+  const fwdBtn = document.getElementById("fwdBtn");
+  const newNoteBtn = document.getElementById("newNoteBtn");
+  const addNoteBtn = document.getElementById("addNoteBtn");
+  const doneBtn = document.getElementById("doneBtn");
+  const timecodeEl = document.getElementById("timecode");
+  const scrubWrap = document.getElementById("scrubWrap");
+  const scrubFill = document.getElementById("scrubFill");
+  const scrubMarkers = document.getElementById("scrubMarkers");
+  const epBadge = document.getElementById("epBadge");
+  const epTitle = document.getElementById("epTitle");
+  const saveStatus = document.getElementById("saveStatus");
+  const beatIdEl = document.getElementById("beatId");
+  const beatCompEl = document.getElementById("beatComp");
+  const beatLineEl = document.getElementById("beatLine");
+  const composer = document.getElementById("composer");
+  const composerTs = document.getElementById("composerTs");
+  const noteInput = document.getElementById("noteInput");
+  const autoResume = document.getElementById("autoResume");
+  const notesList = document.getElementById("notesList");
+  const noteCount = document.getElementById("noteCount");
+  const sideFoot = document.getElementById("sideFoot");
+  const doneModal = document.getElementById("doneModal");
+  const doneSummary = document.getElementById("doneSummary");
+  const donePath = document.getElementById("donePath");
+  const copyPathBtn = document.getElementById("copyPathBtn");
+  const closeTabBtn = document.getElementById("closeTabBtn");
+
+  const CAT_ORDER = ["visual", "audio", "script", "pacing", "data", "other"];
+  const CAT_COLORS = {
+    visual: "#60a5fa",
+    audio: "#c084fc",
+    script: "#f59e0b",
+    pacing: "#34d399",
+    data: "#f472b6",
+    other: "#9ca3af",
+  };
+
+  let state = { episode: "", md_path: "", timeline: { fps: 30, beats: [] }, notes: [] };
+  let selectedCats = new Set(["visual"]);
+  let activeFilter = "all";
+  let lockedTs = null;
+  let editingId = null;
+  let isScrubbing = false;
+
+  function noteCats(n) {
+    if (Array.isArray(n.categories) && n.categories.length) return n.categories;
+    return [n.category || "other"];
+  }
+
+  function orderedCats(set) {
+    return CAT_ORDER.filter((c) => set.has(c));
+  }
+
+  function fmt(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const totalTenths = Math.round(s * 10);
+    const tenths = totalTenths % 10;
+    const totalSecs = Math.floor(totalTenths / 10);
+    const hrs = Math.floor(totalSecs / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}.${tenths}` : `${pad(mins)}:${pad(secs)}.${tenths}`;
+  }
+
+  function lookupBeat(t) {
+    const tl = state.timeline || {};
+    if (tl.intro_span && t >= tl.intro_span[0] && t < tl.intro_span[1]) {
+      return { id: "Intro sting", visual_component: "IntroSting", asset_file: "", headline: "", narration: "" };
+    }
+    if (tl.outro_span && t >= tl.outro_span[0]) {
+      return { id: "End card", visual_component: "EndCard", asset_file: "", headline: "", narration: "" };
+    }
+    const beats = tl.beats || [];
+    for (const b of beats) {
+      if (t >= b.start_s && t < b.end_s) return b;
+    }
+    if (beats.length && t >= beats[beats.length - 1].start_s) return beats[beats.length - 1];
+    return null;
+  }
+
+  function setStatus(msg, isOk = false) {
+    saveStatus.textContent = msg;
+    saveStatus.classList.toggle("ok", isOk);
+  }
+
+  function updatePlayUI() {
+    playBtn.textContent = video.paused ? "Play" : "Pause";
+    if (!video.paused) playOverlay.classList.remove("show");
+  }
+
+  function updateTimeUI() {
+    const cur = video.currentTime || 0;
+    const dur = video.duration || state.timeline.total_seconds || 0;
+    timecodeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+    if (dur > 0) {
+      scrubFill.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+    }
+    const b = lookupBeat(cur);
+    if (b) {
+      beatIdEl.textContent = b.id;
+      const details = [];
+      if (b.visual_component) details.push(b.visual_component);
+      if (b.visual_mode === "hold" && b.visual_source_id && b.visual_source_id !== b.id) {
+        details.push(`holds ${b.visual_source_id}`);
+      } else if (b.asset_file) {
+        details.push(b.asset_file);
+      } else if (b.headline) {
+        details.push(b.headline);
+      }
+      beatCompEl.textContent = details.join(" · ");
+      beatLineEl.textContent = b.narration || "(no narration)";
+    } else {
+      beatIdEl.textContent = fmt(cur);
+      beatCompEl.textContent = "";
+      beatLineEl.textContent = "Press Space to play/pause, then N to drop a timestamped note.";
+    }
+    if (lockedTs === null) {
+      composerTs.textContent = `Current: ${fmt(cur)}${b ? " · " + b.id : ""}`;
+    }
+  }
+
+  function renderMarkers() {
+    scrubMarkers.innerHTML = "";
+    const dur = video.duration || state.timeline.total_seconds || 0;
+    if (!dur) return;
+    for (const n of state.notes) {
+      const pct = Math.max(0, Math.min(100, (n.timestamp_s / dur) * 100));
+      const cats = noteCats(n);
+      const dot = document.createElement("div");
+      dot.className = "scrub-marker";
+      dot.style.left = `${pct}%`;
+      if (cats.length > 1) {
+        const c1 = CAT_COLORS[cats[0]] || CAT_COLORS.other;
+        const c2 = CAT_COLORS[cats[1]] || CAT_COLORS.other;
+        dot.style.background = `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`;
+      } else {
+        dot.style.background = CAT_COLORS[cats[0]] || CAT_COLORS.other;
+      }
+      dot.title = `${n.timestamp} [${cats.join(", ")}] ${n.text}`;
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        seekTo(n.timestamp_s, true);
+      });
+      scrubMarkers.appendChild(dot);
+    }
+  }
+
+  function renderNotes() {
+    const filtered = activeFilter === "all"
+      ? state.notes
+      : state.notes.filter((n) => noteCats(n).includes(activeFilter));
+    noteCount.textContent = `${state.notes.length} note${state.notes.length === 1 ? "" : "s"}`;
+    notesList.innerHTML = "";
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = state.notes.length
+        ? "No notes match this filter."
+        : "No notes yet.<br>Watch the video, press <kbd>Space</kbd> to pause, then <kbd>N</kbd> to jot a note at that exact timestamp.";
+      notesList.appendChild(empty);
+      renderMarkers();
+      return;
+    }
+
+    for (const n of filtered) {
+      const card = document.createElement("div");
+      card.className = "note-card";
+
+      const top = document.createElement("div");
+      top.className = "note-card-top";
+
+      const left = document.createElement("div");
+      left.className = "note-card-left";
+
+      const tsBtn = document.createElement("button");
+      tsBtn.className = "ts-btn";
+      tsBtn.textContent = n.timestamp || fmt(n.timestamp_s);
+      tsBtn.title = "Jump to timestamp";
+      tsBtn.addEventListener("click", () => seekTo(n.timestamp_s, true));
+      left.appendChild(tsBtn);
+
+      for (const c of noteCats(n)) {
+        const pill = document.createElement("span");
+        pill.className = `cat-pill ${c}`;
+        pill.textContent = c;
+        left.appendChild(pill);
+      }
+
+      if (n.beat_id) {
+        const bt = document.createElement("span");
+        bt.className = "beat-tag";
+        bt.textContent = n.beat_id;
+        left.appendChild(bt);
+      }
+      top.appendChild(left);
+
+      const actions = document.createElement("div");
+      actions.className = "note-actions";
+      const editBtn = document.createElement("button");
+      editBtn.className = "ghost";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => {
+        editingId = editingId === n.id ? null : n.id;
+        renderNotes();
+      });
+      const delBtn = document.createElement("button");
+      delBtn.className = "ghost danger";
+      delBtn.textContent = "×";
+      delBtn.title = "Delete note";
+      delBtn.addEventListener("click", () => deleteNote(n.id));
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      top.appendChild(actions);
+      card.appendChild(top);
+
+      if (editingId === n.id) {
+        const box = document.createElement("div");
+        box.className = "note-edit-box";
+        const editCats = new Set(noteCats(n));
+        const editCatRow = document.createElement("div");
+        editCatRow.className = "cat-row";
+        for (const c of CAT_ORDER) {
+          const cb = document.createElement("button");
+          cb.type = "button";
+          cb.className = `cat-chip${editCats.has(c) ? " selected" : ""}`;
+          cb.dataset.cat = c;
+          cb.textContent = c;
+          cb.addEventListener("click", () => {
+            if (editCats.has(c)) {
+              if (editCats.size > 1) editCats.delete(c);
+            } else {
+              editCats.add(c);
+            }
+            cb.classList.toggle("selected", editCats.has(c));
+          });
+          editCatRow.appendChild(cb);
+        }
+        const ta = document.createElement("textarea");
+        ta.value = n.text;
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.gap = "6px";
+        row.style.justifyContent = "flex-end";
+        const cancelB = document.createElement("button");
+        cancelB.textContent = "Cancel";
+        cancelB.addEventListener("click", () => { editingId = null; renderNotes(); });
+        const saveB = document.createElement("button");
+        saveB.className = "primary";
+        saveB.textContent = "Save";
+        saveB.addEventListener("click", () => updateNote(n.id, ta.value, orderedCats(editCats)));
+        ta.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            updateNote(n.id, ta.value, orderedCats(editCats));
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            editingId = null;
+            renderNotes();
+          }
+        });
+        row.appendChild(cancelB);
+        row.appendChild(saveB);
+        box.appendChild(editCatRow);
+        box.appendChild(ta);
+        box.appendChild(row);
+        card.appendChild(box);
+        setTimeout(() => ta.focus(), 0);
+      } else {
+        const body = document.createElement("div");
+        body.className = "note-text";
+        body.textContent = n.text;
+        card.appendChild(body);
+      }
+
+      notesList.appendChild(card);
+    }
+    renderMarkers();
+  }
+
+  function seekTo(sec, pauseAfter = false) {
+    const dur = video.duration || state.timeline.total_seconds || 0;
+    video.currentTime = Math.max(0, Math.min(dur || sec, sec));
+    if (pauseAfter) video.pause();
+    updateTimeUI();
+  }
+
+  function togglePlay() {
+    if (video.paused) {
+      video.play().catch(() => playOverlay.classList.add("show"));
+    } else {
+      video.pause();
+    }
+  }
+
+  function openNoteComposer() {
+    if (!video.paused) video.pause();
+    lockedTs = video.currentTime || 0;
+    const b = lookupBeat(lockedTs);
+    composerTs.textContent = `Note at ${fmt(lockedTs)}${b ? " · " + b.id : ""}`;
+    composer.classList.add("active");
+    noteInput.focus();
+  }
+
+  function closeNoteComposer() {
+    lockedTs = null;
+    composer.classList.remove("active");
+    noteInput.blur();
+    updateTimeUI();
+  }
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  async function saveCurrentNote() {
+    const text = noteInput.value.trim();
+    if (!text) {
+      closeNoteComposer();
+      return;
+    }
+    const ts = lockedTs !== null ? lockedTs : (video.currentTime || 0);
+    setStatus("Saving...");
+    try {
+      const data = await api("/api/notes", {
+        timestamp_s: ts,
+        text,
+        categories: orderedCats(selectedCats),
+      });
+      state.notes = data.notes;
+      noteInput.value = "";
+      closeNoteComposer();
+      renderNotes();
+      setStatus(`Saved (${state.notes.length})`, true);
+      if (autoResume.checked) {
+        video.play().catch(() => {});
+      }
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  async function updateNote(id, text, categories) {
+    if (!text.trim()) return;
+    setStatus("Saving...");
+    try {
+      const data = await api("/api/notes/update", { id, text, categories });
+      state.notes = data.notes;
+      editingId = null;
+      renderNotes();
+      setStatus(`Saved (${state.notes.length})`, true);
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  async function deleteNote(id) {
+    setStatus("Saving...");
+    try {
+      const data = await api("/api/notes/delete", { id });
+      state.notes = data.notes;
+      renderNotes();
+      setStatus(`Saved (${state.notes.length})`, true);
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  async function finishAndClose() {
+    if (noteInput.value.trim()) {
+      await saveCurrentNote();
+    }
+    video.pause();
+    setStatus("Finalizing...");
+    try {
+      const res = await api("/api/done", {});
+      doneSummary.textContent = `Saved ${res.count} timestamped note${res.count === 1 ? "" : "s"} to:`;
+      donePath.textContent = res.md_path;
+      doneModal.classList.add("show");
+      setStatus("Saved & closed", true);
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  function jumpBeat(dir) {
+    const beats = (state.timeline && state.timeline.beats) || [];
+    if (!beats.length) return;
+    const t = video.currentTime || 0;
+    if (dir < 0) {
+      for (let i = beats.length - 1; i >= 0; i--) {
+        if (beats[i].start_s < t - 0.35) {
+          seekTo(beats[i].start_s, false);
+          return;
+        }
+      }
+      seekTo(0, false);
+    } else {
+      for (let i = 0; i < beats.length; i++) {
+        if (beats[i].start_s > t + 0.15) {
+          seekTo(beats[i].start_s, false);
+          return;
+        }
+      }
+    }
+  }
+
+  // Event bindings
+  video.addEventListener("play", updatePlayUI);
+  video.addEventListener("pause", updatePlayUI);
+  video.addEventListener("timeupdate", updateTimeUI);
+  video.addEventListener("loadedmetadata", () => {
+    updateTimeUI();
+    renderMarkers();
+    video.play().catch(() => playOverlay.classList.add("show"));
+  });
+  video.addEventListener("click", () => { togglePlay(); video.blur(); });
+  playOverlay.addEventListener("click", () => togglePlay());
+
+  playBtn.addEventListener("click", () => { togglePlay(); playBtn.blur(); });
+  backBtn.addEventListener("click", () => { seekTo((video.currentTime || 0) - 2); backBtn.blur(); });
+  fwdBtn.addEventListener("click", () => { seekTo((video.currentTime || 0) + 2); fwdBtn.blur(); });
+  newNoteBtn.addEventListener("click", () => openNoteComposer());
+  addNoteBtn.addEventListener("click", () => saveCurrentNote());
+  doneBtn.addEventListener("click", () => finishAndClose());
+
+  copyPathBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(donePath.textContent);
+      copyPathBtn.textContent = "Copied!";
+      setTimeout(() => { copyPathBtn.textContent = "Copy Path"; }, 1500);
+    } catch {}
+  });
+  closeTabBtn.addEventListener("click", () => window.close());
+
+  // Scrubber drag
+  function scrubFromEvent(e) {
+    const rect = scrubWrap.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const dur = video.duration || state.timeline.total_seconds || 0;
+    if (dur > 0) seekTo(pct * dur, false);
+  }
+  scrubWrap.addEventListener("mousedown", (e) => { isScrubbing = true; scrubFromEvent(e); });
+  window.addEventListener("mousemove", (e) => { if (isScrubbing) scrubFromEvent(e); });
+  window.addEventListener("mouseup", () => { isScrubbing = false; });
+
+  // Category chips (multi-select toggle; keeps at least one selected)
+  document.querySelectorAll("#catRow .cat-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cat = btn.dataset.cat;
+      if (selectedCats.has(cat)) {
+        if (selectedCats.size > 1) selectedCats.delete(cat);
+      } else {
+        selectedCats.add(cat);
+      }
+      document.querySelectorAll("#catRow .cat-chip").forEach((b) =>
+        b.classList.toggle("selected", selectedCats.has(b.dataset.cat))
+      );
+      if (lockedTs !== null) noteInput.focus();
+    });
+  });
+
+  // Filter buttons
+  document.querySelectorAll(".filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderNotes();
+    });
+  });
+
+  // Speed buttons
+  function setRate(rate) {
+    video.playbackRate = rate;
+    document.querySelectorAll(".speed-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.rate) === rate));
+  }
+  document.querySelectorAll(".speed-btn").forEach((btn) => {
+    btn.addEventListener("click", () => { setRate(Number(btn.dataset.rate)); btn.blur(); });
+  });
+
+  // Note input keyboard handling
+  noteInput.addEventListener("focus", () => {
+    if (lockedTs === null) openNoteComposer();
+  });
+  noteInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      saveCurrentNote();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      noteInput.value = "";
+      closeNoteComposer();
+    }
+  });
+
+  // Global keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (doneModal.classList.contains("show")) return;
+    const tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+    const typing = tag === "TEXTAREA" || tag === "INPUT";
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "n" || e.key === "N") {
+      e.preventDefault();
+      openNoteComposer();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      seekTo((video.currentTime || 0) - (e.shiftKey ? 5 : 2));
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      seekTo((video.currentTime || 0) + (e.shiftKey ? 5 : 2));
+    } else if (e.key === ",") {
+      e.preventDefault();
+      video.pause();
+      seekTo((video.currentTime || 0) - 1 / (state.timeline.fps || 30));
+    } else if (e.key === ".") {
+      e.preventDefault();
+      video.pause();
+      seekTo((video.currentTime || 0) + 1 / (state.timeline.fps || 30));
+    } else if (e.key === "[") {
+      e.preventDefault();
+      jumpBeat(-1);
+    } else if (e.key === "]") {
+      e.preventDefault();
+      jumpBeat(1);
+    } else if (e.key === "1") {
+      setRate(1);
+    } else if (e.key === "2") {
+      setRate(1.25);
+    } else if (e.key === "3") {
+      setRate(1.5);
+    }
+  });
+
+  // Initial load
+  fetch("/api/state")
+    .then((r) => r.json())
+    .then((data) => {
+      state = data;
+      epBadge.textContent = data.episode || "review";
+      epTitle.textContent = (data.timeline && data.timeline.title) || data.video_name || "";
+      document.title = `Review — ${data.episode || data.video_name}`;
+      sideFoot.textContent = `Output: ${data.md_path}`;
+      renderNotes();
+      updateTimeUI();
+    })
+    .catch((err) => setStatus(`Load failed: ${err.message}`));
+})();
+</script>
+</body>
+</html>

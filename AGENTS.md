@@ -30,6 +30,7 @@ engine/
                        #   pacing.py (rests between beats planned from script structure: chapter turns, after numbers, inside a thought)
                        #   timeline.py also voices whole passages (`audio.voice_by: passage`) and holds the intro/end-card silence
   studio/              # `record` command: teleprompter recorder, per-take delivery notes, paragraph split, Gemini coach
+  review/              # `review` command: local video player with Space/N timestamped notes -> 08_producer_notes.md
   packaging/           # Remotion render bridge (progress bar, pre-render lock check), preview gate, episode_assets staging,
                        #   thumbnail.py (AI art + typeset words), beat_art.py (AI art for illustration beats)
                        #   edit_cuts.py (picture changes on words: J/L cuts, varied by script structure; visual timing only;
@@ -63,6 +64,7 @@ docs/audio-gemini-tts.md  # Why the Gemini TTS cleanup, alignment & caching code
 - **Redraw weak illustration beats (paid):** `uv run python -m engine art episodes/<slug> --beats b11,b58` writes text-free candidates to `assets/_art/`; `--apply` swaps them in (old files go to `assets/_replaced/`); `--size 1K|2K|4K`. Only `MediaOr3DHero` beats; clippings stay real source screenshots.
 - **Viewer review (paid, about $0.50):** `uv run python -m engine watch episodes/<slug>` uploads a 720p copy plus the thumbnail, asks the external-critic rubric (niche and reference channels from the channel YAML `viewer_review` block, QA findings passed in as known), writes `07_viewer_review.md`, and deletes the upload. Model: `WATCH_MODEL`, else the writer model.
 - **Record narration yourself (teleprompter, localhost page):** `uv run python -m engine record episodes/<slug>` (`--port 8765`, `--no-open`); then set `AUDIO_PROVIDER=recorded` + `S2S_PROVIDER=elevenlabs|none` in `.env` and re-voice with `--from audio`. See `docs/recording-studio.md`.
+- **Producer video review notes (localhost player):** `uv run python -m engine review episodes/<slug>` (or a standalone `.mp4`; `--video`, `--out`, `--port 8770`, `--no-open`). Press `Space` to play/pause and `N` to add a categorized note at the current timestamp (auto-mapped to beat ID, visual component, and narration line); auto-saves to `08_producer_notes.md` (+ `.json`) and shuts down cleanly on **Save & Close**.
 - **Before any render:** quit any video player showing `final/video_16x9.mp4` (MPC-BE: quit the app, not just the tab); the run stops early if the file is locked.
 
 ## Tools & Plugins
