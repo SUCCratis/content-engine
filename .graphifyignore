@@ -1,0 +1,43 @@
+# Only index code & docs (engine/, renderer/src/, channels/, docs/, tests/)
+# Ignore episodes, dependencies, build artifacts, caches, and generated media/DBs
+
+episodes/
+output/
+renders/
+tmp/
+.scratch/
+graphify-out/
+
+renderer/node_modules/
+renderer/public/
+renderer/out/
+renderer/.remotion/
+renderer/src/custom_staged/*.tsx
+renderer/package-lock.json
+node_modules/
+
+.venv/
+.pytest_cache/
+__pycache__/
+*.egg-info/
+uv.lock
+
+.claude/
+.agents/
+.env
+
+# Generated media, audio, and databases
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.db
+*.sqlite
+*.sqlite3
+*.py[cod]

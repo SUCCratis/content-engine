@@ -1,14 +1,12 @@
 # Project State
 
 ## Current Milestone
-Phase 4: episode 1 (`auto-insurance-m3a`) polished against all 30 producer review notes from `08_producer_notes.md`, re-voiced on Group 1 only (`b02`–`b05`), redrawn on 6 hero illustrations, and re-rendered 2026-12-13 (`8:17`, 14,919 frames, floor `8:05` +12 s; QA pass, 0 fail, 1 warn).
+Phase 4: episode 1 (`auto-insurance-m3a`) polished against all 30 producer review notes (`8:17`, QA pass), and local Graphify code/docs knowledge graph + agent/hook integrations + `AGENTS.md` context-hygiene rules configured and committed locally.
 
 ## Verified Working
 - `uv run pytest -v`: 97/97 passing; `cd renderer; npx tsc --noEmit`: 0 errors.
-- Post-render QA (`06_qa_report.md`): **PASS**, 0 fail, 1 warn (existing `b31` 4:03 repeats `b02` data).
-- Committed locally (unpushed):
-  - `engine review` (`engine/review/`, CLI, `AGENTS.md`, 7 tests in `tests/test_review_notes.py`).
-  - 30-note polish pass: `MediaOr3DHero` title-jump + `b01` fade + pan/accent + `Recap:` chips (`b39`); `StatCallout` range track (`b29`), 10×10 share grid (`b12`), sparkline + contrast (`b06`), open ascending columns (`b09`); `EditorialClipping` `HighlightBand:` (`b11`); `RankedBarBreakdown` vertical mode (`b17`); `MultiSeriesChart` inline series tags + legend chips (`b21`); opaque `IntroSting` + framed `OutroCard`; `ThreeCostFloorsStack` rising floor (`b67`); held-beat SFX suppression + chapter `paper_slide` removal + Dm9 bookend stings; 6 text-free art redraws (`b07`, `b27`, `b32`, `b44`, `b55`, `b63`); natural spoken Group 1 re-voice (`b02`–`b05`).
+- Local Graphify (`graphify-out/`): built with `gemini-3.5-flash-lite` (1,480 nodes, 4,381 edges, 55 communities, 110 code/doc source files, 0 episode/media files); `graph.json`, `GRAPH_REPORT.md`, and `graph.html` generated cleanly.
+- Committed locally (unpushed): `engine review` (`e2a7f82`), 30-note episode 1 polish pass (`2662f35`), and Graphify + context-hygiene setup (`.graphifyignore`, `.gitignore`, `.gitattributes`, `.agents/`, `AGENTS.md`, git hooks, Claude `/graphify` skill).
 
 ## Broken / Open Issues
 - `b31` (4:03) and `b02` (0:08) still share the same series (re-basing `b31` to `2022 = 100` was deferred since those figures are not in the dossier).
@@ -20,4 +18,4 @@ Phase 4: episode 1 (`auto-insurance-m3a`) polished against all 30 producer revie
 - **Source check for grounded facts and mechanisms:** fetch each URL, find the claim on the page, store `evidence_quote`; fail pre-flight if missing.
 
 ## Next Concrete Task
-Have the producer watch the polished `episodes/auto-insurance-m3a/final/video_16x9.mp4` (via `uv run python -m engine review episodes/auto-insurance-m3a`) to confirm the 30 fixes landed cleanly, push when requested, then brainstorm channel setup and posting strategy (`episodes/auto-insurance-m3a/REVIEW_TODO.md`, "Before the first upload").
+Have the producer watch `episodes/auto-insurance-m3a/final/video_16x9.mp4` (`uv run python -m engine review episodes/auto-insurance-m3a`), push when requested, and brainstorm channel setup/posting strategy (`episodes/auto-insurance-m3a/REVIEW_TODO.md`).

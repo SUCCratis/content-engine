@@ -17,3 +17,4 @@
 *.webm binary
 *.mp3 binary
 *.wav binary
+graphify-out/graph.json merge=graphify
