@@ -508,12 +508,19 @@ def run_episode_stages(
         elif stage == "audio":
             facts = FactGraph.model_validate_json(dossier_path.read_text(encoding="utf-8"))
             sb = Storyboard.model_validate_json(storyboard_path.read_text(encoding="utf-8"))
-            # Voice settings always follow the live channel YAML, not the snapshot frozen
-            # into the storyboard when it was compiled (otherwise voice changes never apply).
+            # Voice, bookend, and display-brand settings always follow the live channel YAML,
+            # not the snapshot frozen when the storyboard was compiled.
             sb = sb.model_copy(
                 update={
                     "channel_profile": sb.channel_profile.model_copy(
-                        update={"audio": channel.audio, "bookends": channel.bookends}
+                        update={
+                            "name": channel.name,
+                            "monogram": channel.monogram,
+                            "tagline": channel.tagline,
+                            "theme": channel.theme,
+                            "audio": channel.audio,
+                            "bookends": channel.bookends,
+                        }
                     )
                 }
             )
@@ -543,6 +550,22 @@ def run_episode_stages(
         elif stage == "previews":
             facts = FactGraph.model_validate_json(dossier_path.read_text(encoding="utf-8"))
             sb = Storyboard.model_validate_json(storyboard_path.read_text(encoding="utf-8"))
+            # Sync live brand metadata (name, monogram, tagline, theme, outro_line) without changing timing
+            sb = sb.model_copy(
+                update={
+                    "channel_profile": sb.channel_profile.model_copy(
+                        update={
+                            "name": channel.name,
+                            "monogram": channel.monogram,
+                            "tagline": channel.tagline,
+                            "theme": channel.theme,
+                            "bookends": sb.channel_profile.bookends.model_copy(
+                                update={"outro_line": channel.bookends.outro_line}
+                            ),
+                        }
+                    )
+                }
+            )
             lint_storyboard_hard(sb, facts=facts, fail_fast=True, check_provenance=True)
             previews = render_previews(
                 settings=settings,
@@ -563,6 +586,22 @@ def run_episode_stages(
         elif stage == "render":
             facts = FactGraph.model_validate_json(dossier_path.read_text(encoding="utf-8"))
             sb = Storyboard.model_validate_json(storyboard_path.read_text(encoding="utf-8"))
+            # Sync live brand metadata so renaming `name:` in channels/<slug>.yaml updates OutroCard at $0
+            sb = sb.model_copy(
+                update={
+                    "channel_profile": sb.channel_profile.model_copy(
+                        update={
+                            "name": channel.name,
+                            "monogram": channel.monogram,
+                            "tagline": channel.tagline,
+                            "theme": channel.theme,
+                            "bookends": sb.channel_profile.bookends.model_copy(
+                                update={"outro_line": channel.bookends.outro_line}
+                            ),
+                        }
+                    )
+                }
+            )
             lint_storyboard_hard(sb, facts=facts, fail_fast=True, check_provenance=True)
             final_mp4 = render_final_video(
                 settings=settings,

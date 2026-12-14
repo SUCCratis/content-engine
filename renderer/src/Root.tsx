@@ -3,6 +3,13 @@ import { Composition } from "remotion";
 import { MainComposition } from "./MainComposition";
 import { ThumbnailComposition } from "./ThumbnailComposition";
 import { ThumbnailArtComposition, ThumbnailArtProps } from "./ThumbnailArtComposition";
+import { ThumbnailChartComposition, ThumbnailChartProps } from "./ThumbnailChartComposition";
+import {
+  ChannelAvatarComposition,
+  ChannelAvatarProps,
+  ChannelBannerComposition,
+  ChannelBannerProps,
+} from "./BrandAssets";
 import { StoryboardProps } from "./types";
 
 const defaultProps: StoryboardProps = {
@@ -149,7 +156,63 @@ export const RemotionRoot: React.FC = () => {
             text: "PREVIEW 12.3%",
             tone: "danger",
             text_side: "left",
+            font_family: "sans",
+            show_border: true,
           } as ThumbnailArtProps
+        }
+      />
+      <Composition
+        id="ThumbnailChart"
+        component={ThumbnailChartComposition}
+        durationInFrames={1}
+        fps={30}
+        width={1280}
+        height={720}
+        defaultProps={
+          {
+            theme: defaultProps.channel_profile.theme,
+            text: "WHY IT STUCK",
+            kicker: "2019–2026",
+            tone: "danger",
+            labels: ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+            primary_values: [100, 95.4, 99.0, 106.8, 125.4, 147.7, 156.3, 152.6],
+            secondary_values: [100, 101.3, 106.0, 114.5, 119.2, 122.7, 125.9, 130.0],
+            primary_tag: "PRIMARY",
+            secondary_tag: "BASELINE",
+            primary_callout: "+52.6%",
+            secondary_callout: "+30.0%",
+            show_border: true,
+          } as ThumbnailChartProps
+        }
+      />
+      <Composition
+        id="ChannelAvatar"
+        component={ChannelAvatarComposition}
+        durationInFrames={1}
+        fps={30}
+        width={800}
+        height={800}
+        defaultProps={
+          {
+            theme: defaultProps.channel_profile.theme,
+            monogram: "EB",
+          } as ChannelAvatarProps
+        }
+      />
+      <Composition
+        id="ChannelBanner"
+        component={ChannelBannerComposition}
+        durationInFrames={1}
+        fps={30}
+        width={2560}
+        height={1440}
+        defaultProps={
+          {
+            theme: defaultProps.channel_profile.theme,
+            channel_name: "Editorial Brief",
+            tagline: "Every figure on screen names its source.",
+            colophon: "PRIMARY-SOURCE DATA · VERIFIED SERIES",
+          } as ChannelBannerProps
         }
       />
     </>

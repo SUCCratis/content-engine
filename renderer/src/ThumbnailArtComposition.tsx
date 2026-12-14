@@ -13,6 +13,8 @@ export type ThumbnailArtProps = {
   text_side?: "left" | "right";
   badge?: string; // optional compact kicker tag above the words, e.g. "CAR INSURANCE"
   subtext?: string; // optional subordinate editorial subhead below the hero text, e.g. "THE HIDDEN BILL"
+  font_family?: "sans" | "serif"; // "serif" uses Newsreader bold to match in-episode typography
+  show_border?: boolean; // 2px inset archival hairline protects #F4F1EA edges in YouTube Light Mode
 };
 
 const NUMBER = /([+\-−]?\$?\d[\d,.]*\s?%?)/;
@@ -25,12 +27,18 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
   text_side = "left",
   badge = "",
   subtext = "",
+  font_family = "sans",
+  show_border = true,
 }) => {
   const accent = semanticColor(theme, tone);
-  const clean = (text || "").trim().toUpperCase();
-  const cleanSub = (subtext || "").trim().toUpperCase();
+  // Convert straight ASCII apostrophes to typographic curly apostrophes for editorial serif craft
+  const clean = (text || "").trim().toUpperCase().replace(/'/g, "\u2019");
+  const cleanSub = (subtext || "").trim().toUpperCase().replace(/'/g, "\u2019");
   const len = clean.length;
-  const size = len <= 7 ? 120 : len <= 10 ? 108 : len <= 16 ? 96 : len <= 24 ? 82 : 72;
+  const isSerif = font_family === "serif";
+  const baseSize = len <= 7 ? 120 : len <= 10 ? 108 : len <= 18 ? 96 : len <= 24 ? 82 : 72;
+  const size = isSerif ? Math.round(baseSize * 1.04) : baseSize;
+  const displayFont = isSerif ? FONTS.serif : FONTS.sans;
   // Put the figure (if any) in the accent colour; everything else in ink.
   const parts = clean.split(NUMBER).filter((p) => p.length > 0);
 
@@ -55,11 +63,11 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
         style={{
           justifyContent: "center",
           alignItems: text_side === "left" ? "flex-start" : "flex-end",
-          padding: "0 46px",
+          padding: "0 52px",
         }}
       >
-        {/* Strict 410px column keeps >=45px clearance from right-side paper sheet & paperclip */}
-        <div style={{ maxWidth: 410, textAlign: text_side }}>
+        {/* Clean 460px column gives 17–18 char headlines ~100px mobile punch while clearing right-side focal art */}
+        <div style={{ maxWidth: 460, textAlign: text_side }}>
           {badge ? (
             <div
               style={{
@@ -81,11 +89,11 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
           ) : null}
           <div
             style={{
-              fontFamily: FONTS.sans,
+              fontFamily: displayFont,
               fontWeight: 800,
               fontSize: size,
-              lineHeight: 0.94,
-              letterSpacing: -4,
+              lineHeight: isSerif ? 0.96 : 0.94,
+              letterSpacing: isSerif ? -2.8 : -4,
               color: theme.ink,
               fontVariantNumeric: "tabular-nums",
             }}
@@ -98,7 +106,7 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
           </div>
           <div
             style={{
-              marginTop: 22,
+              marginTop: 24,
               marginBottom: cleanSub ? 20 : 0,
               height: 6,
               width: 148,
@@ -123,6 +131,17 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
           ) : null}
         </div>
       </AbsoluteFill>
+      {/* Archival 2px inset hairline gives #F4F1EA covers crisp edge definition in YouTube Light Mode */}
+      {show_border ? (
+        <div
+          style={{
+            position: "absolute",
+            inset: 14,
+            border: `2px solid ${theme.rule}`,
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
     </AbsoluteFill>
   );
 };

@@ -131,13 +131,14 @@ def check_art_text(settings: EngineSettings, art: Path) -> ArtText | None:
 
 def compose_thumbnail(settings: EngineSettings, slug: str, art: Path, text: str, channel: ChannelProfile,
                       out_png: Path, tone: str = "danger", text_side: str = "left", badge: str = "",
-                      subtext: str = "") -> Path:
+                      subtext: str = "", font_family: str = "sans", show_border: bool = True) -> Path:
     """Render the ThumbnailArt composition (art + exact words) to a 1280x720 PNG."""
     stage_dir = settings.renderer_public_dir / "episode_assets" / slug / "_thumb_art"
     stage_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(art, stage_dir / art.name)
     props = {"theme": channel.theme.model_dump(mode="json"), "art_src": f"episode_assets/{slug}/_thumb_art/{art.name}",
-             "text": text, "tone": tone, "text_side": text_side, "badge": badge, "subtext": subtext}
+             "text": text, "tone": tone, "text_side": text_side, "badge": badge, "subtext": subtext,
+             "font_family": font_family, "show_border": show_border}
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
         json.dump(props, fh)
         props_path = fh.name

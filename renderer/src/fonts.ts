@@ -7,6 +7,11 @@ const newsreader = loadNewsreader("normal", {
   subsets: ["latin"],
 });
 
+loadNewsreader("italic", {
+  weights: ["500", "600"],
+  subsets: ["latin"],
+});
+
 const dmSans = loadDMSans("normal", {
   weights: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],

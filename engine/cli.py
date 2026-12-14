@@ -218,6 +218,44 @@ def cmd_watch(settings: EngineSettings, episode_dir: Path) -> int:
     return 0
 
 
+def cmd_package(settings: EngineSettings, episode_dir: Path, out: Path | None = None) -> int:
+    from engine.packaging.publish_package import format_timestamp, write_publish_package
+
+    ep_dir = episode_dir if episode_dir.is_absolute() else (settings.root_dir / episode_dir).resolve()
+    pkg, path = write_publish_package(ep_dir, out_path=out, channels_dir=settings.channels_dir)
+    console.print(
+        f"Publish package -> [cyan]{path}[/cyan] "
+        f"({pkg.channel_name} · {format_timestamp(pkg.runtime_seconds)}, {len(pkg.chapters)} chapters, "
+        f"{len(pkg.sources)} sources, {len(pkg.attributions)} attribution(s), "
+        f"{len(pkg.thumbnails)} thumbnail(s))"
+    )
+    return 0
+
+
+def cmd_brand(
+    settings: EngineSettings,
+    channel_slug: str,
+    out_dir: Path | None = None,
+    colophon: str = "PRIMARY-SOURCE DATA · VERIFIED SERIES",
+    tagline: str | None = None,
+) -> int:
+    from engine.packaging.brand_assets import render_channel_brand_assets
+
+    res = render_channel_brand_assets(
+        settings,
+        channel_slug=channel_slug,
+        out_dir=out_dir,
+        colophon=colophon,
+        tagline_override=tagline,
+    )
+    console.print(
+        f"Brand kit for [bold]{res.channel_name}[/bold] ([cyan]{res.monogram}[/cyan]):\n"
+        f"  Avatar (800x800):  [cyan]{res.avatar_path}[/cyan]\n"
+        f"  Banner (2560x1440): [cyan]{res.banner_path}[/cyan]"
+    )
+    return 0
+
+
 def cmd_art(settings: EngineSettings, episode_dir: Path, beats: str, apply: bool, size: str, check: str | None) -> int:
     import dataclasses
 
@@ -370,6 +408,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_watch = sub.add_parser("watch", help="Paid model watches the final video + thumbnail -> 07_viewer_review.md")
     p_watch.add_argument("episode_dir", help="Path to episodes/<slug>")
 
+    p_pkg = sub.add_parser(
+        "package",
+        help="Compile deterministic 09_publish_package.md (chapters, verified sources, CC-BY credits, thumbnails)",
+    )
+    p_pkg.add_argument("episode_dir", help="Path to episodes/<slug>")
+    p_pkg.add_argument("--out", default=None, help="Optional custom output Markdown path")
+
+    p_brand = sub.add_parser(
+        "brand",
+        help="Render channel avatar (800x800) and banner (2560x1440) dynamically from channels/<slug>.yaml",
+    )
+    p_brand.add_argument("channel_slug", help="Channel YAML slug (e.g. macro_signal)")
+    p_brand.add_argument("--out-dir", default=None, help="Optional output directory (default: channels/<slug>/brand)")
+    p_brand.add_argument("--colophon", default="PRIMARY-SOURCE DATA · VERIFIED SERIES", help="Banner mono colophon")
+    p_brand.add_argument("--tagline", default=None, help="Optional banner tagline override (default: bookends.outro_line)")
+
     p_demo = sub.add_parser("demo", help="Run reproducible ~60s housing demo")
     p_demo.add_argument("--channel", default="macro_signal")
     p_demo.add_argument("--no-render", action="store_true")
@@ -429,6 +483,16 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.command == "watch":
         return cmd_watch(settings, Path(args.episode_dir))
+    if args.command == "package":
+        return cmd_package(settings, Path(args.episode_dir), out=Path(args.out) if args.out else None)
+    if args.command == "brand":
+        return cmd_brand(
+            settings,
+            args.channel_slug,
+            out_dir=Path(args.out_dir) if args.out_dir else None,
+            colophon=args.colophon,
+            tagline=args.tagline,
+        )
     if args.command == "art":
         return cmd_art(settings, Path(args.episode_dir), args.beats, args.apply, args.size, args.check)
     if args.command == "thumbnail":

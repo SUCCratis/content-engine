@@ -31,6 +31,7 @@ episodes/*/assets/**/*.webp
 episodes/*/assets/**/*.mov
 episodes/*/assets/**/*.webm
 channels/_proposed/
+channels/*/brand/*.png
 STATE.local.md
 .scratch/
 tmp/

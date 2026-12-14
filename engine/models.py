@@ -131,6 +131,7 @@ class ChannelProfile(BaseModel):
 
     slug: str
     name: str
+    monogram: str = ""  # optional 1-3 char avatar initials override (derived from `name` if empty)
     tagline: str
     editorial_lens: str
     tone: str
