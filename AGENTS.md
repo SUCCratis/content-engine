@@ -39,7 +39,7 @@ engine/
   qa/                  # viewer_review.py = `engine watch`; Post-render QA: repeats, crops, padded ending, optional AI frame review -> 06_qa_report.md
 renderer/              # Remotion 4 (React + TypeScript) Print Editorial 16:9 renderer (zero global slide chrome)
   src/chartUtils.ts    # Wilkinson/D3 nice() axis ticks & per-beat source attribution formatter
-  src/components/      # MultiSeriesChart, RankedBarBreakdown, StatCallout, EditorialClipping, MediaOr3DHero, CustomScene
+  src/components/      # MultiSeriesChart, RankedBarBreakdown, StatCallout, EditorialClipping, MediaOr3DHero, CustomScene (receives `wordLocalFrame` from types.ts to sync reveals to spoken words; pair with `Visual: cut on <phrase>` to avoid blank lead-ins)
   src/custom_staged/   # Auto-generated registry.ts staging episode-local custom/*.tsx
   public/episode_assets/<slug>/  # Staged beat-matched .png/.jpg/.webp/.mp4/.mov/.webm drop-ins
 episodes/<slug>/       # Staged folders (01_dossier .. 03_script .. 03_critic_report.md .. YOUR_TASKS.md .. assets/ .. previews/ .. final/)

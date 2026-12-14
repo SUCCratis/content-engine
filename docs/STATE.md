@@ -1,7 +1,7 @@
 # Project State
 
 ## Current Milestone
-Phase 4: episode 1 (`auto-insurance-m3a`) completed Polish Pass 3 (`8:42`, 57 beats, QA PASS with 0 fails / 2 warns), adding systemic `Visual: cut on <phrase>` late-cut support to eliminate all 7–14s blank chart holds across the four word-synced centerpiece charts (`b15`, `b35`, `b36`, `b54`) at \$0 cost.
+Phase 4: episode 1 (`auto-insurance-m3a`) completed Polish Pass 3 (`8:42`, 57 beats, QA PASS with 0 fails / 2 warns) and is launch-ready pending a final producer eyeball pass: the external critic already passed Click & Hook, Writing/Voice/Pacing, and YPP Monetization Risk, and Pass 3 resolved the sole remaining Visual Execution blank-hold issue via systemic `Visual: cut on <phrase>` cuts at $0 cost.
 
 ## Verified Working
 - `uv run pytest -v`: 100/100 passing; `cd renderer; npx tsc --noEmit`: 0 errors; `graphify update .`: 1,508 nodes / 4,416 edges.
