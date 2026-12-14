@@ -2,8 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
+import html as html_lib
+import json
 import math
 import re
+from dataclasses import dataclass, field
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Callable
+
+import httpx
+from pydantic import BaseModel
 
 from engine.llm.base import LLMProvider
 from engine.models import ChartSeries, FactGraph, FactItem, MechanismNode, MetricValue
@@ -19,6 +29,633 @@ from engine.research.sample_datasets import (
 from engine.research.web_grounding import run_grounded_web_reporting
 
 _INDEX_UNIT_KEYWORDS = ("index", "idx", "cpi", "pts", "point", "points")
+
+_BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+_SKIP_HTML_TAGS = frozenset({"script", "style", "noscript", "svg", "head", "iframe", "template"})
+_BLOCK_HTML_TAGS = frozenset({
+    "p", "div", "section", "article", "header", "footer", "aside", "main",
+    "li", "ul", "ol", "tr", "td", "th", "table", "blockquote", "pre",
+    "h1", "h2", "h3", "h4", "h5", "h6", "br", "hr", "dt", "dd", "figcaption",
+})
+
+_BLOCKED_INTERSTITIAL_MARKERS = (
+    "just a moment...",
+    "enable javascript and cookies to continue",
+    "attention required! | cloudflare",
+    "checking your browser before accessing",
+    "pardon our interruption",
+    "verify you are human",
+    "please verify you are a human",
+    "access denied",
+    "request blocked",
+    "403 forbidden",
+    "subscribe to continue reading",
+    "to continue reading this article",
+    "sign in to continue reading",
+)
+
+_EVIDENCE_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "that", "this", "from", "into", "about", "over",
+    "were", "was", "are", "been", "have", "has", "had", "not", "but", "all",
+    "any", "can", "did", "does", "its", "more", "most", "out", "per", "than",
+    "their", "them", "then", "there", "these", "they", "those", "through",
+    "under", "while", "between", "during", "since", "after", "before", "across",
+    "rose", "jumped", "climbed", "surged", "increased", "raised", "posted",
+    "reported", "found", "added", "adds", "hit", "reached", "average", "total",
+    "percent", "percentage", "usd", "dollars", "dollar", "million", "billion",
+    "trillion", "thousand", "pts", "points", "late", "early", "year", "years",
+    "annual", "monthly", "new", "high", "record", "costs", "cost", "rates", "rate",
+})
+
+_ABBREV_END_RE = re.compile(
+    r"(?:U\.S\.|U\.K\.|Mr\.|Mrs\.|Ms\.|Dr\.|Inc\.|Corp\.|Ltd\.|Co\.|St\.|vs\.|No\.|Jan\.|Feb\.|Mar\.|Apr\.|Jun\.|Jul\.|Aug\.|Sep\.|Sept\.|Oct\.|Nov\.|Dec\.|J\.D\.)$"
+)
+
+
+class _EvidenceQuoteCandidate(BaseModel):
+    """Structured LLM fallback response; ALWAYS verified in Python before acceptance."""
+
+    quote: str = ""
+
+
+@dataclass
+class EvidenceFailure:
+    """Single claim that failed grounded evidence_quote verification."""
+
+    claim_id: str
+    kind: str  # "fact" | "mechanism"
+    source_url: str
+    reason: str  # "missing_url" | "blocked" | "fetch_error" | "missing_claim" | "non_verbatim_llm"
+    detail: str
+    remediation: str
+
+
+@dataclass
+class EvidenceVerificationReport:
+    """Summary of grounded evidence_quote verification across a FactGraph."""
+
+    verified: list[str] = field(default_factory=list)
+    skipped_code_verified: list[str] = field(default_factory=list)
+    failures: list[EvidenceFailure] = field(default_factory=list)
+    urls_fetched: list[str] = field(default_factory=list)
+    urls_from_cache: list[str] = field(default_factory=list)
+    urls_from_snapshot: list[str] = field(default_factory=list)
+
+    @property
+    def ok(self) -> bool:
+        return len(self.failures) == 0
+
+
+class EvidenceVerificationError(RuntimeError):
+    """Raised when one or more web-grounded claims lack a verbatim evidence_quote from their source."""
+
+    def __init__(self, report: EvidenceVerificationReport) -> None:
+        self.report = report
+        lines = [
+            f"Evidence verification failed for {len(report.failures)} claim(s) "
+            f"({len(report.verified)} verified, {len(report.skipped_code_verified)} code-verified):"
+        ]
+        for f in report.failures:
+            lines.append(
+                f"  - [{f.claim_id}] ({f.reason}) {f.detail} | URL: {f.source_url or '(none)'} "
+                f"-> {f.remediation}"
+            )
+        super().__init__("\n".join(lines))
+
+
+class _PlainTextHTMLParser(HTMLParser):
+    """Zero-dependency HTML -> readable plain text extractor preserving block boundaries."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._skip_depth = 0
+        self._parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t in _SKIP_HTML_TAGS:
+            self._skip_depth += 1
+            return
+        if self._skip_depth == 0 and t in _BLOCK_HTML_TAGS:
+            self._parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in _SKIP_HTML_TAGS:
+            self._skip_depth = max(0, self._skip_depth - 1)
+            return
+        if self._skip_depth == 0:
+            self._parts.append("\n" if t in _BLOCK_HTML_TAGS else " ")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth == 0 and data:
+            self._parts.append(data)
+
+    def get_text(self) -> str:
+        raw = "".join(self._parts)
+        raw = html_lib.unescape(raw).replace("\u00a0", " ")
+        lines = [re.sub(r"[ \t\r\f\v]+", " ", ln).strip() for ln in raw.splitlines()]
+        non_empty = [ln for ln in lines if ln]
+        return "\n".join(non_empty)
+
+
+def extract_plain_text(raw: str) -> str:
+    """Extract clean readable plain text from HTML or plain text without external dependencies."""
+    if not raw:
+        return ""
+    if "<" in raw and ">" in raw:
+        parser = _PlainTextHTMLParser()
+        try:
+            parser.feed(raw)
+            parser.close()
+            text = parser.get_text()
+            if text:
+                return text
+        except Exception:
+            pass
+    cleaned = html_lib.unescape(raw).replace("\u00a0", " ")
+    lines = [re.sub(r"[ \t\r\f\v]+", " ", ln).strip() for ln in cleaned.splitlines()]
+    return "\n".join(ln for ln in lines if ln)
+
+
+def _norm_ws(text: str) -> str:
+    return " ".join((text or "").split())
+
+
+def is_verbatim_substring(quote: str, page_text: str) -> bool:
+    """Strict Python certification: quote must appear verbatim inside page_text (whitespace-normalized)."""
+    nq = _norm_ws(quote)
+    np = _norm_ws(page_text)
+    if len(nq) < 12 or not np:
+        return False
+    return nq in np
+
+
+def _url_hash(url: str) -> str:
+    return hashlib.sha256(url.strip().encode("utf-8")).hexdigest()[:16]
+
+
+def _detect_blocked_page(status_code: int, raw_body: str, plain_text: str) -> str | None:
+    if status_code >= 400:
+        return f"HTTP {status_code}"
+    low_plain = plain_text.lower()
+    title_match = re.search(r"<title[^>]*>(.*?)</title>", raw_body or "", re.IGNORECASE | re.DOTALL)
+    low_title = html_lib.unescape(title_match.group(1)).lower().strip() if title_match else ""
+    if any(m in low_title for m in ("just a moment", "access denied", "attention required", "403 forbidden")):
+        return f"blocked interstitial (title='{low_title[:60]}')"
+    if len(plain_text) < 2500:
+        for marker in _BLOCKED_INTERSTITIAL_MARKERS:
+            if marker in low_plain:
+                return f"blocked/paywall interstitial ('{marker}')"
+    if not plain_text.strip():
+        return "empty response body"
+    return None
+
+
+def _fetch_url_httpx(url: str, timeout: float = 15.0) -> tuple[int, str]:
+    with httpx.Client(follow_redirects=True, timeout=timeout, headers=_BROWSER_HEADERS) as client:
+        resp = client.get(url)
+        return resp.status_code, resp.text
+
+
+@dataclass
+class _NumericAnchor:
+    raw: str
+    value: float
+    is_pct: bool = False
+    scale: str = ""  # "billion" | "million" | "thousand" | ""
+
+
+def _parse_numeric_anchors(text: str, unit_hint: str = "") -> list[_NumericAnchor]:
+    """Extract structured numeric anchors from a value/key_stat/claim string."""
+    anchors: list[_NumericAnchor] = []
+    unit_low = (unit_hint or "").lower()
+    seen_keys: set[tuple[str, bool, str]] = set()
+
+    pattern = re.compile(
+        r"(\$)?\s*([+-]?\d{1,3}(?:,\d{3})+|[+-]?\d+(?:\.\d+)?)\s*"
+        r"(%|percent|billion|million|thousand|trillion|b\b|m\b|k\b)?",
+        re.IGNORECASE,
+    )
+    for m in pattern.finditer(text or ""):
+        num_clean = m.group(2).lstrip("+").replace(",", "")
+        try:
+            val = float(num_clean)
+        except ValueError:
+            continue
+        suffix = (m.group(3) or "").lower().strip()
+        is_pct = suffix in {"%", "percent"} or ("%" in unit_low or "percent" in unit_low)
+        scale = ""
+        if suffix in {"billion", "b"} or "billion" in unit_low:
+            scale = "billion"
+        elif suffix in {"million", "m"} or "million" in unit_low:
+            scale = "million"
+        elif suffix in {"thousand", "k"} or "thousand" in unit_low:
+            scale = "thousand"
+        key = (num_clean, is_pct, scale)
+        if key not in seen_keys:
+            seen_keys.add(key)
+            anchors.append(_NumericAnchor(raw=num_clean, value=val, is_pct=is_pct, scale=scale))
+
+    # Drop bare 4-digit calendar years when at least one non-year metric anchor exists
+    non_years = [
+        a for a in anchors
+        if not (not a.is_pct and not a.scale and "." not in a.raw and 1900 <= a.value <= 2099)
+    ]
+    return non_years if non_years else anchors
+
+
+def _anchor_matches_sentence(anchor: _NumericAnchor, sentence: str) -> bool:
+    """Check whether a sentence contains the numeric anchor with exact digits and unit/scale."""
+    raw = anchor.raw.lstrip("-")
+    variants: set[str] = {raw}
+    # Comma-formatted variant for >= 1000 (e.g. 31537 -> 31,537)
+    try:
+        fval = abs(float(raw))
+        if "." not in raw and fval >= 1000:
+            variants.add(f"{int(round(fval)):,}")
+        elif raw.endswith(".0"):
+            int_str = raw[:-2]
+            variants.add(int_str)
+            if fval >= 1000:
+                variants.add(f"{int(round(fval)):,}")
+                variants.add(f"{int(round(fval)):,}.0")
+        elif fval >= 1000 and "." in raw:
+            int_part, frac_part = raw.split(".", 1)
+            variants.add(f"{int(int_part):,}.{frac_part}")
+    except ValueError:
+        pass
+
+    num_alt = "|".join(re.escape(v) for v in sorted(variants, key=len, reverse=True))
+    num_re = re.compile(rf"(?<![\d.])(?:{num_alt})(?!\d)(?!\.\d)")
+    if not num_re.search(sentence):
+        return False
+
+    sent_low = sentence.lower()
+    if anchor.scale == "billion":
+        if not re.search(rf"(?:billion|\$\s*(?:{num_alt})\s*b\b)", sent_low):
+            return False
+    elif anchor.scale == "million":
+        if not re.search(rf"(?:million|\$\s*(?:{num_alt})\s*m\b)", sent_low):
+            return False
+
+    if anchor.is_pct:
+        # Require explicit % / percent near the figure so "55 days" doesn't match "55 percent"
+        if "%" not in sentence and "percent" not in sent_low:
+            return False
+
+    return True
+
+
+def _extract_context_tokens(texts: list[str]) -> set[str]:
+    tokens: set[str] = set()
+    for t in texts:
+        for tok in re.findall(r"[A-Za-z][A-Za-z0-9&-]{2,}", t or ""):
+            low = tok.lower().strip("-")
+            if len(low) >= 3 and low not in _EVIDENCE_STOPWORDS:
+                tokens.add(low)
+    return tokens
+
+
+def _split_sentences(plain_text: str) -> list[str]:
+    """Split extracted plain text into verbatim sentences preserving decimals and abbreviations."""
+    sentences: list[str] = []
+    for para in plain_text.splitlines():
+        para_clean = _norm_ws(para)
+        if not para_clean:
+            continue
+        # Walk sentence boundaries carefully
+        start = 0
+        for m in re.finditer(r"([.!?])\s+(?=[A-Z0-9$\"“‘(])", para_clean):
+            end_idx = m.end(1)
+            prefix = para_clean[start:end_idx]
+            if m.group(1) == "." and _ABBREV_END_RE.search(prefix):
+                continue
+            cand = prefix.strip()
+            if cand:
+                sentences.append(cand)
+            start = m.end()
+        tail = para_clean[start:].strip()
+        if tail:
+            sentences.append(tail)
+    return sentences
+
+
+def find_evidence_quote(
+    claim_text: str,
+    page_text: str,
+    value_hint: str = "",
+    unit_hint: str = "",
+    entities: list[str] | None = None,
+    llm: LLMProvider | None = None,
+) -> tuple[str | None, str]:
+    """Locate a verbatim evidence_quote in page_text for a claim.
+
+    Returns (quote_or_none, status_tag) where status_tag is one of:
+    'deterministic', 'llm_verified', 'non_verbatim_llm', 'not_found'.
+    """
+    if not page_text.strip():
+        return None, "not_found"
+
+    primary_anchors = _parse_numeric_anchors(value_hint, unit_hint=unit_hint)
+    if not primary_anchors:
+        primary_anchors = _parse_numeric_anchors(claim_text, unit_hint=unit_hint)
+    claim_anchors = _parse_numeric_anchors(claim_text, unit_hint=unit_hint)
+    context_tokens = _extract_context_tokens([claim_text, *(entities or [])])
+
+    sentences = _split_sentences(page_text)
+    best_quote: str | None = None
+    best_score = -1.0
+
+    for sent in sentences:
+        if len(sent) < 15:
+            continue
+        if primary_anchors:
+            if not any(_anchor_matches_sentence(a, sent) for a in primary_anchors):
+                continue
+        sent_tokens = _extract_context_tokens([sent])
+        overlap = len(context_tokens & sent_tokens)
+        if context_tokens and overlap == 0:
+            continue
+        if not primary_anchors and overlap < min(2, len(context_tokens)):
+            continue
+        if not is_verbatim_substring(sent, page_text):
+            continue
+
+        matched_primary = sum(1 for a in primary_anchors if _anchor_matches_sentence(a, sent))
+        matched_extra = sum(1 for a in claim_anchors if _anchor_matches_sentence(a, sent))
+        length_penalty = 0.0 if 30 <= len(sent) <= 450 else -0.5
+        score = matched_primary * 5.0 + matched_extra * 2.0 + overlap * 1.5 + length_penalty
+        if score > best_score:
+            best_score = score
+            best_quote = sent
+
+    if best_quote is not None:
+        return best_quote, "deterministic"
+
+    # Optional LLM_FAST_MODEL fallback to pinpoint a candidate quote from long text;
+    # Python strictly certifies verbatim substring membership and anchors before acceptance.
+    if llm is not None and llm.name != "demo":
+        excerpt = page_text[:24000]
+        try:
+            cand = llm.complete_json(
+                system_prompt=(
+                    "You are a strict fact-checking extractor. Copy ONE verbatim sentence or clause "
+                    "character-for-character from the provided source text that directly proves the claim. "
+                    "Do not paraphrase, edit, or invent any word or number. Return empty string if absent."
+                ),
+                user_prompt=(
+                    f"Claim: {claim_text}\n"
+                    f"Key value: {value_hint} {unit_hint}\n"
+                    f"Entities: {', '.join(entities or [])}\n\n"
+                    f"Source Text:\n{excerpt}"
+                ),
+                schema=_EvidenceQuoteCandidate,
+            )
+            raw_quote = _norm_ws(cand.quote)
+        except Exception:
+            raw_quote = ""
+
+        if raw_quote:
+            if not is_verbatim_substring(raw_quote, page_text):
+                return None, "non_verbatim_llm"
+            if primary_anchors and not any(_anchor_matches_sentence(a, raw_quote) for a in primary_anchors):
+                return None, "non_verbatim_llm"
+            sent_tokens = _extract_context_tokens([raw_quote])
+            if context_tokens and not (context_tokens & sent_tokens):
+                return None, "non_verbatim_llm"
+            return raw_quote, "llm_verified"
+
+    return None, "not_found"
+
+
+def _load_local_snapshot(sources_dir: Path | None, claim_id: str, url: str) -> tuple[str | None, Path | None]:
+    if sources_dir is None:
+        return None, None
+    uhash = _url_hash(url) if url else ""
+    candidates: list[Path] = [
+        sources_dir / f"{claim_id}.html",
+        sources_dir / f"{claim_id}.txt",
+    ]
+    if uhash:
+        candidates.extend([sources_dir / f"{uhash}.html", sources_dir / f"{uhash}.txt"])
+    for path in candidates:
+        if path.exists() and path.is_file():
+            return path.read_text(encoding="utf-8", errors="replace"), path
+    return None, None
+
+
+def verify_dossier_evidence(
+    facts: FactGraph,
+    sources_dir: Path | None = None,
+    llm: LLMProvider | None = None,
+    fail_fast: bool = True,
+    fetcher: Callable[[str], tuple[int, str]] | None = None,
+    timeout: float = 15.0,
+) -> tuple[FactGraph, EvidenceVerificationReport]:
+    """Verify every non-code-verified FactItem and MechanismNode against its fetched source_url.
+
+    Fetches each unique URL at most once (persisted under sources_dir if given), extracts plain text,
+    locates a verbatim evidence_quote, and fails loudly on missing/mismatched claims or blocked fetches.
+    """
+    report = EvidenceVerificationReport()
+    fetch_fn = fetcher or (lambda u: _fetch_url_httpx(u, timeout=timeout))
+    # In-memory URL cache for this verification run: url -> (plain_text | None, err_reason | None, err_detail | None)
+    url_cache: dict[str, tuple[str | None, str | None, str | None]] = {}
+
+    sources_hint = str(sources_dir) if sources_dir is not None else "episodes/<slug>/_sources"
+
+    def _get_page_text(claim_id: str, url: str) -> tuple[str | None, str | None, str | None]:
+        # 1. Local producer snapshot override (<claim_id>.html/.txt or <url_hash>.html/.txt)
+        snap_raw, snap_path = _load_local_snapshot(sources_dir, claim_id, url)
+        if snap_raw is not None:
+            if url and url not in report.urls_from_snapshot:
+                report.urls_from_snapshot.append(url)
+            elif snap_path and str(snap_path) not in report.urls_from_snapshot:
+                report.urls_from_snapshot.append(str(snap_path))
+            return extract_plain_text(snap_raw), None, None
+
+        clean_url = (url or "").strip()
+        if not clean_url:
+            return None, "missing_url", "No source_url provided for web-grounded claim."
+
+        # 2. Per-run in-memory cache
+        if clean_url in url_cache:
+            return url_cache[clean_url]
+
+        # 3. Per-episode disk cache (<url_hash>.cache.json)
+        uhash = _url_hash(clean_url)
+        cache_file = (sources_dir / f"{uhash}.cache.json") if sources_dir is not None else None
+        if cache_file is not None and cache_file.exists():
+            try:
+                cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                cached_text = str(cached.get("plain_text", ""))
+                if cached_text:
+                    report.urls_from_cache.append(clean_url)
+                    res = (cached_text, None, None)
+                    url_cache[clean_url] = res
+                    return res
+            except Exception:
+                pass
+
+        # 4. Single live fetch
+        try:
+            status_code, body = fetch_fn(clean_url)
+        except Exception as exc:
+            res = (None, "fetch_error", f"Network/fetch error: {exc}")
+            url_cache[clean_url] = res
+            return res
+
+        plain = extract_plain_text(body)
+        blocked_reason = _detect_blocked_page(status_code, body, plain)
+        if blocked_reason is not None:
+            res = (None, "blocked", f"Blocked fetch ({blocked_reason})")
+            url_cache[clean_url] = res
+            return res
+
+        report.urls_fetched.append(clean_url)
+        if cache_file is not None:
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
+            cache_file.write_text(
+                json.dumps(
+                    {"url": clean_url, "status_code": status_code, "plain_text": plain},
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+        res = (plain, None, None)
+        url_cache[clean_url] = res
+        return res
+
+    updated_facts: list[FactItem] = []
+    for fact in facts.facts:
+        if fact.verified_by_code:
+            report.skipped_code_verified.append(fact.id)
+            updated_facts.append(fact)
+            continue
+
+        page_text, err_reason, err_detail = _get_page_text(fact.id, fact.source_url)
+        uhash = _url_hash(fact.source_url) if fact.source_url else fact.id
+        remediation = (
+            f"Swap source_url to an accessible primary source OR save the page snapshot to "
+            f"'{sources_hint}/{fact.id}.html' (or '{sources_hint}/{uhash}.html')."
+        )
+        if err_reason is not None or page_text is None:
+            report.failures.append(
+                EvidenceFailure(
+                    claim_id=fact.id,
+                    kind="fact",
+                    source_url=fact.source_url,
+                    reason=err_reason or "fetch_error",
+                    detail=err_detail or "Unable to fetch source page.",
+                    remediation=remediation,
+                )
+            )
+            updated_facts.append(fact)
+            continue
+
+        quote, status = find_evidence_quote(
+            claim_text=fact.claim,
+            page_text=page_text,
+            value_hint=str(fact.value),
+            unit_hint=fact.unit,
+            entities=[fact.source_name],
+            llm=llm,
+        )
+        if quote is None:
+            reason = "non_verbatim_llm" if status == "non_verbatim_llm" else "missing_claim"
+            detail = (
+                "LLM fallback returned a quote that is not a verbatim substring (or lacks the claim anchor) in the fetched page."
+                if reason == "non_verbatim_llm"
+                else f"Fetched page does not contain a verbatim sentence supporting '{fact.value} {fact.unit}' / '{fact.claim[:90]}'."
+            )
+            report.failures.append(
+                EvidenceFailure(
+                    claim_id=fact.id,
+                    kind="fact",
+                    source_url=fact.source_url,
+                    reason=reason,
+                    detail=detail,
+                    remediation=remediation,
+                )
+            )
+            updated_facts.append(fact)
+            continue
+
+        report.verified.append(fact.id)
+        updated_facts.append(fact.model_copy(update={"evidence_quote": quote}))
+
+    updated_mechanisms: list[MechanismNode] = []
+    for mech in facts.mechanisms:
+        page_text, err_reason, err_detail = _get_page_text(mech.id, mech.source_url)
+        uhash = _url_hash(mech.source_url) if mech.source_url else mech.id
+        remediation = (
+            f"Swap source_url to an accessible primary source OR save the page snapshot to "
+            f"'{sources_hint}/{mech.id}.html' (or '{sources_hint}/{uhash}.html')."
+        )
+        if err_reason is not None or page_text is None:
+            report.failures.append(
+                EvidenceFailure(
+                    claim_id=mech.id,
+                    kind="mechanism",
+                    source_url=mech.source_url,
+                    reason=err_reason or "fetch_error",
+                    detail=err_detail or "Unable to fetch source page.",
+                    remediation=remediation,
+                )
+            )
+            updated_mechanisms.append(mech)
+            continue
+
+        quote, status = find_evidence_quote(
+            claim_text=f"{mech.title}. {mech.summary}",
+            page_text=page_text,
+            value_hint=mech.key_stat,
+            unit_hint="",
+            entities=[*mech.named_entities, mech.source_name],
+            llm=llm,
+        )
+        if quote is None:
+            reason = "non_verbatim_llm" if status == "non_verbatim_llm" else "missing_claim"
+            detail = (
+                "LLM fallback returned a quote that is not a verbatim substring (or lacks the mechanism anchor) in the fetched page."
+                if reason == "non_verbatim_llm"
+                else f"Fetched page does not contain a verbatim sentence supporting mechanism '{mech.title}' ({mech.key_stat})."
+            )
+            report.failures.append(
+                EvidenceFailure(
+                    claim_id=mech.id,
+                    kind="mechanism",
+                    source_url=mech.source_url,
+                    reason=reason,
+                    detail=detail,
+                    remediation=remediation,
+                )
+            )
+            updated_mechanisms.append(mech)
+            continue
+
+        report.verified.append(mech.id)
+        updated_mechanisms.append(mech.model_copy(update={"evidence_quote": quote}))
+
+    updated_graph = facts.model_copy(
+        update={
+            "facts": updated_facts,
+            "mechanisms": updated_mechanisms,
+        }
+    )
+    if fail_fast and not report.ok:
+        raise EvidenceVerificationError(report)
+    return updated_graph, report
 
 
 def compute_nice_ticks(
@@ -465,6 +1102,8 @@ def research_and_verify(
     topic: str,
     channel_slug: str,
     llm: LLMProvider,
+    sources_dir: Path | None = None,
+    verify_evidence: bool = True,
 ) -> FactGraph:
     """Build a strictly grounded FactGraph from live FRED/BLS CSVs + Gemini Search Grounding."""
     lower = topic.lower()
@@ -643,7 +1282,7 @@ def research_and_verify(
         f"({p_cagr:.1f}% annual compound rate), outpacing broader consumer inflation."
     )
 
-    return FactGraph(
+    graph = FactGraph(
         topic=topic,
         hook_thesis=hook_thesis,
         research_mode="live_grounded",
@@ -670,3 +1309,11 @@ def research_and_verify(
         },
         sources=all_sources,
     )
+    if verify_evidence:
+        graph, _ = verify_dossier_evidence(
+            graph,
+            sources_dir=sources_dir,
+            llm=llm,
+            fail_fast=True,
+        )
+    return graph

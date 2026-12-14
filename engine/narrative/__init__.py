@@ -29,7 +29,10 @@ from engine.narrative.linter import (
     lint_storyboard_hard,
     sanitize_spoken_numbers,
     validate_data_bindings,
+    validate_evidence_quotes,
     validate_provenance,
+    validate_shot_mix,
+    validate_title_thumbnail_duplication,
 )
 from engine.narrative.script_io import (
     apply_script_md,
@@ -64,7 +67,10 @@ __all__ = [
     "lint_storyboard_hard",
     "sanitize_spoken_numbers",
     "validate_data_bindings",
+    "validate_evidence_quotes",
     "validate_provenance",
+    "validate_shot_mix",
+    "validate_title_thumbnail_duplication",
     "find_ungrounded_thumbnail_numbers",
     "format_channel_art_direction",
     "validate_thumbnail_concepts",

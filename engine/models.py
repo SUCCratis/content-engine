@@ -105,6 +105,7 @@ class ChannelVisualGrammar(BaseModel):
     heroes_per_chapter: str = "1-3"  # illustration / Blender / custom-scene beats per chapter
     custom_scenes_per_episode: str = "2-4"  # bespoke animated diagrams the writer plans (CustomComponent)
     max_shot_share: float = 0.45  # no shot type may fill more than this share of the beats
+    max_editorial_clippings: int = 8  # strict cap on active editorial_clipping cards per episode (YPP guard)
     illustration_style: str = ""  # image-model style line for `engine art`; empty = from the theme preset
 
 
@@ -219,6 +220,7 @@ class FactItem(BaseModel):
     source_url: str = ""
     dataset_or_date: str = ""
     verified_by_code: bool = False
+    evidence_quote: str = ""
 
 
 class CitedSource(BaseModel):
@@ -243,6 +245,7 @@ class MechanismNode(BaseModel):
     source_name: str
     source_url: str
     dataset_or_date: str = ""
+    evidence_quote: str = ""
 
 
 class ChartSeries(BaseModel):

@@ -1,28 +1,26 @@
 # Project State
 
 ## Current Milestone
-Phase 4 — **Foliograph** (`@foliograph`, monogram `FG`, internal slug `macro_signal`) Phase A launch complete and Episode 1 (`auto-insurance-m3a`) published with 3-way A/B thumbnail Test & Compare. Next up: Phase B pipeline hardening before generating Episode 2 (`homeowners-insurance`).
+Phase 4 — **Foliograph** (`@foliograph`, monogram `FG`, internal slug `macro_signal`) Phase A launch complete (Episode 1 `auto-insurance-m3a` published) and **Phase B pre-flight hardening complete** (uncommitted, awaiting review). Ready to initialize Episode 2 (`homeowners-insurance`).
 
 ## Verified Working
-- `uv run pytest -v`: 109/109 passing; `cd renderer; npx tsc --noEmit`: 0 errors; `graphify update .` synced.
-- **Channel Brand (`channels/macro_signal.yaml`):** `name: Foliograph`, `monogram: "FG"` (internal `slug: macro_signal` unchanged).
-- **Rendered Brand Kit (`engine brand macro_signal`):**
-  - `channels/macro_signal/brand/avatar.png` (800×800 crimson `#C62E24`, Newsreader 800 `FG`, `-6px` kerning).
-  - `channels/macro_signal/brand/banner.png` (2560×1440 double archival frame, centered 1546×423 safe zone, `Foliograph` + italic *"Every figure on screen names its source."*).
-- **Episode 1 (`auto-insurance-m3a`):**
-  - `final/video_16x9.mp4` (`15,682` frames = `8:42`, `OutroCard` = `Foliograph`, `06_qa_report.md` = `PASS · 0 fail · 2 warn`).
-  - Test & Compare pack (5/5 visual QA PASS): `assets/thumbnail_slot_a.png` (`TOTALED FOR THIS?`), `thumbnail_slot_b.png` (`WHO YOU’RE PAYING`), `thumbnail_slot_c.png` (`WHY IT STUCK` + `b02_inflation_gap` divergence chart).
-  - `engine/packaging/publish_package.py` + `09_publish_package.md`: updated to plain human YouTube description format (zero em dashes, zero bullet clutter, live `Foliograph` name from YAML, 5 chapters, 12 verified URLs, neeb17 CC-BY-4.0 credit).
-- **Pipeline upgrades shipped:** `BrandAssets.tsx`, `ThumbnailChartComposition.tsx`, `ThumbnailArtComposition.tsx` (`2px` Light-Mode inset hairline + Newsreader serif + curly apostrophes), `engine brand`, `engine package`, and live-YAML brand sync in `engine/episode.py`.
+- `uv run pytest -v`: 119/119 passing (+10 new offline pre-flight eval tests in `tests/test_preflight_evals.py`); `cd renderer; npx tsc --noEmit`: 0 errors; `graphify update .` synced (1669 nodes, 4868 edges).
+- **Phase B Stage 1 — Grounded `evidence_quote` Verifier (`engine/models.py`, `engine/research/verifier.py`, `engine/episode.py`):**
+  - Backward-compatible `evidence_quote: str = ""` added to `FactItem` and `MechanismNode`.
+  - `verify_dossier_evidence()` fetches each unique `source_url` once via `httpx` with per-episode disk cache + manual `_sources/` snapshot overrides (`episodes/*/_sources/` gitignored), extracts plain text via stdlib `html.parser`, locates verbatim anchor-matched sentences, and strictly verifies any `LLM_FAST_MODEL` fallback quote in Python via `is_verbatim_substring()`.
+  - Fails loudly (`EvidenceVerificationError`) on missing/mismatched claims, HTTP >=400, timeouts, and Cloudflare/paywall interstitials with actionable remediation.
+  - Wired into live `dossier` stage (`research_and_verify`) and enforced at `validate-script` pre-flight (`validate_evidence_quotes`) for `research_mode == "live_grounded"`.
+- **Phase B Stage 2 — YPP & Packaging Pre-Flight Gates (`engine/models.py`, `engine/narrative/linter.py`):**
+  - `validate_shot_mix()` enforces strict active `editorial_clipping` cap (`<= 8`, configurable via `visual_grammar.max_editorial_clippings`), `stat_callout` anti-clustering (no `>= 3` stat cards in any 5-beat active window), and `custom_scenes_per_episode` floor (`len(beats) >= 12`).
+  - `validate_title_thumbnail_duplication()` fails if episode `title` and any `thumbnail_concepts[].text_overlay` repeat a numeric figure or exceed 60% content-word overlap.
+  - Both gates run unconditionally in `lint_storyboard_hard()` before any paid `LLM_CRITIC_MODEL` call.
+- **Episode 1 (`auto-insurance-m3a`) Live Audit (`$0`, `llm=None`):**
+  - `01_dossier.json`: 5 code-verified skipped, 7 web claims verified verbatim (`fact_5`, 3 AAA ADAS, S&P CR, AM Best liability CR, `mech_1`), 5 real failures caught (`fact_1`/`fact_3`/`fact_4` misattributed to commercial-auto article, `mech_3` misattributed to 2015–2024 auto-only Triple-I blog, `mech_2` `ir.cccis.com` read timeout).
+  - `04_storyboard.json`: caught 9 active `editorial_clipping` beats (> 8 cap) and Concept 1 (`RATES UP 52.6%`) repeating title figure `52.6`.
 
 ## Broken / Open Issues
-- `b31` (4:17) and `b02` (0:08) share the same series (minor Ep 1 QA warn).
-- `b23`–`b27` has 4 `MediaOr3DHero` illustrations in a row (minor Ep 1 QA warn).
-
-## TODO (Phase B — before Episode 2 `homeowners-insurance`)
-- **Source check for grounded facts and mechanisms:** fetch each URL, find the claim on the page, store `evidence_quote`; fail pre-flight if missing.
-- **Packaging / YPP linter checks:** enforce custom-scene floor, clipping cap, and title/thumbnail non-duplication pre-flight.
-- **Episode 2 (`homeowners-insurance`):** target Day 10–14 drop with a 4s spoken end-screen bridge and wire Ep 1's end screen to Ep 2.
+- Phase B changes are uncommitted pending user review of verification artifacts.
+- Episode 1 minor QA warns remain historical (`b31`/`b02` shared series; `b23`–`b27` hero run).
 
 ## Next Concrete Task
-Start Phase B pre-flight hardening (`evidence_quote` source verifier + YPP/packaging linter checks), then initialize and generate Episode 2 (`episodes/homeowners-insurance`).
+After user reviews and approves commit of Phase B hardening, initialize and generate Episode 2 (`episodes/homeowners-insurance`) with a 4s spoken end-screen bridge and wire Ep 1's end screen to Ep 2.

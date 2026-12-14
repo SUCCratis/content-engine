@@ -36,4 +36,5 @@ STATE.local.md
 .scratch/
 tmp/
 episodes/*/_v*/*.mp4
+episodes/*/_sources/
 graphify-out/

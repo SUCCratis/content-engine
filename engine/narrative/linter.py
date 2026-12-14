@@ -123,6 +123,28 @@ def sanitize_spoken_numbers(text: str) -> str:
     return _HOMOPHONE_DIGIT_PATTERN.sub(_repl, text)
 
 
+def validate_evidence_quotes(facts: FactGraph | None) -> list[str]:
+    """Enforce verbatim evidence_quote presence on live_grounded dossiers so manual edits cannot bypass Stage 1."""
+    if facts is None or facts.research_mode != "live_grounded":
+        return []
+    errors: list[str] = []
+    for fact in facts.facts:
+        if fact.verified_by_code:
+            continue
+        if not (fact.evidence_quote or "").strip():
+            errors.append(
+                f"[dossier:{fact.id}] Non-code-verified FactItem is missing `evidence_quote` "
+                f"(source: {fact.source_url or fact.source_name}). Run verify_dossier_evidence or add a verified verbatim quote."
+            )
+    for mech in facts.mechanisms:
+        if not (mech.evidence_quote or "").strip():
+            errors.append(
+                f"[dossier:{mech.id}] MechanismNode '{mech.title}' is missing `evidence_quote` "
+                f"(source: {mech.source_url or mech.source_name}). Run verify_dossier_evidence or add a verified verbatim quote."
+            )
+    return errors
+
+
 def validate_provenance(storyboard: Storyboard, facts: FactGraph | None) -> list[str]:
     """Enforce per-claim provenance and block false global BLS attribution on non-BLS claims."""
     errors: list[str] = []
@@ -266,13 +288,112 @@ def validate_data_bindings(storyboard: Storyboard, facts: FactGraph, bound: bool
 
 
 SHOT_MIX_MIN_BEATS = 12  # shorter scripts (single chapters, demos) are too small to judge
+STAT_CLUSTER_WINDOW = 5
+STAT_CLUSTER_MIN_COUNT = 3
+TITLE_THUMB_MAX_WORD_OVERLAP = 0.60
+
+_TITLE_THUMB_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "from", "into", "over", "out", "off", "all",
+    "why", "how", "what", "who", "when", "where", "your", "you", "our", "its",
+    "this", "that", "these", "those", "not", "but", "are", "was", "were",
+    "has", "have", "had", "been", "will", "can", "did", "does", "just",
+    "even", "still", "ever", "never", "too", "very", "more", "most", "really",
+    "won", "don", "isn", "aren", "wasn", "weren", "youre", "theyre", "cant",
+})
+
+
+def _parse_grammar_floor(spec: str) -> int:
+    """Parse lower bound from a visual_grammar range string like '2-4' or '3'."""
+    m = re.search(r"(\d+)", spec or "")
+    return int(m.group(1)) if m else 0
+
+
+def _extract_numeric_figures(text: str) -> set[float]:
+    """Extract normalized numeric figures (excluding bare punctuation/signs) for duplication checks."""
+    nums: set[float] = set()
+    for m in re.finditer(r"[+-]?\$?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*%?", text or ""):
+        val = _as_float(m.group(1))
+        if val is not None:
+            nums.add(abs(val))
+    return nums
+
+
+def _extract_content_words(text: str) -> set[str]:
+    cleaned = re.sub(r"['’]s\b", "", (text or "").lower())
+    cleaned = re.sub(r"['’](?:re|ve|ll|d|t|m)\b", "", cleaned)
+    return {
+        tok
+        for tok in re.findall(r"[a-z]{3,}", cleaned)
+        if tok not in _TITLE_THUMB_STOPWORDS
+    }
+
+
+def validate_title_thumbnail_duplication(storyboard: Storyboard) -> list[str]:
+    """Fail if episode title and any thumbnail_concepts[].text_overlay repeat a figure or >60% content words."""
+    errors: list[str] = []
+    title = (storyboard.title or "").strip()
+    if not title or not storyboard.thumbnail_concepts:
+        return errors
+
+    title_nums = _extract_numeric_figures(title)
+    title_words = _extract_content_words(title)
+
+    for idx, tc in enumerate(storyboard.thumbnail_concepts, start=1):
+        overlay = (tc.text_overlay or "").strip()
+        if not overlay:
+            continue
+        overlay_nums = _extract_numeric_figures(overlay)
+        shared_nums = sorted(title_nums & overlay_nums)
+        if shared_nums:
+            formatted = ", ".join(f"{n:g}" for n in shared_nums)
+            errors.append(
+                f"[thumbnail_concept_{idx}] Title ('{title}') and text_overlay ('{overlay}') "
+                f"repeat the same numeric figure ({formatted}) — keep the figure in one place to preserve the curiosity gap."
+            )
+        overlay_words = _extract_content_words(overlay)
+        if overlay_words and title_words:
+            shared_words = sorted(overlay_words & title_words)
+            overlap_ratio = len(shared_words) / len(overlay_words)
+            if overlap_ratio > TITLE_THUMB_MAX_WORD_OVERLAP + 1e-9:
+                errors.append(
+                    f"[thumbnail_concept_{idx}] High title/thumbnail content-word overlap "
+                    f"({overlap_ratio:.0%} > {TITLE_THUMB_MAX_WORD_OVERLAP:.0%}, shared={shared_words}) "
+                    f"between title ('{title}') and text_overlay ('{overlay}')."
+                )
+    return errors
 
 
 def validate_shot_mix(storyboard: Storyboard) -> list[str]:
-    """Channel visual grammar: no shot type over its share, and custom scene names used once."""
+    """Channel visual grammar & YPP guards: shot share, clipping cap, stat anti-clustering, and custom scene floor."""
     errors: list[str] = []
     beats = storyboard.beats
+    active_beats = [b for b in beats if (b.visual or "").strip().lower() != "hold"]
     grammar = storyboard.channel_profile.visual_grammar
+
+    # 1. Strict editorial_clipping cap (active visual cards only; hold beats show no new card)
+    clipping_beats = [b for b in active_beats if b.shot_type == ShotType.EDITORIAL_CLIPPING]
+    if grammar.max_editorial_clippings > 0 and len(clipping_beats) > grammar.max_editorial_clippings:
+        errors.append(
+            f"[shot_mix] {len(clipping_beats)} active `editorial_clipping` beats exceed the "
+            f"cap of {grammar.max_editorial_clippings} per episode (YPP anti-slideshow guard). "
+            "Convert excess clippings into original charts, illustrations, or custom scenes."
+        )
+
+    # 2. Stat callout anti-clustering: no >= 3 stat cards inside any 5-beat sliding window
+    if len(active_beats) >= STAT_CLUSTER_WINDOW:
+        reported_cluster_ids: set[tuple[str, ...]] = set()
+        for i in range(len(active_beats) - STAT_CLUSTER_WINDOW + 1):
+            window = active_beats[i : i + STAT_CLUSTER_WINDOW]
+            stat_ids = tuple(b.id for b in window if b.shot_type == ShotType.STAT_CALLOUT)
+            if len(stat_ids) >= STAT_CLUSTER_MIN_COUNT and stat_ids not in reported_cluster_ids:
+                reported_cluster_ids.add(stat_ids)
+                errors.append(
+                    f"[shot_mix] `stat_callout` cluster detected: {len(stat_ids)} stat cards "
+                    f"({', '.join(stat_ids)}) inside a {STAT_CLUSTER_WINDOW}-beat window "
+                    f"({window[0].id}..{window[-1].id}). Consolidate into a progressive chart or break up with visual beats."
+                )
+
+    # 3. Full-episode grammar checks (shot share + custom_scenes_per_episode floor)
     if len(beats) >= SHOT_MIX_MIN_BEATS:
         counts: dict[str, int] = {}
         for b in beats:
@@ -288,6 +409,21 @@ def validate_shot_mix(storyboard: Storyboard) -> list[str]:
                     f"[shot_mix] {n} of {len(beats)} beats are `{shot}` ({n / len(beats):.0%}); the channel allows "
                     f"{grammar.max_shot_share:.0%}. Turn some into other shot types (custom scenes, illustrations, charts)."
                 )
+
+        min_custom = _parse_grammar_floor(grammar.custom_scenes_per_episode)
+        distinct_custom = {
+            str(b.data_payload.get("custom_component", "")).strip()
+            for b in beats
+            if str(b.data_payload.get("custom_component", "")).strip()
+        }
+        if min_custom > 0 and len(distinct_custom) < min_custom:
+            errors.append(
+                f"[shot_mix] Only {len(distinct_custom)} distinct `custom_scene` component(s) planned; "
+                f"channel visual_grammar.custom_scenes_per_episode ('{grammar.custom_scenes_per_episode}') "
+                f"requires at least {min_custom}."
+            )
+
+    # 4. Each named CustomScene component appears at most once
     seen: dict[str, str] = {}
     for b in beats:
         name = str(b.data_payload.get("custom_component", "")).strip()
@@ -345,9 +481,10 @@ def lint_storyboard_hard(
             if filler in low:
                 errors.append(f"[{beat.id}] Abstract AI filler phrase detected: '{filler}'.")
 
-    # 2. Per-claim provenance check
+    # 2. Per-claim provenance & grounded dossier evidence_quote check
     if check_provenance:
         errors.extend(validate_provenance(storyboard, facts))
+        errors.extend(validate_evidence_quotes(facts))
 
     # 3. Display string & payload hygiene
     for beat in storyboard.beats:
@@ -409,7 +546,7 @@ def lint_storyboard_hard(
     if len(thumb.end_label) > 20:
         errors.append(f"[thumbnail.end_label] Too verbose for mobile (>20 chars): '{thumb.end_label}'.")
 
-    # 5. Channel art direction & FactGraph-grounded thumbnail concepts
+    # 5. Channel art direction, FactGraph-grounded thumbnail concepts, & title/thumbnail non-duplication
     errors.extend(validate_visual_directions(storyboard))
     if storyboard.thumbnail_concepts:
         errors.extend(
@@ -419,11 +556,14 @@ def lint_storyboard_hard(
                 channel=storyboard.channel_profile,
             )
         )
+        errors.extend(validate_title_thumbnail_duplication(storyboard))
 
-    # 6. Data beats: own ref, budget, spoken stat, matching source, no duplicate renders
+    # 6. YPP & channel visual grammar shot-mix checks (always fail-fast before any paid critic call)
+    errors.extend(validate_shot_mix(storyboard))
+
+    # 7. Data beats: own ref, budget, spoken stat, matching source, no duplicate renders
     if check_data and facts is not None:
         errors.extend(validate_data_bindings(storyboard, facts, bound=data_bound))
-        errors.extend(validate_shot_mix(storyboard))
 
     if fail_fast and errors:
         raise HardLintError(errors)

@@ -213,7 +213,12 @@ def run_episode_stages(
         console.print(f"[bold cyan]>>> Stage: {stage}[/bold cyan] ({slug})")
 
         if stage == "dossier":
-            facts = research_and_verify(topic=topic, channel_slug=channel_slug, llm=fast_llm)
+            facts = research_and_verify(
+                topic=topic,
+                channel_slug=channel_slug,
+                llm=fast_llm,
+                sources_dir=ep_dir / "_sources",
+            )
             dossier_path.write_text(facts.model_dump_json(indent=2), encoding="utf-8")
             result_artifacts["dossier"] = dossier_path
             console.print(
