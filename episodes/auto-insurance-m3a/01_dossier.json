@@ -56,7 +56,7 @@
     {
       "id": "fact_2",
       "claim": "Motor vehicle insurance CPI rose 22.6% over 12 months to April 2024, the peak of the surge.",
-      "value": "22.6",
+      "value": "+22.6",
       "unit": "percent",
       "source_name": "U.S. Bureau of Labor Statistics (BLS)",
       "source_url": "https://data.bls.gov/timeseries/CUUR0000SETE",
@@ -66,7 +66,7 @@
     {
       "id": "fact_3",
       "claim": "Personal auto premiums were raised in 2023.",
-      "value": "14.4",
+      "value": "+14.4",
       "unit": "percent",
       "source_name": "Risk & Insurance",
       "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
@@ -76,7 +76,7 @@
     {
       "id": "fact_4",
       "claim": "Personal auto premiums were raised in 2024.",
-      "value": "12.8",
+      "value": "+12.8",
       "unit": "percent",
       "source_name": "Risk & Insurance",
       "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
@@ -91,6 +91,56 @@
       "source_name": "Risk & Insurance",
       "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
       "dataset_or_date": "2025",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_adas_front",
+      "claim": "AAA found front radar and distance sensor damage in a minor front collision adds up to $1,540 in ADAS repair and calibration costs (13.2% of the total repair).",
+      "value": "1540",
+      "unit": "USD",
+      "source_name": "AAA Newsroom",
+      "source_url": "https://newsroom.aaa.com/2023/12/fixing-advanced-vehicle-systems-makes-up-over-one-third-of-repair-costs-following-a-crash/",
+      "dataset_or_date": "AAA Cost of ADAS Repairs Study (December 2023)",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_adas_mirror",
+      "claim": "AAA found ADAS blind-spot camera components in a side mirror assembly average $1,067, or 70.8% of the total mirror repair.",
+      "value": "1067",
+      "unit": "USD",
+      "source_name": "AAA Newsroom",
+      "source_url": "https://newsroom.aaa.com/2023/12/fixing-advanced-vehicle-systems-makes-up-over-one-third-of-repair-costs-following-a-crash/",
+      "dataset_or_date": "AAA Cost of ADAS Repairs Study (December 2023)",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_adas_rear",
+      "claim": "AAA found ADAS components in a minor rear collision average $684, or 40.9% of the $1,698 average total repair estimate, while ADAS adds up to 37.6% of total crash repair costs.",
+      "value": "684",
+      "unit": "USD",
+      "source_name": "AAA Newsroom",
+      "source_url": "https://newsroom.aaa.com/2023/12/fixing-advanced-vehicle-systems-makes-up-over-one-third-of-repair-costs-following-a-crash/",
+      "dataset_or_date": "AAA Cost of ADAS Repairs Study (December 2023)",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_sp_combined_ratio",
+      "claim": "S&P Global Market Intelligence reported U.S. personal auto combined ratios improved from 112.2 in 2022 and 104.9 in 2023 to 98.4 in 2024, returning personal auto carriers to underwriting profit.",
+      "value": "98.4",
+      "unit": "pts",
+      "source_name": "Insurance Journal (S&P Global Market Intelligence)",
+      "source_url": "https://www.insurancejournal.com/magazines/mag-features/2024/08/19/788756.htm",
+      "dataset_or_date": "S&P Global Market Intelligence 2024 U.S. P&C Report (August 2024)",
+      "verified_by_code": false
+    },
+    {
+      "id": "fact_comm_liability_cr",
+      "claim": "AM Best reported commercial auto liability posted a 113.0 combined ratio and $6.4 billion underwriting loss in 2024 (while physical damage made a $1.5 billion profit at 88.6), with Sentry (130), Chubb (126.2), and State Farm (123.6) leading top-20 losses.",
+      "value": "113.0",
+      "unit": "pts",
+      "source_name": "Insurance Journal (AM Best)",
+      "source_url": "https://www.insurancejournal.com/news/national/2025/09/22/840105.htm",
+      "dataset_or_date": "AM Best Commercial Auto Report (September 2025)",
       "verified_by_code": false
     }
   ],
@@ -173,7 +223,7 @@
       "threshold_index": null,
       "shared_axis": false,
       "rebased_to_100": false,
-      "axis_subtitle": "Cumulative annual-average percentage change (2019–2026)",
+      "axis_subtitle": "Cumulative percentage change, 2019–2026 (annual averages)",
       "total_pct_change": null,
       "cagr_pct": null,
       "source_name": "U.S. Bureau of Labor Statistics & FRED (Python computed)",
@@ -347,6 +397,68 @@
       "source_name": "Federal Reserve Economic Data (FRED)",
       "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
       "dataset_or_date": "FRED CPIAUCSL (2019-01-01 to 2026-10-01)"
+    },
+    {
+      "id": "s_comm_underwriting",
+      "title": "Commercial Auto Net Underwriting Losses ($B)",
+      "series_id": "mech_1",
+      "provider": "AM Best",
+      "x_label": "Year",
+      "y_label": "$ Billions",
+      "unit": "$B",
+      "labels": [
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "values": [
+        -5.5,
+        -4.9,
+        -2.2
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "2024 split: Liability −$6.4B (113.0 CR) vs. Physical Damage +$1.5B (88.6 CR)",
+      "total_pct_change": null,
+      "cagr_pct": null,
+      "source_name": "AM Best via Insurance Journal & Risk & Insurance",
+      "source_url": "https://www.insurancejournal.com/news/national/2025/09/22/840105.htm",
+      "dataset_or_date": "2023–2025"
+    },
+    {
+      "id": "s_comm_claim_severity",
+      "title": "Avg. Loss per Commercial Auto Claim",
+      "series_id": "fact_5",
+      "provider": "AM Best",
+      "x_label": "Year",
+      "y_label": "USD",
+      "unit": "$",
+      "labels": [
+        "2024",
+        "2025"
+      ],
+      "values": [
+        28771.0,
+        31537.0
+      ],
+      "secondary_label": null,
+      "secondary_unit": "",
+      "secondary_values": null,
+      "threshold_label": null,
+      "threshold_index": null,
+      "shared_axis": false,
+      "rebased_to_100": false,
+      "axis_subtitle": "AM Best U.S. commercial auto segment average claim severity",
+      "total_pct_change": 9.6,
+      "cagr_pct": null,
+      "source_name": "Risk & Insurance (AM Best)",
+      "source_url": "https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/",
+      "dataset_or_date": "2024–2025"
     }
   ],
   "metrics": {
@@ -471,6 +583,30 @@
       "key_findings": [
         "Cumulative losses topped $10 billion over a short multi-year stretch."
       ]
+    },
+    {
+      "id": "src_5",
+      "title": "AAA Cost of ADAS Repairs Study",
+      "publisher": "AAA Newsroom",
+      "url": "https://newsroom.aaa.com/2023/12/fixing-advanced-vehicle-systems-makes-up-over-one-third-of-repair-costs-following-a-crash/",
+      "date": "",
+      "key_findings": []
+    },
+    {
+      "id": "src_6",
+      "title": "S&P GMI Projects Personal Auto Return to Underwriting Profitability",
+      "publisher": "Insurance Journal",
+      "url": "https://www.insurancejournal.com/magazines/mag-features/2024/08/19/788756.htm",
+      "date": "",
+      "key_findings": []
+    },
+    {
+      "id": "src_7",
+      "title": "AM Best: Commercial Auto Liability Drags Down Segment",
+      "publisher": "Insurance Journal",
+      "url": "https://www.insurancejournal.com/news/national/2025/09/22/840105.htm",
+      "date": "",
+      "key_findings": []
     }
   ],
   "causal_mechanisms": [

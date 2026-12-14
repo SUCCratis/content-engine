@@ -26,13 +26,13 @@ Through 2026, overall consumer prices rose 30 percent, while auto coverage ran a
 
 [CUE stage=1 action=focus]: overall consumer prices rose 30 percent
 
-## Beat: b03_repair_pressure | shot=editorial_clipping | act=act1 | pause=350ms | duration=6s
+## Beat: b03_repair_pressure | shot=media_or_3d_hero | act=act1 | pause=350ms | duration=6s
 Chapter: Chapter 1 — The Safe-Driver Contradiction
 Headline: Modern Repair Complexity
 Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
-VisualDirection: Primary-source print clipping of the CCC Crash Course 2026 Report title page on `#EAE4D7` tactile paper over `#F4F1EA` warm paper, with Higher Severity underlined in `#B87314` ochre ink and subtle paper grain.
+VisualDirection: Hand-inked print-editorial still-life illustration on `#F4F1EA` warm paper of a wooden body-shop workbench holding a detached generic car bumper fascia beside two small exposed radar sensor circuit modules, a compact camera lens, and fine calibration tools, crisp `#1A1918` archival ink crosshatching with sparing `#B87314` ochre and `#C62E24` crimson accents, grounded contact shadows, generous clean paper around the composition, zero text or numbers.
 
 In the body shop, modern vehicle designs turned routine repairs into high-cost rebuilds.
 
@@ -50,13 +50,13 @@ In the courts, aggressive litigation and outside funding pushed courtroom liabil
 
 [CUE stage=1 action=reveal]: pushed courtroom liability payouts
 
-## Beat: b05_commercial_pressure | shot=editorial_clipping | act=act1 | pause=350ms | duration=6s
+## Beat: b05_commercial_pressure | shot=media_or_3d_hero | act=act1 | pause=350ms | duration=6s
 Chapter: Chapter 1 — The Safe-Driver Contradiction
 Headline: Commercial Auto Losses
 Source: Captive.com
 SourceURL: https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion
 DatasetOrDate: 2025
-VisualDirection: Tactile print clipping of AM Best's commercial auto underwriting review in Risk & Insurance on `#EAE4D7` paper over `#F4F1EA` background, with `#1A1918` `Newsreader` headline and a `#C62E24` crimson underline on underwriting losses.
+VisualDirection: Hand-inked print-editorial illustration on `#F4F1EA` warm paper matching an editorial triptych: a generic heavy commercial box truck (completely blank grille and cargo box with zero logos, emblems, or brand marks) beside an open leather-bound underwriting ledger ruled with `#C62E24` crimson ink deficit lines and a fountain pen, fine `#1A1918` archival ink crosshatching and sparing `#B87314` ochre wash shading, grounded contact shadows, generous clean paper around the composition, zero text or numbers.
 
 And behind the scenes, steep underwriting losses in commercial auto forced insurers to tighten pricing across every line.
 
@@ -87,14 +87,13 @@ To see why those bills won't come down, we start inside the modern American body
 
 [CUE stage=1 action=reveal]: inside the modern American body shop
 
-## Beat: b08_body_shop_opener | shot=editorial_clipping | act=act2 | pause=350ms | duration=6s
+## Beat: b08_body_shop_opener | shot=media_or_3d_hero | act=act2 | pause=350ms | duration=6s
 Chapter: Chapter 2 — Built to Be Written Off
 Headline: A Minor Dent, A Major Bill
 Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
-AssetFile: b08_body_shop_opener.png
-VisualDirection: Primary-source CCC Crash Course 2026 Report data page on `#EAE4D7` archival paper over `#F4F1EA` warm paper with subtle grain, `#1A1918` `Newsreader` headings and `#C62E24` crimson margin callouts highlighting rising repair severity.
+VisualDirection: Hand-inked print-editorial illustration on `#F4F1EA` warm paper showing a generic fictional compact sedan (completely blank front grille with zero emblem or oval badge, no real make or model) in clean three-quarter front view parked solidly on a thin horizontal ink ground line, with one modest crumpled corner dent on its front bumper accented in `#C62E24` crimson crosshatching and a faint `#B87314` ochre garage floor shadow beneath the tires—no chains, hooks, ropes, or objects touching the wheels—generous empty warm paper around the car, zero text or letters.
 
 A minor parking-lot dent shouldn't turn a drivable car into scrap metal. Today, it does.
 
@@ -132,8 +131,8 @@ Headline: CCC Tracks the Body-Shop Shift
 Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
-HighlightBand: 41,19,CCC Crash Course 2026 Report · Record Total-Loss Severity
-VisualDirection: Tactile print clipping of the CCC Crash Course 2026 Report press release mounted on `#EAE4D7` stock over `#F4F1EA` warm paper, with `#1A1918` serif typography and a `#B87314` ochre highlighter mark over the headline on record total-loss frequency.
+Visual: hold
+VisualDirection: Holds the FRED Motor Vehicle Maintenance and Repair CPI line chart through the transition into CCC's total-loss frequency readout.
 
 By 2026, claims tracker CCC Intelligent Solutions documented a striking shift across American body shops.
 
@@ -160,7 +159,6 @@ Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
 AssetFile: b10_one_in_four.png
-Visual: hold
 VisualDirection: Tactile newsprint clipping of the CCC Crash Course 2026 Report laid over `#EAE4D7` paper on a `#F4F1EA` warm paper background, with Total Loss Frequency 23.1% underlined in `#C62E24` crimson ink.
 
 Nearly one in four damaged cars now skips the repair bay entirely, because insurers find it cheaper to start writing them off.
@@ -180,29 +178,20 @@ Collision repair used to be simple. Stamped-steel bumpers and panels could be ha
 
 [CUE stage=1 action=reveal]: hammered straight and bolted back on
 
-## Beat: b15_aluminum_bonding | shot=editorial_clipping | act=act2 | pause=350ms | duration=7s
+## Beat: b15_aluminum_bonding | shot=media_or_3d_hero | act=act2 | pause=350ms | duration=12s
 Chapter: Chapter 2 — Built to Be Written Off
-Headline: Sensors and Calibrations Change the Job
-Source: CCC Intelligent Solutions
-SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-DatasetOrDate: 2026
-VisualDirection: Excerpted CCC Crash Course 2026 Report technical column mounted on `#EAE4D7` paper over `#F4F1EA` warm paper with `#1A1918` `DM Sans` annotations underlining aluminum panels and specialized bonding agents in `#B87314` ochre.
+Headline: What Hidden Sensors Add to Minor Repairs
+Source: AAA Newsroom
+SourceURL: https://newsroom.aaa.com/2023/12/fixing-advanced-vehicle-systems-makes-up-over-one-third-of-repair-costs-following-a-crash/
+DatasetOrDate: AAA Cost of ADAS Repairs Study (December 2023)
+Visual: cut on In AAA's repair study
+CustomComponent: AdasRepairBreakdown
+SceneBrief: Print-editorial itemized cost breakdown from AAA's ADAS repair study showing front radar sensors ($1,540), side mirror blind-spot camera ($1,067), and rear bumper sensors ($684), up to 37.6% of total crash repair cost, ending with a cutaway sensor illustration hold.
+VisualDirection: Animated print-editorial itemized cost ledger on `#F4F1EA` warm paper listing verified AAA ADAS component and calibration costs in muted terracotta, ochre, and charcoal.
 
-Modern cars broke that model. Driver-assistance sensors, diagnostics and calibrations now make repairs far more technical.
+Modern cars broke that model—and the invoice math is startling. In AAA's repair study, driver-assistance sensors alone made up as much as 37.6 percent of a crash bill: up to $1,540 for front radar and sensors, $1,067 for a blind-spot side mirror camera, and $684 just to replace and recalibrate sensors in a minor rear bump.
 
-[CUE stage=1 action=highlight]: make repairs far more technical
-
-## Beat: b16_aluminum_cutaway | shot=media_or_3d_hero | act=act2 | pause=400ms | duration=7s
-Chapter: Chapter 2 — Built to Be Written Off
-Headline: One Bump, New Sensors
-Source: CCC Intelligent Solutions
-SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-DatasetOrDate: 2026
-VisualDirection: Archival `#1A1918` ink technical cutaway illustration on `#F4F1EA` warm paper of a modern car front bumper opened to show a radar sensor and camera behind it, with `#B87314` ochre dashed alignment lines for calibration.
-
-A minor bump can now mean replacing a sensor and recalibrating it, not just straightening a panel.
-
-[CUE stage=1 action=reveal]: replacing a sensor and recalibrating it
+[CUE stage=1 action=highlight]: $684
 
 ## Beat: b17_comparison_bars | shot=data_chart | act=act2 | pause=400ms | duration=7s
 Chapter: Chapter 2 — Built to Be Written Off
@@ -243,18 +232,19 @@ Back in 2022, soaring used-car prices actually masked the problem. High resale v
 
 [CUE stage=1 action=draw]: Back in 2022
 
-## Beat: b20_total_loss_threshold | shot=editorial_clipping | act=act2 | pause=350ms | duration=7s
+## Beat: b20_total_loss_threshold | shot=media_or_3d_hero | act=act2 | pause=350ms | duration=7s
 Chapter: Chapter 2 — Built to Be Written Off
 Headline: Crossing the Total-Loss Threshold
 Source: CCC Intelligent Solutions
 SourceURL: https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 DatasetOrDate: 2026
-AssetFile: b19_total_loss_threshold.png
-VisualDirection: Tactile clipping from the CCC Crash Course 2026 Report on `#EAE4D7` paper over `#F4F1EA` warm paper showing a dashed `#1A1918` Total-Loss Threshold rule crossed by a rising `#C62E24` crimson repair cost bar.
+CustomComponent: AcvThresholdRule
+SceneBrief: Print-editorial schematic prelude to TotalLossScissors showing a tall pre-2022 Actual Cash Value column with a fixed dashed Total-Loss Threshold rule, and an ochre/terracotta repair bill rising across the threshold to trigger a TOTAL LOSS stamp.
+VisualDirection: Animated print-editorial schematic on `#F4F1EA` warm paper with `#3C3935` charcoal Actual Cash Value bar, fixed dashed Total-Loss Threshold rule, and rising `#B87314` ochre and `#B83A2D` terracotta repair bill.
 
 Insurers total a vehicle once the repair bill crosses a fixed threshold of its actual cash value.
 
-[CUE stage=1 action=highlight]: fixed threshold of its actual cash value
+[CUE stage=1 action=highlight]: threshold of its actual cash value
 
 ## Beat: b21_used_cars_decline | shot=data_chart | act=act2 | pause=400ms | duration=7s
 Chapter: Chapter 2 — Built to Be Written Off
@@ -322,14 +312,13 @@ Because these high-tech cars stay on the road for years, motor vehicle insurance
 
 [CUE stage=1 action=draw]: near its 2025 record
 
-## Beat: b26_bridge_courtroom | shot=editorial_clipping | act=act2 | pause=400ms | duration=6s
+## Beat: b26_bridge_courtroom | shot=media_or_3d_hero | act=act2 | pause=400ms | duration=6s
 Chapter: Chapter 2 — Built to Be Written Off
 Headline: From the Body Shop to the Courtroom
 Source: Insurance Information Institute
 SourceURL: https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
 DatasetOrDate: 2016 through 2025
-AssetFile: b23_bridge_courtroom.png
-VisualDirection: Archival `#EAE4D7` clipping of the Insurance Information Institute report headline Rising Litigation Adds Pressure to Auto Liability Costs laid on warm `#F4F1EA` paper with a `#C62E24` crimson underline.
+VisualDirection: Hand-inked print-editorial bridge illustration on `#F4F1EA` warm paper split cleanly by a subtle vertical `#C62E24` crimson rule: on the left a crumpled generic car fender with wrench, on the right a wooden courtroom gavel resting beside a tied plaintiff legal dossier, fine `#1A1918` ink crosshatching and sparing `#B87314` ochre shading, generous empty paper around the composition, zero text or letters.
 
 Yet twisted metal is only half the bill. The other half gets decided when a crash leaves the body shop for a courtroom.
 
@@ -347,7 +336,7 @@ A crash doesn't end when the tow truck leaves. Once lawyers step in, the math ch
 
 [CUE stage=1 action=reveal sfx=impact]: Once lawyers step in, the math changes.
 
-## Beat: b28_social_inflation | shot=editorial_clipping | act=act2 | pause=300ms | duration=7s
+## Beat: b28_social_inflation | shot=editorial_clipping | act=act2 | pause=300ms | duration=9s
 Chapter: Chapter 3 — The Courtroom Multiplier
 Headline: Triple-I Flags Social Inflation
 Source: Insurance Information Institute
@@ -356,9 +345,9 @@ DatasetOrDate: 2016 through 2025
 AssetFile: b25_social_inflation.png
 VisualDirection: Tactile print clipping of the Insurance Information Institute report "Rising Litigation Adds Pressure to Auto Liability Costs" on `#EAE4D7` paper over `#F4F1EA` background, with `#C62E24` crimson underline beneath the headline.
 
-Insurers call this social inflation—when legal trends push claim payouts far beyond normal medical or repair costs.
+Carriers—and the Insurance Information Institute, an insurer-funded industry trade group known as Triple-I—call this social inflation: legal trends pushing claim payouts well past normal medical or repair costs.
 
-[CUE stage=1 action=highlight]: Insurers call this social inflation
+[CUE stage=1 action=highlight]: insurer-funded industry trade group
 
 ## Beat: b29_excess_losses_stat | shot=stat_callout | act=act2 | pause=400ms | duration=7s
 Chapter: Chapter 3 — The Courtroom Multiplier
@@ -439,31 +428,35 @@ Even when cases settle before trial, insurers still absorb years of defense fees
 
 [CUE stage=1 action=animate]: years of defense fees and higher settlement demands.
 
-## Beat: b35_general_and_auto | shot=editorial_clipping | act=act2 | pause=300ms | duration=6s
+## Beat: b35_general_and_auto | shot=media_or_3d_hero | act=act2 | pause=300ms | duration=12s
 Chapter: Chapter 3 — The Courtroom Multiplier
-Headline: Auto and General Liability Hit Together
-Source: Insurance Information Institute
-SourceURL: https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-DatasetOrDate: 2016 through 2025
-AssetFile: b62_litigation_pressure.png
-VisualDirection: Excerpted Insurance Information Institute report page mounted on `#EAE4D7` warm paper with `#1A1918` ink margin notes highlighting third-party litigation funding and auto liability pressure.
+Headline: Rate Hikes Pushed Carriers Back Into Profit
+Source: Insurance Journal (S&P Global Market Intelligence)
+SourceURL: https://www.insurancejournal.com/magazines/mag-features/2024/08/19/788756.htm
+DatasetOrDate: S&P Global Market Intelligence 2024 U.S. P&C Report (August 2024)
+Visual: cut on S&P Global
+CustomComponent: CombinedRatioTurnaround
+SceneBrief: Print-editorial 3-column chart of U.S. personal auto combined ratios from S&P Global Market Intelligence (112.2 in 2022, 104.9 in 2023, 98.4 in 2024) crossing below the dashed 100 break-even profit line.
+VisualDirection: Animated print-editorial column chart on `#F4F1EA` warm paper showing U.S. personal auto combined ratios dropping from 112.2 in 2022 and 104.9 in 2023 to a profitable 98.4 in 2024.
 
-Triple-I's tracking covers both U.S. auto and general liability insurers, showing courtroom pressure across liability lines.
+Still, courtroom verdicts aren't the whole picture. Critics note that carriers also spent two years catching up after state rate-filing delays—and S&P Global data shows those hikes worked, pulling personal auto combined ratios from 112.2 in 2022 and 104.9 in 2023 back into profitable territory at 98.4 by 2024.
 
-[CUE stage=1 action=highlight]: showing courtroom pressure across liability lines.
+[CUE stage=1 action=highlight]: 98.4 by 2024
 
-## Beat: b36_2023_rate_hike | shot=stat_callout | act=act2 | pause=350ms | duration=6s
+## Beat: b36_2023_rate_hike | shot=media_or_3d_hero | act=act2 | pause=350ms | duration=12s
 Chapter: Chapter 3 — The Courtroom Multiplier
-Headline: Personal Auto Rates Jumped in 2023
-Source: Risk & Insurance
+Headline: Back-to-Back Double-Digit Hikes & the April 2024 Peak
+Source: Risk & Insurance; U.S. Bureau of Labor Statistics (BLS)
 SourceURL: https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-DatasetOrDate: 2023
-Data: stat:fact_3
-VisualDirection: Clean FT-style stat card on `#F4F1EA` warm paper with `#EAE4D7` panel, bold `#C62E24` crimson `Newsreader` figure `14.4%`, and `IBM Plex Mono` `#1A1918` caption for 2023 personal auto rate increases.
+DatasetOrDate: 2023–2024; BLS CUUR0000SETE April 2024
+Visual: cut on onto drivers' bills
+CustomComponent: RateHikeComparison
+SceneBrief: Single animated 3-column print-editorial bar chart comparing personal auto rate hikes in 2023 (+14.4%), 2024 (+12.8%), and the April 2024 12-month BLS CPI peak (+22.6%).
+VisualDirection: Animated print-editorial 3-column chart on `#F4F1EA` warm paper comparing 2023 (+14.4%), 2024 (+12.8%), and the April 2024 12-month peak (+22.6%) in ochre and muted terracotta.
 
-Insurers passed those mounting liability costs straight to drivers. In 2023, personal auto premiums rose 14.4 percent.
+Getting back in the black took steep, back-to-back increases straight onto drivers' bills: personal auto rates jumped 14.4 percent in 2023, climbed another 12.8 percent in 2024, and peaked at a 22.6 percent twelve-month surge in April 2024.
 
-[CUE stage=1 action=reveal]: personal auto premiums rose 14.4 percent.
+[CUE stage=1 action=reveal]: 22.6 percent twelve-month surge in April 2024
 
 ## Beat: b37_dual_squeeze | shot=editorial_clipping | act=act2 | pause=300ms | duration=7s
 Chapter: Chapter 3 — The Courtroom Multiplier
@@ -478,20 +471,7 @@ So on top of costlier high-tech repairs, carriers started pricing for unpredicta
 
 [CUE stage=1 action=highlight]: pricing for unpredictable courtroom awards too.
 
-## Beat: b38_2024_rate_hike | shot=stat_callout | act=act2 | pause=350ms | duration=6s
-Chapter: Chapter 3 — The Courtroom Multiplier
-Headline: Another Double-Digit Hike in 2024
-Source: Risk & Insurance
-SourceURL: https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-DatasetOrDate: 2024
-Data: stat:fact_4
-VisualDirection: Print-editorial stat card on `#F4F1EA` paper with `#CFC8B8` border rule, `#C62E24` crimson `Newsreader` readout `12.8%`, and `IBM Plex Mono` `#6B665E` 2024 personal auto attribution.
-
-That catch-up didn't stop there. In 2024, personal auto premiums climbed another 12.8 percent.
-
-[CUE stage=1 action=reveal]: climbed another 12.8 percent.
-
-## Beat: b39_two_forces_locked | shot=media_or_3d_hero | act=act2 | pause=300ms | duration=6s
+## Beat: b39_two_forces_locked | shot=media_or_3d_hero | act=act2 | pause=350ms | duration=10s
 Chapter: Chapter 3 — The Courtroom Multiplier
 Headline: Physical Complexity Meets Legal Inflation
 Source: CCC Intelligent Solutions
@@ -501,60 +481,9 @@ AssetFile: b39_two_forces_locked.jpg
 Recap: b09_repair_cpi_stat, b29_excess_losses_stat
 VisualDirection: Archival `#1A1918` ink cutaway editorial illustration on `#F4F1EA` warm paper pairing aluminum body panels and bonding seams with a courtroom gavel, accented in `#B87314` ochre and `#C62E24` crimson.
 
-Body-shop complexity and courtroom severity hit the exact same policy, raising the cost of every crash.
+Body-shop complexity and courtroom severity hit the exact same policy—and because lawsuits take years to close, carriers keep baking that legal uncertainty into renewal quotes long after parts shortages clear up.
 
-[CUE stage=1 action=reveal]: raising the cost of every crash.
-
-## Beat: b40_april_2024_peak | shot=stat_callout | act=act2 | pause=400ms | duration=7s
-Chapter: Chapter 3 — The Courtroom Multiplier
-Headline: Annualized Spikes Hit 22.6% in April 2024
-Source: U.S. Bureau of Labor Statistics (BLS)
-SourceURL: https://data.bls.gov/timeseries/CUUR0000SETE
-DatasetOrDate: CPI-U motor vehicle insurance, 12-month change, April 2024 (not seasonally adjusted)
-Voice: key
-Data: stat:fact_2
-VisualDirection: Tactile print stat card on `#F4F1EA` warm paper with `#EAE4D7` ledger box, sharp `#C62E24` crimson `Newsreader` figure `22.6%`, and `IBM Plex Mono` `#1A1918` BLS April 2024 twelve-month peak note.
-
-By April 2024, the surge peaked, with motor vehicle insurance prices up 22.6 percent over twelve months.
-
-[CUE stage=1 action=reveal]: up 22.6 percent over twelve months.
-
-## Beat: b41_regulatory_lag | shot=editorial_clipping | act=act2 | pause=300ms | duration=6s
-Chapter: Chapter 3 — The Courtroom Multiplier
-Headline: Why Legal Costs Linger in Rates
-Source: Insurance Information Institute
-SourceURL: https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-DatasetOrDate: 2016 through 2025
-VisualDirection: Archival `#EAE4D7` excerpt of Triple-I's auto liability commentary on `#F4F1EA` paper, with `#1A1918` `DM Sans` margin callouts and a `#B87314` ochre bracket marking multi-year claim settlement timelines.
-
-Because lawsuits take years to close, insurers have to bake legal uncertainty into every renewal quote.
-
-[CUE stage=1 action=highlight]: bake legal uncertainty into every renewal quote.
-
-## Beat: b42_cumulative_climb | shot=stat_callout | act=act2 | pause=350ms | duration=7s
-Chapter: Chapter 3 — The Courtroom Multiplier
-Headline: A 55% Average Climb Since 2020
-Source: Risk & Insurance
-SourceURL: https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-DatasetOrDate: February 2020 to late 2025/2026
-Data: stat:fact_1
-VisualDirection: Warm paper `#F4F1EA` print stat card framed by `#CFC8B8` rules, displaying `55%` in `#C62E24` crimson `Newsreader` serif with `IBM Plex Mono` `#6B665E` Risk & Insurance window from February 2020.
-
-Using a different yardstick, Risk and Insurance puts the average rate climb since February 2020 at 55 percent.
-
-[CUE stage=1 action=reveal]: at 55 percent.
-
-## Beat: b43_no_quick_fix | shot=editorial_clipping | act=act2 | pause=300ms | duration=6s
-Chapter: Chapter 3 — The Courtroom Multiplier
-Headline: Social Inflation Keeps Its Grip
-Source: Insurance Information Institute
-SourceURL: https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-DatasetOrDate: 2016 through 2025
-VisualDirection: Primary-source Insurance Information Institute report clipping on `#EAE4D7` textured stock over `#F4F1EA` paper, with `#1A1918` ink annotations contrasting temporary parts bottlenecks against persistent litigation costs.
-
-Unlike a temporary parts shortage, courtroom habits don't reset just because supply chains clear up.
-
-[CUE stage=1 action=highlight]: courtroom habits don't reset
+[CUE stage=1 action=reveal]: baking that legal uncertainty into renewal quotes
 
 ## Beat: b44_personal_spillover | shot=media_or_3d_hero | act=act2 | pause=350ms | duration=7s
 Chapter: Chapter 3 — The Courtroom Multiplier
@@ -658,18 +587,20 @@ By 2025, the average loss per commercial auto claim escalated to $31,537.
 
 [CUE stage=1 action=reveal]: average loss per commercial auto claim escalated to $31,537.
 
-## Beat: b54_commercial_stackup | shot=editorial_clipping | act=act3 | pause=350ms | duration=6s
+## Beat: b54_commercial_stackup | shot=media_or_3d_hero | act=act3 | pause=350ms | duration=12s
 Chapter: Chapter 4 — The Commercial Capital Squeeze
-Headline: AM Best Commercial Auto Review
-Source: Risk & Insurance
-SourceURL: https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-DatasetOrDate: 2025-2026
-AssetFile: b54_commercial_stackup.png
-VisualDirection: Primary-source AM Best Commercial Auto Segment Financial Table on `#EAE4D7` paper over `#F4F1EA` background showing the verified `$31,537` average commercial auto claim alongside `#1A1918` `IBM Plex Mono` underwriting metrics.
+Headline: Physical Damage Made Money—Liability Bled Billions
+Source: Insurance Journal (AM Best)
+SourceURL: https://www.insurancejournal.com/news/national/2025/09/22/840105.htm
+DatasetOrDate: AM Best Commercial Auto Report (September 2025)
+Visual: cut on in 2024
+CustomComponent: CommercialLiabilitySplit
+SceneBrief: Print-editorial forensic split from AM Best showing 2024 commercial physical damage profit (+$1.5B, 88.6 combined ratio) versus commercial liability loss (-$6.4B, 113.0 combined ratio) and major carrier ratios (Sentry 130.0, Chubb 126.2, State Farm 123.6).
+VisualDirection: Animated print-editorial two-column ledger comparing 2024 commercial auto physical damage profit against commercial liability losses and top carrier combined ratios.
 
-AM Best's review shows why modest rate tweaks couldn't outrun claims climbing that fast.
+Look inside AM Best's ledger and the culprit jumps out: in 2024, commercial physical damage actually turned a $1.5 billion profit at an 88.6 combined ratio—while commercial liability bled $6.4 billion at a 113 combined ratio, pushing major writers like Sentry, Chubb, and State Farm past 120.
 
-[CUE stage=1 action=highlight]: modest rate tweaks couldn't outrun claims climbing that fast.
+[CUE stage=1 action=highlight]: State Farm past 120
 
 ## Beat: b55_contagion_to_personal | shot=media_or_3d_hero | act=act3 | pause=400ms | duration=7s
 Chapter: Chapter 4 — The Commercial Capital Squeeze

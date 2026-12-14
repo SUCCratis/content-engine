@@ -1,14 +1,14 @@
 {
   "run_id": "auto-insurance-m3a",
   "fps": 30,
-  "total_frames": 14919,
+  "total_frames": 15682,
   "beats": [
     {
       "beat_id": "b01_renewal_shock",
       "visual_component": "MediaOr3DHero",
       "start_frame": 0,
-      "duration_frames": 250,
-      "pause_after_ms": 580,
+      "duration_frames": 242,
+      "pause_after_ms": 290,
       "cues": [
         {
           "id": "b01_renewal_shock_c1",
@@ -27,9 +27,9 @@
     {
       "beat_id": "b02_inflation_gap",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 250,
-      "duration_frames": 363,
-      "pause_after_ms": 270,
+      "start_frame": 242,
+      "duration_frames": 362,
+      "pause_after_ms": 190,
       "cues": [
         {
           "id": "b02_inflation_gap_c1",
@@ -40,17 +40,17 @@
           "lead_ms": -150,
           "action": "focus",
           "sfx_cue": null,
-          "resolved_frame": 293,
-          "resolved_sec": 9.77
+          "resolved_frame": 284,
+          "resolved_sec": 9.47
         }
       ]
     },
     {
       "beat_id": "b03_repair_pressure",
-      "visual_component": "EditorialClipping",
-      "start_frame": 613,
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 604,
       "duration_frames": 132,
-      "pause_after_ms": 310,
+      "pause_after_ms": 220,
       "cues": [
         {
           "id": "b03_repair_pressure_c1",
@@ -61,17 +61,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 681,
-          "resolved_sec": 22.7
+          "resolved_frame": 672,
+          "resolved_sec": 22.4
         }
       ]
     },
     {
       "beat_id": "b04_courtroom_pressure",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 745,
-      "duration_frames": 273,
-      "pause_after_ms": 200,
+      "start_frame": 736,
+      "duration_frames": 274,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b04_courtroom_pressure_c1",
@@ -82,17 +82,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 880,
-          "resolved_sec": 29.33
+          "resolved_frame": 871,
+          "resolved_sec": 29.03
         }
       ]
     },
     {
       "beat_id": "b05_commercial_pressure",
-      "visual_component": "EditorialClipping",
-      "start_frame": 1018,
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 1010,
       "duration_frames": 192,
-      "pause_after_ms": 350,
+      "pause_after_ms": 260,
       "cues": [
         {
           "id": "b05_commercial_pressure_c1",
@@ -103,17 +103,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 1047,
-          "resolved_sec": 34.9
+          "resolved_frame": 1038,
+          "resolved_sec": 34.6
         }
       ]
     },
     {
       "beat_id": "b06_used_cars_contrast",
       "visual_component": "StatCallout",
-      "start_frame": 1210,
-      "duration_frames": 373,
-      "pause_after_ms": 630,
+      "start_frame": 1202,
+      "duration_frames": 370,
+      "pause_after_ms": 330,
       "cues": [
         {
           "id": "b06_used_cars_contrast_c1",
@@ -124,17 +124,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 1367,
-          "resolved_sec": 45.57
+          "resolved_frame": 1355,
+          "resolved_sec": 45.17
         }
       ]
     },
     {
       "beat_id": "b07_bridge_bodyshop",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 1583,
-      "duration_frames": 270,
-      "pause_after_ms": 800,
+      "start_frame": 1572,
+      "duration_frames": 165,
+      "pause_after_ms": 480,
       "cues": [
         {
           "id": "b07_bridge_bodyshop_c1",
@@ -145,17 +145,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 1668,
-          "resolved_sec": 55.6
+          "resolved_frame": 1656,
+          "resolved_sec": 55.2
         }
       ]
     },
     {
       "beat_id": "b08_body_shop_opener",
-      "visual_component": "EditorialClipping",
-      "start_frame": 1853,
-      "duration_frames": 223,
-      "pause_after_ms": 340,
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 1737,
+      "duration_frames": 228,
+      "pause_after_ms": 240,
       "cues": [
         {
           "id": "b08_body_shop_opener_c1",
@@ -166,17 +166,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "impact",
-          "resolved_frame": 1949,
-          "resolved_sec": 64.97
+          "resolved_frame": 1838,
+          "resolved_sec": 61.27
         }
       ]
     },
     {
       "beat_id": "b09_repair_cpi_stat",
       "visual_component": "StatCallout",
-      "start_frame": 2076,
-      "duration_frames": 236,
-      "pause_after_ms": 600,
+      "start_frame": 1965,
+      "duration_frames": 235,
+      "pause_after_ms": 310,
       "cues": [
         {
           "id": "b09_repair_cpi_stat_c1",
@@ -187,17 +187,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 2219,
-          "resolved_sec": 73.97
+          "resolved_frame": 2108,
+          "resolved_sec": 70.27
         }
       ]
     },
     {
       "beat_id": "b10_repair_cpi_line",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 2312,
-      "duration_frames": 136,
-      "pause_after_ms": 280,
+      "start_frame": 2200,
+      "duration_frames": 396,
+      "pause_after_ms": 200,
       "cues": [
         {
           "id": "b10_repair_cpi_line_c1",
@@ -208,17 +208,17 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": null,
-          "resolved_frame": 2362,
-          "resolved_sec": 78.73
+          "resolved_frame": 2250,
+          "resolved_sec": 75.0
         }
       ]
     },
     {
       "beat_id": "b11_total_loss_report",
       "visual_component": "EditorialClipping",
-      "start_frame": 2448,
-      "duration_frames": 260,
-      "pause_after_ms": 270,
+      "start_frame": 2337,
+      "duration_frames": 259,
+      "pause_after_ms": 190,
       "cues": [
         {
           "id": "b11_total_loss_report_c1",
@@ -229,17 +229,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 2555,
-          "resolved_sec": 85.17
+          "resolved_frame": 2444,
+          "resolved_sec": 81.47
         }
       ]
     },
     {
       "beat_id": "b12_total_loss_stat",
       "visual_component": "StatCallout",
-      "start_frame": 2708,
-      "duration_frames": 491,
-      "pause_after_ms": 580,
+      "start_frame": 2596,
+      "duration_frames": 214,
+      "pause_after_ms": 290,
       "cues": [
         {
           "id": "b12_total_loss_stat_c1",
@@ -250,17 +250,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 2839,
-          "resolved_sec": 94.63
+          "resolved_frame": 2725,
+          "resolved_sec": 90.83
         }
       ]
     },
     {
       "beat_id": "b13_one_in_four",
       "visual_component": "EditorialClipping",
-      "start_frame": 2932,
-      "duration_frames": 267,
-      "pause_after_ms": 270,
+      "start_frame": 2810,
+      "duration_frames": 246,
+      "pause_after_ms": 190,
       "cues": [
         {
           "id": "b13_one_in_four_c1",
@@ -271,17 +271,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 3118,
-          "resolved_sec": 103.93
+          "resolved_frame": 2991,
+          "resolved_sec": 99.7
         }
       ]
     },
     {
       "beat_id": "b14_old_steel_bumpers",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 3199,
-      "duration_frames": 204,
-      "pause_after_ms": 340,
+      "start_frame": 3056,
+      "duration_frames": 332,
+      "pause_after_ms": 250,
       "cues": [
         {
           "id": "b14_old_steel_bumpers_c1",
@@ -292,59 +292,38 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 3303,
-          "resolved_sec": 110.1
+          "resolved_frame": 3174,
+          "resolved_sec": 105.8
         }
       ]
     },
     {
       "beat_id": "b15_aluminum_bonding",
-      "visual_component": "EditorialClipping",
-      "start_frame": 3403,
-      "duration_frames": 231,
-      "pause_after_ms": 320,
+      "visual_component": "CustomScene",
+      "start_frame": 3388,
+      "duration_frames": 677,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b15_aluminum_bonding_c1",
           "stage": 1,
-          "trigger_phrase": "make repairs far more technical",
-          "matched_word": "make",
+          "trigger_phrase": "$684",
+          "matched_word": "$684",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 3562,
-          "resolved_sec": 118.73
-        }
-      ]
-    },
-    {
-      "beat_id": "b16_aluminum_cutaway",
-      "visual_component": "MediaOr3DHero",
-      "start_frame": 3634,
-      "duration_frames": 191,
-      "pause_after_ms": 200,
-      "cues": [
-        {
-          "id": "b16_aluminum_cutaway_c1",
-          "stage": 1,
-          "trigger_phrase": "replacing a sensor and recalibrating it",
-          "matched_word": "replacing",
-          "match_status": "matched",
-          "lead_ms": -150,
-          "action": "reveal",
-          "sfx_cue": null,
-          "resolved_frame": 3672,
-          "resolved_sec": 122.4
+          "resolved_frame": 3884,
+          "resolved_sec": 129.47
         }
       ]
     },
     {
       "beat_id": "b17_comparison_bars",
       "visual_component": "RankedBarBreakdown",
-      "start_frame": 3825,
-      "duration_frames": 177,
-      "pause_after_ms": 300,
+      "start_frame": 4065,
+      "duration_frames": 205,
+      "pause_after_ms": 210,
       "cues": [
         {
           "id": "b17_comparison_bars_c1",
@@ -355,17 +334,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 3886,
-          "resolved_sec": 129.53
+          "resolved_frame": 4141,
+          "resolved_sec": 138.03
         }
       ]
     },
     {
       "beat_id": "b18_sticky_shop_floor",
       "visual_component": "EditorialClipping",
-      "start_frame": 4002,
-      "duration_frames": 196,
-      "pause_after_ms": 300,
+      "start_frame": 4270,
+      "duration_frames": 186,
+      "pause_after_ms": 210,
       "cues": [
         {
           "id": "b18_sticky_shop_floor_c1",
@@ -376,17 +355,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 4158,
-          "resolved_sec": 138.6
+          "resolved_frame": 4426,
+          "resolved_sec": 147.53
         }
       ]
     },
     {
       "beat_id": "b19_used_cars_2022_peak",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 4198,
-      "duration_frames": 270,
-      "pause_after_ms": 370,
+      "start_frame": 4456,
+      "duration_frames": 266,
+      "pause_after_ms": 270,
       "cues": [
         {
           "id": "b19_used_cars_2022_peak_c1",
@@ -397,38 +376,38 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": null,
-          "resolved_frame": 4207,
-          "resolved_sec": 140.23
+          "resolved_frame": 4483,
+          "resolved_sec": 149.43
         }
       ]
     },
     {
       "beat_id": "b20_total_loss_threshold",
-      "visual_component": "EditorialClipping",
-      "start_frame": 4468,
-      "duration_frames": 225,
-      "pause_after_ms": 200,
+      "visual_component": "CustomScene",
+      "start_frame": 4722,
+      "duration_frames": 238,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b20_total_loss_threshold_c1",
           "stage": 1,
-          "trigger_phrase": "fixed threshold of its actual cash value",
-          "matched_word": "fixed",
+          "trigger_phrase": "threshold of its actual cash value",
+          "matched_word": "threshold",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 4591,
-          "resolved_sec": 153.03
+          "resolved_frame": 4855,
+          "resolved_sec": 161.83
         }
       ]
     },
     {
       "beat_id": "b21_used_cars_decline",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 4693,
-      "duration_frames": 221,
-      "pause_after_ms": 280,
+      "start_frame": 4960,
+      "duration_frames": 216,
+      "pause_after_ms": 200,
       "cues": [
         {
           "id": "b21_used_cars_decline_c1",
@@ -439,17 +418,17 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": null,
-          "resolved_frame": 4778,
-          "resolved_sec": 159.27
+          "resolved_frame": 5038,
+          "resolved_sec": 167.93
         }
       ]
     },
     {
       "beat_id": "b22_total_loss_scissors",
       "visual_component": "CustomScene",
-      "start_frame": 4914,
-      "duration_frames": 277,
-      "pause_after_ms": 610,
+      "start_frame": 5176,
+      "duration_frames": 258,
+      "pause_after_ms": 310,
       "cues": [
         {
           "id": "b22_total_loss_scissors_c1",
@@ -460,17 +439,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 5108,
-          "resolved_sec": 170.27
+          "resolved_frame": 5360,
+          "resolved_sec": 178.67
         }
       ]
     },
     {
       "beat_id": "b23_repair_climb_2022",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 5191,
-      "duration_frames": 457,
-      "pause_after_ms": 360,
+      "start_frame": 5434,
+      "duration_frames": 458,
+      "pause_after_ms": 270,
       "cues": [
         {
           "id": "b23_repair_climb_2022_c1",
@@ -481,17 +460,17 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": null,
-          "resolved_frame": 5275,
-          "resolved_sec": 175.83
+          "resolved_frame": 5518,
+          "resolved_sec": 183.93
         }
       ]
     },
     {
       "beat_id": "b24_loss_severity",
       "visual_component": "EditorialClipping",
-      "start_frame": 5409,
-      "duration_frames": 239,
-      "pause_after_ms": 200,
+      "start_frame": 5652,
+      "duration_frames": 240,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b24_loss_severity_c1",
@@ -502,17 +481,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 5569,
-          "resolved_sec": 185.63
+          "resolved_frame": 5812,
+          "resolved_sec": 193.73
         }
       ]
     },
     {
       "beat_id": "b25_insurance_tracks_repairs",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 5648,
-      "duration_frames": 232,
-      "pause_after_ms": 270,
+      "start_frame": 5892,
+      "duration_frames": 231,
+      "pause_after_ms": 190,
       "cues": [
         {
           "id": "b25_insurance_tracks_repairs_c1",
@@ -523,17 +502,17 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": null,
-          "resolved_frame": 5784,
-          "resolved_sec": 192.8
+          "resolved_frame": 6027,
+          "resolved_sec": 200.9
         }
       ]
     },
     {
       "beat_id": "b26_bridge_courtroom",
-      "visual_component": "EditorialClipping",
-      "start_frame": 5880,
-      "duration_frames": 247,
-      "pause_after_ms": 800,
+      "visual_component": "MediaOr3DHero",
+      "start_frame": 6123,
+      "duration_frames": 242,
+      "pause_after_ms": 480,
       "cues": [
         {
           "id": "b26_bridge_courtroom_c1",
@@ -544,17 +523,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 6046,
-          "resolved_sec": 201.53
+          "resolved_frame": 6289,
+          "resolved_sec": 209.63
         }
       ]
     },
     {
       "beat_id": "b27_courtroom_shift",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 6127,
-      "duration_frames": 155,
-      "pause_after_ms": 310,
+      "start_frame": 6365,
+      "duration_frames": 161,
+      "pause_after_ms": 220,
       "cues": [
         {
           "id": "b27_courtroom_shift_c1",
@@ -565,38 +544,38 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "impact",
-          "resolved_frame": 6222,
-          "resolved_sec": 207.4
+          "resolved_frame": 6463,
+          "resolved_sec": 215.43
         }
       ]
     },
     {
       "beat_id": "b28_social_inflation",
       "visual_component": "EditorialClipping",
-      "start_frame": 6282,
-      "duration_frames": 296,
-      "pause_after_ms": 350,
+      "start_frame": 6526,
+      "duration_frames": 487,
+      "pause_after_ms": 250,
       "cues": [
         {
           "id": "b28_social_inflation_c1",
           "stage": 1,
-          "trigger_phrase": "Insurers call this social inflation",
-          "matched_word": "Insurers",
+          "trigger_phrase": "insurer-funded industry trade group",
+          "matched_word": "insurer-funded",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 6318,
-          "resolved_sec": 210.6
+          "resolved_frame": 6656,
+          "resolved_sec": 221.87
         }
       ]
     },
     {
       "beat_id": "b29_excess_losses_stat",
       "visual_component": "StatCallout",
-      "start_frame": 6578,
-      "duration_frames": 462,
-      "pause_after_ms": 660,
+      "start_frame": 7013,
+      "duration_frames": 452,
+      "pause_after_ms": 350,
       "cues": [
         {
           "id": "b29_excess_losses_stat_c1",
@@ -607,17 +586,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 6814,
-          "resolved_sec": 227.13
+          "resolved_frame": 7249,
+          "resolved_sec": 241.63
         }
       ]
     },
     {
       "beat_id": "b30_excess_defined",
       "visual_component": "EditorialClipping",
-      "start_frame": 7040,
+      "start_frame": 7465,
       "duration_frames": 199,
-      "pause_after_ms": 350,
+      "pause_after_ms": 260,
       "cues": [
         {
           "id": "b30_excess_defined_c1",
@@ -628,17 +607,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 7181,
-          "resolved_sec": 239.37
+          "resolved_frame": 7606,
+          "resolved_sec": 253.53
         }
       ]
     },
     {
       "beat_id": "b31_cpi_baseline_chart",
       "visual_component": "MultiSeriesChart",
-      "start_frame": 7239,
-      "duration_frames": 235,
-      "pause_after_ms": 280,
+      "start_frame": 7664,
+      "duration_frames": 236,
+      "pause_after_ms": 200,
       "cues": [
         {
           "id": "b31_cpi_baseline_chart_c1",
@@ -649,17 +628,17 @@
           "lead_ms": -150,
           "action": "draw",
           "sfx_cue": null,
-          "resolved_frame": 7415,
-          "resolved_sec": 247.17
+          "resolved_frame": 7840,
+          "resolved_sec": 261.33
         }
       ]
     },
     {
       "beat_id": "b32_litigation_funding",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 7474,
-      "duration_frames": 287,
-      "pause_after_ms": 200,
+      "start_frame": 7900,
+      "duration_frames": 286,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b32_litigation_funding_c1",
@@ -670,17 +649,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 7611,
-          "resolved_sec": 253.7
+          "resolved_frame": 8036,
+          "resolved_sec": 267.87
         }
       ]
     },
     {
       "beat_id": "b33_liability_swell",
       "visual_component": "EditorialClipping",
-      "start_frame": 7761,
+      "start_frame": 8186,
       "duration_frames": 155,
-      "pause_after_ms": 300,
+      "pause_after_ms": 210,
       "cues": [
         {
           "id": "b33_liability_swell_c1",
@@ -691,17 +670,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 7871,
-          "resolved_sec": 262.37
+          "resolved_frame": 8296,
+          "resolved_sec": 276.53
         }
       ]
     },
     {
       "beat_id": "b34_courtroom_multiplier_scene",
       "visual_component": "CustomScene",
-      "start_frame": 7916,
-      "duration_frames": 209,
-      "pause_after_ms": 290,
+      "start_frame": 8341,
+      "duration_frames": 516,
+      "pause_after_ms": 210,
       "cues": [
         {
           "id": "b34_courtroom_multiplier_scene_c1",
@@ -712,59 +691,59 @@
           "lead_ms": -150,
           "action": "animate",
           "sfx_cue": null,
-          "resolved_frame": 8053,
-          "resolved_sec": 268.43
+          "resolved_frame": 8479,
+          "resolved_sec": 282.63
         }
       ]
     },
     {
       "beat_id": "b35_general_and_auto",
-      "visual_component": "EditorialClipping",
-      "start_frame": 8125,
-      "duration_frames": 303,
-      "pause_after_ms": 340,
+      "visual_component": "CustomScene",
+      "start_frame": 8857,
+      "duration_frames": 624,
+      "pause_after_ms": 250,
       "cues": [
         {
           "id": "b35_general_and_auto_c1",
           "stage": 1,
-          "trigger_phrase": "showing courtroom pressure across liability lines.",
-          "matched_word": "showing",
+          "trigger_phrase": "98.4 by 2024",
+          "matched_word": "98.4",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 8300,
-          "resolved_sec": 276.67
+          "resolved_frame": 9272,
+          "resolved_sec": 309.07
         }
       ]
     },
     {
       "beat_id": "b36_2023_rate_hike",
-      "visual_component": "StatCallout",
-      "start_frame": 8428,
-      "duration_frames": 298,
-      "pause_after_ms": 620,
+      "visual_component": "CustomScene",
+      "start_frame": 9481,
+      "duration_frames": 464,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b36_2023_rate_hike_c1",
           "stage": 1,
-          "trigger_phrase": "personal auto premiums rose 14.4 percent.",
-          "matched_word": "personal",
+          "trigger_phrase": "22.6 percent twelve-month surge in April 2024",
+          "matched_word": "22.6",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 8585,
-          "resolved_sec": 286.17
+          "resolved_frame": 9793,
+          "resolved_sec": 326.43
         }
       ]
     },
     {
       "beat_id": "b37_dual_squeeze",
       "visual_component": "EditorialClipping",
-      "start_frame": 8726,
+      "start_frame": 9945,
       "duration_frames": 233,
-      "pause_after_ms": 200,
+      "pause_after_ms": 270,
       "cues": [
         {
           "id": "b37_dual_squeeze_c1",
@@ -775,143 +754,38 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 8834,
-          "resolved_sec": 294.47
-        }
-      ]
-    },
-    {
-      "beat_id": "b38_2024_rate_hike",
-      "visual_component": "StatCallout",
-      "start_frame": 8959,
-      "duration_frames": 221,
-      "pause_after_ms": 620,
-      "cues": [
-        {
-          "id": "b38_2024_rate_hike_c1",
-          "stage": 1,
-          "trigger_phrase": "climbed another 12.8 percent.",
-          "matched_word": "climbed",
-          "match_status": "matched",
-          "lead_ms": -150,
-          "action": "reveal",
-          "sfx_cue": null,
-          "resolved_frame": 9076,
-          "resolved_sec": 302.53
+          "resolved_frame": 10060,
+          "resolved_sec": 335.33
         }
       ]
     },
     {
       "beat_id": "b39_two_forces_locked",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 9180,
-      "duration_frames": 214,
-      "pause_after_ms": 350,
+      "start_frame": 10178,
+      "duration_frames": 422,
+      "pause_after_ms": 250,
       "cues": [
         {
           "id": "b39_two_forces_locked_c1",
           "stage": 1,
-          "trigger_phrase": "raising the cost of every crash.",
-          "matched_word": "raising",
+          "trigger_phrase": "baking that legal uncertainty into renewal quotes",
+          "matched_word": "baking",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 9298,
-          "resolved_sec": 309.93
-        }
-      ]
-    },
-    {
-      "beat_id": "b40_april_2024_peak",
-      "visual_component": "StatCallout",
-      "start_frame": 9394,
-      "duration_frames": 262,
-      "pause_after_ms": 640,
-      "cues": [
-        {
-          "id": "b40_april_2024_peak_c1",
-          "stage": 1,
-          "trigger_phrase": "up 22.6 percent over twelve months.",
-          "matched_word": "up",
-          "match_status": "matched",
-          "lead_ms": -150,
-          "action": "reveal",
-          "sfx_cue": null,
-          "resolved_frame": 9522,
-          "resolved_sec": 317.4
-        }
-      ]
-    },
-    {
-      "beat_id": "b41_regulatory_lag",
-      "visual_component": "EditorialClipping",
-      "start_frame": 9656,
-      "duration_frames": 205,
-      "pause_after_ms": 340,
-      "cues": [
-        {
-          "id": "b41_regulatory_lag_c1",
-          "stage": 1,
-          "trigger_phrase": "bake legal uncertainty into every renewal quote.",
-          "matched_word": "bake",
-          "match_status": "matched",
-          "lead_ms": -150,
-          "action": "highlight",
-          "sfx_cue": null,
-          "resolved_frame": 9751,
-          "resolved_sec": 325.03
-        }
-      ]
-    },
-    {
-      "beat_id": "b42_cumulative_climb",
-      "visual_component": "StatCallout",
-      "start_frame": 9861,
-      "duration_frames": 263,
-      "pause_after_ms": 660,
-      "cues": [
-        {
-          "id": "b42_cumulative_climb_c1",
-          "stage": 1,
-          "trigger_phrase": "at 55 percent.",
-          "matched_word": "at",
-          "match_status": "matched",
-          "lead_ms": -150,
-          "action": "reveal",
-          "sfx_cue": null,
-          "resolved_frame": 10019,
-          "resolved_sec": 333.97
-        }
-      ]
-    },
-    {
-      "beat_id": "b43_no_quick_fix",
-      "visual_component": "EditorialClipping",
-      "start_frame": 10124,
-      "duration_frames": 197,
-      "pause_after_ms": 370,
-      "cues": [
-        {
-          "id": "b43_no_quick_fix_c1",
-          "stage": 1,
-          "trigger_phrase": "courtroom habits don't reset",
-          "matched_word": "courtroom",
-          "match_status": "matched",
-          "lead_ms": -150,
-          "action": "highlight",
-          "sfx_cue": null,
-          "resolved_frame": 10168,
-          "resolved_sec": 338.93
+          "resolved_frame": 10406,
+          "resolved_sec": 346.87
         }
       ]
     },
     {
       "beat_id": "b44_personal_spillover",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 10321,
-      "duration_frames": 392,
-      "pause_after_ms": 370,
+      "start_frame": 10600,
+      "duration_frames": 387,
+      "pause_after_ms": 270,
       "cues": [
         {
           "id": "b44_personal_spillover_c1",
@@ -922,17 +796,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 10417,
-          "resolved_sec": 347.23
+          "resolved_frame": 10702,
+          "resolved_sec": 356.73
         }
       ]
     },
     {
       "beat_id": "b45_bridge_commercial",
       "visual_component": "EditorialClipping",
-      "start_frame": 10527,
-      "duration_frames": 186,
-      "pause_after_ms": 800,
+      "start_frame": 10820,
+      "duration_frames": 167,
+      "pause_after_ms": 480,
       "cues": [
         {
           "id": "b45_bridge_commercial_c1",
@@ -943,17 +817,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 10636,
-          "resolved_sec": 354.53
+          "resolved_frame": 10916,
+          "resolved_sec": 363.87
         }
       ]
     },
     {
       "beat_id": "b46_commercial_bleed",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 10713,
-      "duration_frames": 157,
-      "pause_after_ms": 330,
+      "start_frame": 10987,
+      "duration_frames": 153,
+      "pause_after_ms": 240,
       "cues": [
         {
           "id": "b46_commercial_bleed_c1",
@@ -964,17 +838,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": "impact",
-          "resolved_frame": 10825,
-          "resolved_sec": 360.83
+          "resolved_frame": 11096,
+          "resolved_sec": 369.87
         }
       ]
     },
     {
       "beat_id": "b48_underwriting_loss",
       "visual_component": "StatCallout",
-      "start_frame": 10870,
-      "duration_frames": 368,
-      "pause_after_ms": 650,
+      "start_frame": 11140,
+      "duration_frames": 356,
+      "pause_after_ms": 340,
       "cues": [
         {
           "id": "b48_underwriting_loss_c1",
@@ -985,17 +859,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 11010,
-          "resolved_sec": 367.0
+          "resolved_frame": 11278,
+          "resolved_sec": 375.93
         }
       ]
     },
     {
       "beat_id": "b49_years_of_red_ink",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 11238,
-      "duration_frames": 210,
-      "pause_after_ms": 200,
+      "start_frame": 11496,
+      "duration_frames": 213,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b49_years_of_red_ink_c1",
@@ -1006,17 +880,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 11253,
-          "resolved_sec": 375.1
+          "resolved_frame": 11514,
+          "resolved_sec": 383.8
         }
       ]
     },
     {
       "beat_id": "b50_multi_year_deficit",
       "visual_component": "EditorialClipping",
-      "start_frame": 11448,
-      "duration_frames": 308,
-      "pause_after_ms": 340,
+      "start_frame": 11709,
+      "duration_frames": 303,
+      "pause_after_ms": 250,
       "cues": [
         {
           "id": "b50_multi_year_deficit_c1",
@@ -1027,17 +901,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 11535,
-          "resolved_sec": 384.5
+          "resolved_frame": 11792,
+          "resolved_sec": 393.07
         }
       ]
     },
     {
       "beat_id": "b51_heavy_highway_mass",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 11756,
-      "duration_frames": 195,
-      "pause_after_ms": 330,
+      "start_frame": 12012,
+      "duration_frames": 190,
+      "pause_after_ms": 240,
       "cues": [
         {
           "id": "b51_heavy_highway_mass_c1",
@@ -1048,17 +922,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 11835,
-          "resolved_sec": 394.5
+          "resolved_frame": 12089,
+          "resolved_sec": 402.97
         }
       ]
     },
     {
       "beat_id": "b53_average_claim_cost",
       "visual_component": "StatCallout",
-      "start_frame": 11951,
-      "duration_frames": 264,
-      "pause_after_ms": 590,
+      "start_frame": 12202,
+      "duration_frames": 350,
+      "pause_after_ms": 300,
       "cues": [
         {
           "id": "b53_average_claim_cost_c1",
@@ -1069,38 +943,38 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 11992,
-          "resolved_sec": 399.73
+          "resolved_frame": 12241,
+          "resolved_sec": 408.03
         }
       ]
     },
     {
       "beat_id": "b54_commercial_stackup",
-      "visual_component": "EditorialClipping",
-      "start_frame": 12215,
-      "duration_frames": 187,
-      "pause_after_ms": 200,
+      "visual_component": "CustomScene",
+      "start_frame": 12552,
+      "duration_frames": 660,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b54_commercial_stackup_c1",
           "stage": 1,
-          "trigger_phrase": "modest rate tweaks couldn't outrun claims climbing that fast.",
-          "matched_word": "modest",
+          "trigger_phrase": "State Farm past 120",
+          "matched_word": "State",
           "match_status": "matched",
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 12242,
-          "resolved_sec": 408.07
+          "resolved_frame": 13102,
+          "resolved_sec": 436.73
         }
       ]
     },
     {
       "beat_id": "b55_contagion_to_personal",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 12402,
-      "duration_frames": 191,
-      "pause_after_ms": 200,
+      "start_frame": 13212,
+      "duration_frames": 189,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b55_contagion_to_personal_c1",
@@ -1111,17 +985,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 12460,
-          "resolved_sec": 415.33
+          "resolved_frame": 13270,
+          "resolved_sec": 442.33
         }
       ]
     },
     {
       "beat_id": "b56_capital_pool",
       "visual_component": "EditorialClipping",
-      "start_frame": 12593,
-      "duration_frames": 153,
-      "pause_after_ms": 330,
+      "start_frame": 13401,
+      "duration_frames": 144,
+      "pause_after_ms": 240,
       "cues": [
         {
           "id": "b56_capital_pool_c1",
@@ -1132,17 +1006,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 12610,
-          "resolved_sec": 420.33
+          "resolved_frame": 13422,
+          "resolved_sec": 447.4
         }
       ]
     },
     {
       "beat_id": "b57_shared_cushion_squeeze",
       "visual_component": "CustomScene",
-      "start_frame": 12746,
-      "duration_frames": 241,
-      "pause_after_ms": 350,
+      "start_frame": 13545,
+      "duration_frames": 237,
+      "pause_after_ms": 260,
       "cues": [
         {
           "id": "b57_shared_cushion_squeeze_c1",
@@ -1153,17 +1027,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 12884,
-          "resolved_sec": 429.47
+          "resolved_frame": 13678,
+          "resolved_sec": 455.93
         }
       ]
     },
     {
       "beat_id": "b61_rebuilding_balance_sheet",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 12987,
-      "duration_frames": 183,
-      "pause_after_ms": 600,
+      "start_frame": 13782,
+      "duration_frames": 172,
+      "pause_after_ms": 300,
       "cues": [
         {
           "id": "b61_rebuilding_balance_sheet_c1",
@@ -1174,17 +1048,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 13053,
-          "resolved_sec": 435.1
+          "resolved_frame": 13847,
+          "resolved_sec": 461.57
         }
       ]
     },
     {
       "beat_id": "b62_long_awaited_turn",
       "visual_component": "EditorialClipping",
-      "start_frame": 13170,
-      "duration_frames": 242,
-      "pause_after_ms": 280,
+      "start_frame": 13954,
+      "duration_frames": 243,
+      "pause_after_ms": 200,
       "cues": [
         {
           "id": "b62_long_awaited_turn_c1",
@@ -1195,17 +1069,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 13274,
-          "resolved_sec": 442.47
+          "resolved_frame": 14059,
+          "resolved_sec": 468.63
         }
       ]
     },
     {
       "beat_id": "b63_rates_covered_bleed",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 13412,
-      "duration_frames": 339,
-      "pause_after_ms": 200,
+      "start_frame": 14197,
+      "duration_frames": 338,
+      "pause_after_ms": 140,
       "cues": [
         {
           "id": "b63_rates_covered_bleed_c1",
@@ -1216,17 +1090,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 13503,
-          "resolved_sec": 450.1
+          "resolved_frame": 14288,
+          "resolved_sec": 476.27
         }
       ]
     },
     {
       "beat_id": "b64_capital_discipline_sticks",
       "visual_component": "EditorialClipping",
-      "start_frame": 13581,
-      "duration_frames": 170,
-      "pause_after_ms": 330,
+      "start_frame": 14366,
+      "duration_frames": 169,
+      "pause_after_ms": 240,
       "cues": [
         {
           "id": "b64_capital_discipline_sticks_c1",
@@ -1237,17 +1111,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 13691,
-          "resolved_sec": 456.37
+          "resolved_frame": 14476,
+          "resolved_sec": 482.53
         }
       ]
     },
     {
       "beat_id": "b65_bridge_permanent_floor",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 13751,
-      "duration_frames": 517,
-      "pause_after_ms": 800,
+      "start_frame": 14535,
+      "duration_frames": 500,
+      "pause_after_ms": 480,
       "cues": [
         {
           "id": "b65_bridge_permanent_floor_c1",
@@ -1258,17 +1132,17 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 13898,
-          "resolved_sec": 463.27
+          "resolved_frame": 14682,
+          "resolved_sec": 489.4
         }
       ]
     },
     {
       "beat_id": "b66_discipline_holds",
       "visual_component": "EditorialClipping",
-      "start_frame": 14005,
-      "duration_frames": 263,
-      "pause_after_ms": 580,
+      "start_frame": 14783,
+      "duration_frames": 252,
+      "pause_after_ms": 290,
       "cues": [
         {
           "id": "b66_discipline_holds_c1",
@@ -1279,17 +1153,17 @@
           "lead_ms": -150,
           "action": "highlight",
           "sfx_cue": null,
-          "resolved_frame": 14148,
-          "resolved_sec": 471.6
+          "resolved_frame": 14924,
+          "resolved_sec": 497.47
         }
       ]
     },
     {
       "beat_id": "b67_three_cost_floors",
       "visual_component": "CustomScene",
-      "start_frame": 14268,
-      "duration_frames": 286,
-      "pause_after_ms": 340,
+      "start_frame": 15035,
+      "duration_frames": 283,
+      "pause_after_ms": 240,
       "cues": [
         {
           "id": "b67_three_cost_floors_c1",
@@ -1300,16 +1174,16 @@
           "lead_ms": -150,
           "action": "reveal",
           "sfx_cue": null,
-          "resolved_frame": 14461,
-          "resolved_sec": 482.03
+          "resolved_frame": 15228,
+          "resolved_sec": 507.6
         }
       ]
     },
     {
       "beat_id": "b68_permanent_budget_floor",
       "visual_component": "MediaOr3DHero",
-      "start_frame": 14554,
-      "duration_frames": 161,
+      "start_frame": 15318,
+      "duration_frames": 160,
       "pause_after_ms": 450,
       "cues": [
         {
@@ -1321,8 +1195,8 @@
           "lead_ms": -150,
           "action": "settle",
           "sfx_cue": null,
-          "resolved_frame": 14668,
-          "resolved_sec": 488.93
+          "resolved_frame": 15432,
+          "resolved_sec": 514.4
         }
       ]
     }

@@ -130,18 +130,19 @@ def check_art_text(settings: EngineSettings, art: Path) -> ArtText | None:
 
 
 def compose_thumbnail(settings: EngineSettings, slug: str, art: Path, text: str, channel: ChannelProfile,
-                      out_png: Path, tone: str = "danger", text_side: str = "left", badge: str = "") -> Path:
+                      out_png: Path, tone: str = "danger", text_side: str = "left", badge: str = "",
+                      subtext: str = "") -> Path:
     """Render the ThumbnailArt composition (art + exact words) to a 1280x720 PNG."""
     stage_dir = settings.renderer_public_dir / "episode_assets" / slug / "_thumb_art"
     stage_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(art, stage_dir / art.name)
     props = {"theme": channel.theme.model_dump(mode="json"), "art_src": f"episode_assets/{slug}/_thumb_art/{art.name}",
-             "text": text, "tone": tone, "text_side": text_side, "badge": badge}
+             "text": text, "tone": tone, "text_side": text_side, "badge": badge, "subtext": subtext}
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
         json.dump(props, fh)
         props_path = fh.name
     try:
-        _run_remotion([_resolve_npx(), "remotion", "still", "src/index.ts", "ThumbnailArt", str(out_png),
+        _run_remotion([_resolve_npx(), "remotion", "still", "src/index.ts", "ThumbnailArt", str(out_png.resolve()),
                        f"--props={props_path}", "--overwrite"], cwd=settings.renderer_dir)
     finally:
         Path(props_path).unlink(missing_ok=True)

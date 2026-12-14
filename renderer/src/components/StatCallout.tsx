@@ -27,6 +27,244 @@ function parseStatRange(stat: string): ParsedRange | null {
   };
 }
 
+interface MiniSeriesData {
+  title: string;
+  subtitle?: string;
+  labels: string[];
+  values: number[];
+  unit: string;
+}
+
+function formatMiniVal(v: number, unit: string): string {
+  const neg = v < 0;
+  const abs = Math.abs(v);
+  const sign = neg ? "−" : "";
+  if (unit === "$B") {
+    return `${sign}$${abs.toFixed(1)}B`;
+  }
+  if (unit === "$" || unit === "USD") {
+    return `${sign}$${Math.round(abs).toLocaleString("en-US")}`;
+  }
+  if (unit === "%") {
+    return `${v > 0 ? "+" : sign}${abs.toFixed(1)}%`;
+  }
+  return `${sign}${abs}${unit}`;
+}
+
+/** Editorial multi-year context chart (signed loss/profit bars or ascending severity trend). */
+const MiniSeriesPanel: React.FC<{
+  series: MiniSeriesData;
+  progress: number;
+  accent: string;
+  theme: ChannelTheme;
+  compact?: boolean;
+}> = ({ series, progress, accent, theme, compact = false }) => {
+  const { labels, values, unit, title, subtitle } = series;
+  const hasNeg = values.some((v) => v < 0);
+  const W = compact ? 640 : 620;
+  const H = compact ? 185 : 250;
+
+  if (hasNeg) {
+    // Signed profit/loss vertical bar chart (e.g. commercial auto underwriting results)
+    const maxAbs = Math.max(...values.map((v) => Math.abs(v)), 1);
+    const hasPos = values.some((v) => v > 0);
+    const padL = 24;
+    const padR = 24;
+    const padT = 32;
+    const padB = 46;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const zeroY = hasPos ? padT + plotH * 0.42 : padT + 14;
+    const maxDown = padT + plotH - zeroY;
+    const maxUp = zeroY - padT;
+    const barW = Math.min(84, (plotW / Math.max(1, values.length)) * 0.52);
+
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div
+          style={{
+            fontFamily: FONTS.mono,
+            fontSize: 17,
+            fontWeight: 700,
+            letterSpacing: 1.0,
+            textTransform: "uppercase",
+            color: theme.muted,
+          }}
+        >
+          {title}
+        </div>
+        <svg width={W} height={H} style={{ display: "block", overflow: "visible" }}>
+          <line x1={padL} x2={padL + plotW} y1={zeroY} y2={zeroY} stroke={theme.ink} strokeWidth={1.8} />
+          {values.map((v, i) => {
+            const t = Math.max(0, Math.min(1, progress * values.length - i * 0.45));
+            const cx = padL + ((i + 0.5) / values.length) * plotW;
+            const isNeg = v < 0;
+            const h = (Math.abs(v) / maxAbs) * (isNeg ? maxDown - 26 : maxUp - 26) * t;
+            const y = isNeg ? zeroY : zeroY - h;
+            const barColor = isNeg ? (i === values.length - 1 ? theme.warning : accent) : theme.positive;
+            return (
+              <g key={i}>
+                <rect x={cx - barW / 2} y={y} width={barW} height={Math.max(4, h)} fill={barColor} opacity={0.9} />
+                <rect
+                  x={cx - barW / 2}
+                  y={y}
+                  width={barW}
+                  height={Math.max(4, h)}
+                  fill="none"
+                  stroke={theme.ink}
+                  strokeWidth={1}
+                  opacity={0.45}
+                />
+                <text
+                  x={cx}
+                  y={isNeg ? zeroY + Math.max(4, h) + 22 : zeroY - Math.max(4, h) - 10}
+                  textAnchor="middle"
+                  fill={barColor}
+                  fontFamily={FONTS.mono}
+                  fontSize={19}
+                  fontWeight={700}
+                  opacity={t}
+                >
+                  {formatMiniVal(v, unit)}
+                </text>
+                <text
+                  x={cx}
+                  y={isNeg ? zeroY - 10 : zeroY + 22}
+                  textAnchor="middle"
+                  fill={theme.ink}
+                  fontFamily={FONTS.mono}
+                  fontSize={18}
+                  fontWeight={700}
+                >
+                  {labels[i]}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        {subtitle ? (
+          <div style={{ fontFamily: FONTS.sans, fontSize: 17, fontWeight: 500, color: theme.muted }}>
+            {subtitle}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // Ascending severity / cost trend line (works cleanly for 2+ verified data points)
+  const padL = 44;
+  const padR = 54;
+  const padT = 38;
+  const padB = 38;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const minV = Math.min(...values);
+  const maxV = Math.max(...values);
+  const lo = Math.max(0, minV - (maxV - minV) * 1.4);
+  const hi = maxV + (maxV - minV) * 0.45;
+  const span = Math.max(1, hi - lo);
+  const pts = values.map((v, i) => ({
+    x: padL + (i / Math.max(1, values.length - 1)) * plotW,
+    y: padT + plotH - ((v - lo) / span) * plotH,
+    v,
+    label: labels[i] || "",
+  }));
+  const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const areaD = `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+  const clipW = padL + progress * plotW + 24;
+  const pctDelta = values.length >= 2 && values[0] > 0 ? ((values[values.length - 1] - values[0]) / values[0]) * 100 : null;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <span
+          style={{
+            fontFamily: FONTS.mono,
+            fontSize: 17,
+            fontWeight: 700,
+            letterSpacing: 1.0,
+            textTransform: "uppercase",
+            color: theme.muted,
+          }}
+        >
+          {title}
+        </span>
+        {pctDelta !== null && (
+          <span style={{ fontFamily: FONTS.mono, fontSize: 18, fontWeight: 700, color: accent }}>
+            {`${pctDelta >= 0 ? "+" : ""}${pctDelta.toFixed(1)}% YoY`}
+          </span>
+        )}
+      </div>
+      <svg width={W} height={H} style={{ display: "block", overflow: "visible" }}>
+        <defs>
+          <clipPath id="miniTrendClip">
+            <rect x={0} y={0} width={clipW} height={H} />
+          </clipPath>
+        </defs>
+        {[0.25, 0.5, 0.75].map((r) => (
+          <line
+            key={r}
+            x1={padL}
+            x2={padL + plotW}
+            y1={padT + plotH * r}
+            y2={padT + plotH * r}
+            stroke={theme.rule}
+            strokeWidth={1}
+            strokeDasharray="3 5"
+          />
+        ))}
+        <line x1={padL} x2={padL + plotW} y1={padT + plotH} y2={padT + plotH} stroke={theme.ink} strokeWidth={1.8} />
+        <path d={areaD} fill={`${accent}1A`} clipPath="url(#miniTrendClip)" />
+        <path
+          d={pathD}
+          fill="none"
+          stroke={accent}
+          strokeWidth={4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          clipPath="url(#miniTrendClip)"
+        />
+        {pts.map((p, i) => {
+          const vis = progress >= i / Math.max(1, pts.length - 1) - 0.05;
+          const isLast = i === pts.length - 1;
+          return (
+            <g key={i} opacity={vis ? 1 : 0}>
+              <circle cx={p.x} cy={p.y} r={isLast ? 7.5 : 5.5} fill={isLast ? accent : theme.ink} stroke={theme.bg} strokeWidth={2.5} />
+              <text
+                x={p.x}
+                y={p.y - 14}
+                textAnchor="middle"
+                fill={isLast ? accent : theme.ink}
+                fontFamily={FONTS.mono}
+                fontSize={isLast ? 20 : 18}
+                fontWeight={700}
+              >
+                {formatMiniVal(p.v, unit)}
+              </text>
+              <text
+                x={p.x}
+                y={H - 8}
+                textAnchor="middle"
+                fill={isLast ? theme.ink : theme.muted}
+                fontFamily={FONTS.mono}
+                fontSize={18}
+                fontWeight={isLast ? 700 : 600}
+              >
+                {p.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      {subtitle ? (
+        <div style={{ fontFamily: FONTS.sans, fontSize: 17, fontWeight: 500, color: theme.muted }}>
+          {subtitle}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
 /** Unsigned 1%–99% share figure (e.g. "23.1%", NOT a signed "+54.0%" delta). */
 function parseUnsignedSharePct(stat: string): number | null {
   const s = (stat || "").trim();
@@ -346,9 +584,12 @@ export const StatCallout: React.FC<{
   const compareNote = beat.data_payload?.compare_note as
     | { label: string; stat: string; tone?: string }
     | undefined;
+  const miniSeries = beat.data_payload?.mini_series as MiniSeriesData | undefined;
 
   const parsedRange = parseStatRange(heroStat);
-  const sharePct = parseUnsignedSharePct(heroStat);
+  // Only show the 100-dot share waffle when explicitly flagged as a share/frequency (never on % increases)
+  const sharePct =
+    beat.data_payload?.stat_kind === "share" ? parseUnsignedSharePct(heroStat) : null;
 
   if (ledger.length > 0 && !(compareLeft && compareRight)) {
     const rows = [
@@ -501,6 +742,61 @@ export const StatCallout: React.FC<{
                 }}
               >
                 {`${Math.round(sharePct)} out of 100`}
+              </div>
+            </div>
+          </div>
+        )}
+        {/* Grounded multi-year mini-chart below ledger rows (e.g. commercial claim severity trend) */}
+        {sharePct === null && miniSeries && miniSeries.values.length >= 2 && (
+          <div
+            style={{
+              marginTop: 28,
+              padding: "24px 32px",
+              backgroundColor: theme.surface,
+              border: `1.5px solid ${theme.rule}`,
+              borderLeft: `5px solid ${heroColor}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 36,
+              opacity: statPop,
+              transform: `translateY(${(1 - statPop) * 14}px)`,
+            }}
+          >
+            <MiniSeriesPanel
+              series={miniSeries}
+              progress={vizProgress}
+              accent={heroColor}
+              theme={theme}
+              compact
+            />
+            <div style={{ maxWidth: 380, textAlign: "right" }}>
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontSize: 17,
+                  fontWeight: 700,
+                  letterSpacing: 1.1,
+                  textTransform: "uppercase",
+                  color: theme.muted,
+                  marginBottom: 8,
+                }}
+              >
+                YEAR-OVER-YEAR SHIFT
+              </div>
+              <div
+                style={{
+                  fontFamily: FONTS.serif,
+                  fontSize: 30,
+                  fontWeight: 700,
+                  color: theme.ink,
+                  lineHeight: 1.18,
+                }}
+              >
+                {`${formatMiniVal(miniSeries.values[0], miniSeries.unit)} → ${formatMiniVal(
+                  miniSeries.values[miniSeries.values.length - 1],
+                  miniSeries.unit
+                )}`}
               </div>
             </div>
           </div>
@@ -677,18 +973,20 @@ export const StatCallout: React.FC<{
             </div>
           </div>
 
-          {/* Calibrated Proportional Range Track */}
-          <div style={{ position: "relative", paddingTop: 12, paddingBottom: 28 }}>
+          {/* Calibrated Proportional Range Track: muted $0->Low baseline, highlighted Low->High estimate band */}
+          <div style={{ position: "relative", paddingTop: 18, paddingBottom: 42 }}>
             <div
               style={{
-                height: 22,
+                height: 28,
                 width: "100%",
-                backgroundColor: `${theme.rule}90`,
-                borderRadius: 3,
+                backgroundColor: `${theme.rule}55`,
+                border: `1px solid ${theme.rule}`,
+                borderRadius: 2,
                 position: "relative",
-                overflow: "hidden",
+                overflow: "visible",
               }}
             >
+              {/* Muted neutral gray baseline from $0 to Low Estimate */}
               <div
                 style={{
                   position: "absolute",
@@ -696,37 +994,60 @@ export const StatCallout: React.FC<{
                   top: 0,
                   bottom: 0,
                   width: `${lowPct * barFill}%`,
-                  backgroundColor: `${theme.warning}C8`,
+                  backgroundColor: "#D6CFC1",
+                  borderRight: `2px solid ${theme.ink}`,
                 }}
               />
+              {/* Isolated crimson/amber estimate band from Low to High */}
               <div
                 style={{
                   position: "absolute",
                   left: `${lowPct * barFill}%`,
-                  top: 0,
-                  bottom: 0,
+                  top: -3,
+                  bottom: -3,
                   width: `${(100 - lowPct) * barFill}%`,
-                  backgroundColor: heroColor,
+                  background: `linear-gradient(90deg, ${theme.warning}, ${heroColor})`,
+                  border: `1.5px solid ${theme.ink}`,
+                  boxShadow: `0 2px 10px ${heroColor}33`,
                 }}
               />
+              {/* Band bracket label above the highlighted range */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: `${lowPct + (100 - lowPct) / 2}%`,
+                  top: -28,
+                  transform: "translateX(-50%)",
+                  fontFamily: FONTS.mono,
+                  fontSize: 16,
+                  fontWeight: 700,
+                  letterSpacing: 0.8,
+                  color: heroColor,
+                  whiteSpace: "nowrap",
+                  opacity: barFill > 0.7 ? 1 : 0,
+                }}
+              >
+                ESTIMATE RANGE
+              </div>
             </div>
-            {/* Calibrated Axis Ticks */}
+            {/* Enlarged, collision-safe Axis Ticks */}
             <div
               style={{
                 position: "relative",
-                marginTop: 10,
-                height: 22,
+                marginTop: 14,
+                height: 30,
                 fontFamily: FONTS.mono,
-                fontSize: 17,
+                fontSize: 24,
                 fontWeight: 700,
                 color: theme.muted,
+                fontVariantNumeric: "tabular-nums",
               }}
             >
               <span style={{ position: "absolute", left: 0 }}>$0</span>
               <span
                 style={{
                   position: "absolute",
-                  left: `${lowPct}%`,
+                  left: `${Math.min(lowPct, 74)}%`,
                   transform: "translateX(-50%)",
                   color: theme.warning,
                 }}
@@ -739,6 +1060,61 @@ export const StatCallout: React.FC<{
             </div>
           </div>
         </div>
+        {/* Grounded multi-year mini-chart below ledger rows (e.g. commercial claim severity trend) */}
+        {sharePct === null && miniSeries && miniSeries.values.length >= 2 && (
+          <div
+            style={{
+              marginTop: 28,
+              padding: "24px 32px",
+              backgroundColor: theme.surface,
+              border: `1.5px solid ${theme.rule}`,
+              borderLeft: `5px solid ${heroColor}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 36,
+              opacity: statPop,
+              transform: `translateY(${(1 - statPop) * 14}px)`,
+            }}
+          >
+            <MiniSeriesPanel
+              series={miniSeries}
+              progress={vizProgress}
+              accent={heroColor}
+              theme={theme}
+              compact
+            />
+            <div style={{ maxWidth: 380, textAlign: "right" }}>
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontSize: 17,
+                  fontWeight: 700,
+                  letterSpacing: 1.1,
+                  textTransform: "uppercase",
+                  color: theme.muted,
+                  marginBottom: 8,
+                }}
+              >
+                YEAR-OVER-YEAR SHIFT
+              </div>
+              <div
+                style={{
+                  fontFamily: FONTS.serif,
+                  fontSize: 30,
+                  fontWeight: 700,
+                  color: theme.ink,
+                  lineHeight: 1.18,
+                }}
+              >
+                {`${formatMiniVal(miniSeries.values[0], miniSeries.unit)} → ${formatMiniVal(
+                  miniSeries.values[miniSeries.values.length - 1],
+                  miniSeries.unit
+                )}`}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -867,6 +1243,61 @@ export const StatCallout: React.FC<{
             />
           </div>
         </div>
+        {/* Grounded multi-year mini-chart below ledger rows (e.g. commercial claim severity trend) */}
+        {sharePct === null && miniSeries && miniSeries.values.length >= 2 && (
+          <div
+            style={{
+              marginTop: 28,
+              padding: "24px 32px",
+              backgroundColor: theme.surface,
+              border: `1.5px solid ${theme.rule}`,
+              borderLeft: `5px solid ${heroColor}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 36,
+              opacity: statPop,
+              transform: `translateY(${(1 - statPop) * 14}px)`,
+            }}
+          >
+            <MiniSeriesPanel
+              series={miniSeries}
+              progress={vizProgress}
+              accent={heroColor}
+              theme={theme}
+              compact
+            />
+            <div style={{ maxWidth: 380, textAlign: "right" }}>
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontSize: 17,
+                  fontWeight: 700,
+                  letterSpacing: 1.1,
+                  textTransform: "uppercase",
+                  color: theme.muted,
+                  marginBottom: 8,
+                }}
+              >
+                YEAR-OVER-YEAR SHIFT
+              </div>
+              <div
+                style={{
+                  fontFamily: FONTS.serif,
+                  fontSize: 30,
+                  fontWeight: 700,
+                  color: theme.ink,
+                  lineHeight: 1.18,
+                }}
+              >
+                {`${formatMiniVal(miniSeries.values[0], miniSeries.unit)} → ${formatMiniVal(
+                  miniSeries.values[miniSeries.values.length - 1],
+                  miniSeries.unit
+                )}`}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -1149,6 +1580,17 @@ export const StatCallout: React.FC<{
               <div style={{ flexShrink: 0, opacity: statPop }}>
                 <ShareWaffleGrid
                   pct={sharePct}
+                  progress={vizProgress}
+                  accent={heroColor}
+                  theme={theme}
+                />
+              </div>
+            )}
+
+            {!hasSparkline && sharePct === null && miniSeries && miniSeries.values.length >= 2 && (
+              <div style={{ flexShrink: 0, opacity: statPop }}>
+                <MiniSeriesPanel
+                  series={miniSeries}
                   progress={vizProgress}
                   accent={heroColor}
                   theme={theme}

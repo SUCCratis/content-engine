@@ -481,9 +481,15 @@ def audit_and_repair_storyboard(
             except Exception:
                 pass
 
-    # 5. Eliminate consecutive duplicate visual components
+    # 5. Eliminate consecutive duplicate visual components (distinct CustomScene components are never duplicates)
     for i in range(1, len(beats)):
         if beats[i].visual_component == beats[i - 1].visual_component:
+            if (
+                beats[i].visual_component == VisualComponentType.CUSTOM_SCENE
+                and beats[i].data_payload.get("custom_component")
+                != beats[i - 1].data_payload.get("custom_component")
+            ):
+                continue
             dup = beats[i].visual_component
             issues.append(
                 f"Consecutive duplicate visual component '{dup.value}' on beat '{beats[i].id}'."

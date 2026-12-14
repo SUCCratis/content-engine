@@ -707,19 +707,49 @@ def _bars_payload(item, date_span: str, beat: Beat | None = None) -> dict:
     return payload
 
 
+_SHARE_INCLUDE_RE = re.compile(
+    r"\b(?:share|frequency|of\s+(?:all\s+)?(?:claims|vehicles|cars|drivers|total|households|policies)|"
+    r"out\s+of\s+100|one\s+in\s+\w+|proportion|written\s+off|total[- ]loss\s+frequency)\b",
+    re.IGNORECASE,
+)
+_CHANGE_EXCLUDE_RE = re.compile(
+    r"\b(?:rose|rise|rising|climbed|climb|jumped|jump|increase|increased|increases|hike|hiked|hikes|"
+    r"surge|surged|spiked|spikes|change|yoy|year[- ]over[- ]year|12[- ]month|twelve[- ]month|"
+    r"annualized|cumulative|since|growth|inflation|up\s+\d|down\s+\d)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_share_stat(display: str, text: str) -> bool:
+    """True only when an unsigned 1-99% stat genuinely represents a share/frequency (never a % change)."""
+    s = (display or "").strip()
+    if re.match(r"^[+\-−]", s):
+        return False
+    m = re.match(r"^(\d+(?:\.\d+)?)%$", s)
+    if not m:
+        return False
+    val = float(m.group(1))
+    if not (1.0 <= val <= 99.0):
+        return False
+    return bool(_SHARE_INCLUDE_RE.search(text)) and not bool(_CHANGE_EXCLUDE_RE.search(text))
+
+
 def _find_matching_series(lead, facts: FactGraph):
-    """Find a dossier time-series matching a stat item (for grounded inline sparklines)."""
+    """Find a dossier time-series matching a stat item (for grounded inline sparklines/mini-charts)."""
     ds_low = (lead.dataset_or_date or "").lower()
     ref_low = (lead.ref or "").lower()
+    ref_tail = ref_low.split(":", 1)[1] if ":" in ref_low else ref_low
     for s in facts.series:
-        if not s.labels or len(s.values) < 3:
-            continue
-        # Only time-series (year labels) qualify for sparklines
-        if not all(re.fullmatch(r"\d{4}(?:[-/]\d{1,2})?(?:[-/]\d{1,2})?", lbl.strip()) for lbl in s.labels):
+        if not s.labels or len(s.values) < 2:
             continue
         sid = (s.series_id or "").lower()
-        if sid and (sid in ds_low or ref_low.endswith(sid)):
-            return s
+        if sid and (sid == ref_tail or sid in ds_low or ref_low.endswith(sid)):
+            if len(s.values) >= 3 and all(
+                re.fullmatch(r"\d{4}(?:[-/]\d{1,2})?(?:[-/]\d{1,2})?", lbl.strip()) for lbl in s.labels
+            ):
+                return s
+            if not s.rebased_to_100 and (s.unit or "").strip() in {"$B", "$", "%", "USD"}:
+                return s
     return None
 
 
@@ -786,6 +816,7 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
                 else:
                     comp = VisualComponentType.STAT_CALLOUT
                     clean_src = names[0].split("(")[0].strip() if names else ""
+                    stat_text = f"{lead.label} {b.headline} {b.narration}"
                     payload = {
                         "hero_stat": lead.display,
                         "hero_label": b.headline,
@@ -794,32 +825,44 @@ def bind_storyboard_data_payloads(storyboard: Storyboard, facts: FactGraph) -> S
                         "reveal_stat": lead.display,
                         "reveal_label": b.headline,
                         "reveal_tone": "danger",
+                        "stat_kind": "share" if _is_share_stat(lead.display, stat_text) else "value",
                     }
                     matched_s = _find_matching_series(lead, facts)
                     if matched_s is not None:
-                        payload["sparkline_labels"] = list(matched_s.labels)
-                        payload["sparkline_values"] = rebase_to_100(matched_s.values)
-                        # If narration contrasts the primary series, attach grounded benchmark note
-                        primary_s = facts.series[0] if facts.series else None
-                        if (
-                            primary_s is not None
-                            and primary_s.series_id != matched_s.series_id
-                            and primary_s.total_pct_change is not None
-                            and any(kw in b.narration.lower() for kw in ("yet ", "while ", "never fell", "compared", "versus"))
-                        ):
-                            sign = "+" if primary_s.total_pct_change >= 0 else ""
-                            payload["compare_note"] = {
-                                "label": primary_s.title,
-                                "stat": f"{sign}{primary_s.total_pct_change:.1f}%",
-                                "tone": "danger",
+                        if not matched_s.rebased_to_100 and (matched_s.unit or "").strip() in {"$B", "$", "%", "USD"}:
+                            payload["mini_series"] = {
+                                "title": matched_s.title,
+                                "subtitle": matched_s.axis_subtitle or "",
+                                "labels": list(matched_s.labels),
+                                "values": list(matched_s.values),
+                                "unit": matched_s.unit or "",
                             }
+                        else:
+                            payload["sparkline_labels"] = list(matched_s.labels)
+                            payload["sparkline_values"] = rebase_to_100(matched_s.values)
+                            # If narration contrasts the primary series, attach grounded benchmark note
+                            primary_s = facts.series[0] if facts.series else None
+                            if (
+                                primary_s is not None
+                                and primary_s.series_id != matched_s.series_id
+                                and primary_s.total_pct_change is not None
+                                and any(kw in b.narration.lower() for kw in ("yet ", "while ", "never fell", "compared", "versus"))
+                            ):
+                                sign = "+" if primary_s.total_pct_change >= 0 else ""
+                                payload["compare_note"] = {
+                                    "label": primary_s.title,
+                                    "stat": f"{sign}{primary_s.total_pct_change:.1f}%",
+                                    "tone": "danger",
+                                }
 
         elif shot == ShotType.EDITORIAL_CLIPPING:
             comp = VisualComponentType.EDITORIAL_CLIPPING
             payload = _clipping_payload(b, payload, _extract_beat_date_span(b, facts) or default_span)
 
         elif shot == ShotType.MEDIA_OR_3D_HERO:
-            if comp != VisualComponentType.CUSTOM_SCENE:
+            if str(payload.get("custom_component", "")).strip():
+                comp = VisualComponentType.CUSTOM_SCENE
+            elif comp != VisualComponentType.CUSTOM_SCENE:
                 comp = VisualComponentType.MEDIA_OR_3D_HERO
             payload = {
                 **{

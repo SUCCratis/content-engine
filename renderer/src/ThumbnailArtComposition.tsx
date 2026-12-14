@@ -8,10 +8,11 @@ import { ChannelTheme, SemanticTone, semanticColor } from "./types";
 export type ThumbnailArtProps = {
   theme: ChannelTheme;
   art_src: string; // path under renderer/public
-  text: string; // 2-5 words, e.g. "RATES UP 52.6%"
+  text: string; // 2-5 words or hero figure, e.g. "+52.6%" or "RATES UP 52.6%"
   tone?: SemanticTone;
   text_side?: "left" | "right";
-  badge?: string; // optional short tag above the words, e.g. "+52.6% SINCE 2019"
+  badge?: string; // optional compact kicker tag above the words, e.g. "CAR INSURANCE"
+  subtext?: string; // optional subordinate editorial subhead below the hero text, e.g. "THE HIDDEN BILL"
 };
 
 const NUMBER = /([+\-−]?\$?\d[\d,.]*\s?%?)/;
@@ -23,11 +24,13 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
   tone = "danger",
   text_side = "left",
   badge = "",
+  subtext = "",
 }) => {
   const accent = semanticColor(theme, tone);
   const clean = (text || "").trim().toUpperCase();
+  const cleanSub = (subtext || "").trim().toUpperCase();
   const len = clean.length;
-  const size = len <= 10 ? 150 : len <= 16 ? 124 : len <= 24 ? 100 : 84;
+  const size = len <= 7 ? 120 : len <= 10 ? 108 : len <= 16 ? 96 : len <= 24 ? 82 : 72;
   // Put the figure (if any) in the accent colour; everything else in ink.
   const parts = clean.split(NUMBER).filter((p) => p.length > 0);
 
@@ -39,35 +42,38 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : null}
-      {/* Soft paper wash behind the words so they stay readable over any art. */}
+      {/* Soft paper wash strictly on the text margin so the focal art stays crisp */}
       <AbsoluteFill
         style={{
           background:
             text_side === "left"
-              ? `linear-gradient(90deg, ${theme.bg}F2 0%, ${theme.bg}D9 38%, ${theme.bg}00 62%)`
-              : `linear-gradient(270deg, ${theme.bg}F2 0%, ${theme.bg}D9 38%, ${theme.bg}00 62%)`,
+              ? `linear-gradient(90deg, ${theme.bg}F5 0%, ${theme.bg}E6 34%, ${theme.bg}00 48%)`
+              : `linear-gradient(270deg, ${theme.bg}F5 0%, ${theme.bg}E6 34%, ${theme.bg}00 48%)`,
         }}
       />
       <AbsoluteFill
         style={{
           justifyContent: "center",
           alignItems: text_side === "left" ? "flex-start" : "flex-end",
-          padding: "0 64px",
+          padding: "0 46px",
         }}
       >
-        <div style={{ maxWidth: 640, textAlign: text_side }}>
+        {/* Strict 410px column keeps >=45px clearance from right-side paper sheet & paperclip */}
+        <div style={{ maxWidth: 410, textAlign: text_side }}>
           {badge ? (
             <div
               style={{
                 display: "inline-block",
+                maxWidth: 420,
                 backgroundColor: accent,
                 color: theme.bg,
                 fontFamily: FONTS.sans,
                 fontWeight: 800,
-                fontSize: 46,
-                letterSpacing: -0.3,
-                padding: "8px 22px 10px 22px",
-                marginBottom: 26,
+                fontSize: 31,
+                lineHeight: 1.08,
+                letterSpacing: 0.6,
+                padding: "9px 18px 10px 18px",
+                marginBottom: 20,
               }}
             >
               {badge.trim().toUpperCase()}
@@ -78,9 +84,10 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
               fontFamily: FONTS.sans,
               fontWeight: 800,
               fontSize: size,
-              lineHeight: 0.95,
-              letterSpacing: -2,
+              lineHeight: 0.94,
+              letterSpacing: -4,
               color: theme.ink,
+              fontVariantNumeric: "tabular-nums",
             }}
           >
             {parts.map((p, i) => (
@@ -92,12 +99,28 @@ export const ThumbnailArtComposition: React.FC<ThumbnailArtProps> = ({
           <div
             style={{
               marginTop: 22,
-              height: 10,
-              width: 180,
+              marginBottom: cleanSub ? 20 : 0,
+              height: 6,
+              width: 148,
               backgroundColor: accent,
               marginLeft: text_side === "left" ? 0 : "auto",
             }}
           />
+          {cleanSub ? (
+            <div
+              style={{
+                fontFamily: FONTS.sans,
+                fontWeight: 700,
+                fontSize: 44,
+                lineHeight: 1.04,
+                letterSpacing: -0.6,
+                color: theme.ink,
+                opacity: 0.9,
+              }}
+            >
+              {cleanSub}
+            </div>
+          ) : null}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

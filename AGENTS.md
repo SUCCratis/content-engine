@@ -34,7 +34,8 @@ engine/
   packaging/           # Remotion render bridge (progress bar, pre-render lock check), preview gate, episode_assets staging,
                        #   thumbnail.py (AI art + typeset words), beat_art.py (AI art for illustration beats)
                        #   edit_cuts.py (picture changes on words: J/L cuts, varied by script structure; visual timing only;
-                       #   a beat with `Visual: hold` in 03_script.md shows no new picture: the previous one stays up through its line)
+                       #   a beat with `Visual: hold` in 03_script.md shows no new picture: the previous one stays up through its line;
+                       #   `Visual: cut on <phrase>` delays the incoming cut onto that spoken phrase, stretching the previous picture underneath)
   qa/                  # viewer_review.py = `engine watch`; Post-render QA: repeats, crops, padded ending, optional AI frame review -> 06_qa_report.md
 renderer/              # Remotion 4 (React + TypeScript) Print Editorial 16:9 renderer (zero global slide chrome)
   src/chartUtils.ts    # Wilkinson/D3 nice() axis ticks & per-beat source attribution formatter

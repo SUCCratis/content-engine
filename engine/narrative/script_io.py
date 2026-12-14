@@ -291,7 +291,7 @@ def parse_script_md_strict(
             visual_direction=current_meta.get("visual_direction") or (base.visual_direction if base else ""),
             data_ref=current_meta.get("data_ref", ""),
             voice=current_meta.get("voice", ""),
-            visual=current_meta.get("visual", "").strip().lower(),
+            visual=current_meta.get("visual", "").strip(),
             target_seconds=float(current_meta.get("duration", 6.0)),
             data_payload=payload,
             cues=dedup_cues,

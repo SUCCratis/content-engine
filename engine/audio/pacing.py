@@ -21,12 +21,12 @@ import re
 
 from engine.models import Beat, ShotType
 
-CHAPTER_TURN_MS = 800
-AFTER_NUMBER_MS = 620
-AFTER_QUESTION_MS = 560
-INSIDE_THOUGHT_MS = 200
-ORDINARY_MS = 320
-ORDINARY_WOBBLE_MS = 50  # +/- around the base gap, rounded to 10 ms
+CHAPTER_TURN_MS = 480
+AFTER_NUMBER_MS = 320
+AFTER_QUESTION_MS = 340
+INSIDE_THOUGHT_MS = 140
+ORDINARY_MS = 230
+ORDINARY_WOBBLE_MS = 40  # +/- around the base gap, rounded to 10 ms
 
 # First words of a beat that carry on the previous beat's sentence or list.
 CONTINUATION_OPENERS = frozenset(

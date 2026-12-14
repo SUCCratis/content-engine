@@ -20,6 +20,7 @@ the boundary next to an intro sting is left alone.
 from __future__ import annotations
 
 import hashlib
+import re
 
 from engine.audio.pacing import CONTINUATION_OPENERS, chapter_of, first_word, lands_a_number
 from engine.models import Beat
@@ -28,6 +29,28 @@ MIN_SHOT_FRAMES = 36  # 1.2 s at 30 fps
 CUE_CLEARANCE_BEFORE = 12  # frames a beat's last cue keeps on screen before its picture leaves
 CUE_CLEARANCE_AFTER = 8  # frames a new picture is up before its first cue fires
 LATE_MAX_FRAMES = 24  # an L-cut holds the old picture at most this far into the next line
+_CUT_ON_PREFIX = "cut on "
+
+
+def _norm_tok(s: str) -> str:
+    return re.sub(r"^[^a-z0-9]+|[^a-z0-9]+$", "", s.lower())
+
+
+def _phrase_cut_frame(beat: Beat, visual: str) -> int | None:
+    """Resolve `Visual: cut on <phrase>` to the first matching contiguous phrase in `beat.words`."""
+    v = (visual or "").strip()
+    if not v.lower().startswith(_CUT_ON_PREFIX) or not beat.words:
+        return None
+    needles = [_norm_tok(t) for t in v[len(_CUT_ON_PREFIX):].split()]
+    needles = [t for t in needles if t]
+    if not needles:
+        return None
+    wtoks = [_norm_tok(w.word) for w in beat.words]
+    n = len(needles)
+    for j in range(len(wtoks) - n + 1):
+        if wtoks[j : j + n] == needles:
+            return max(0, beat.words[j].start_frame - 2)
+    return None
 
 
 def _h(beat_id: str) -> int:
@@ -87,7 +110,9 @@ def apply_edit_cuts(beats: list[Beat], intro_start_frame: int = -1) -> list[Beat
         hi = min(b_end - MIN_SHOT_FRAMES, (min(b_cues) - CUE_CLEARANCE_AFTER) if b_cues else b_end)
         if lo > hi or not (a.words and b.words):
             continue
-        starts[i + 1] = min(hi, max(lo, _target(a, b, cut_mode(a, b))))
+        phrase_frame = _phrase_cut_frame(b, b.visual)
+        target = phrase_frame if phrase_frame is not None else _target(a, b, cut_mode(a, b))
+        starts[i + 1] = min(hi, max(lo, target))
     out: list[Beat] = []
     for i, b in enumerate(beats):
         end = starts[i + 1] if i + 1 < len(beats) else end_last

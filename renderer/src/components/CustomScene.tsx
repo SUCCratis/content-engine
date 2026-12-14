@@ -1,7 +1,7 @@
 import React from "react";
 import { FONTS } from "../fonts";
 import { CUSTOM_SCENES } from "../custom_staged/registry";
-import { Beat, ChannelTheme, cueLocalFrame, semanticColor } from "../types";
+import { Beat, ChannelTheme, cueLocalFrame, semanticColor, wordLocalFrame } from "../types";
 
 /**
  * Anti-template escape hatch #2: mounts an episode-local bespoke TSX component
@@ -33,6 +33,7 @@ export const CustomScene: React.FC<{
       theme={theme}
       fonts={FONTS}
       cueLocalFrame={cueLocalFrame}
+      wordLocalFrame={wordLocalFrame}
       semanticColor={semanticColor}
     />
   );

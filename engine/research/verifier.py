@@ -559,7 +559,7 @@ def research_and_verify(
         unit="%",
         labels=[c[0] for c in comp_pairs],
         values=[c[1] for c in comp_pairs],
-        axis_subtitle=f"Cumulative annual-average percentage change ({primary.labels[0]}–{primary.labels[-1]})",
+        axis_subtitle=f"Cumulative percentage change, {primary.labels[0]}–{primary.labels[-1]} (annual averages)",
         source_name="U.S. Bureau of Labor Statistics & FRED (Python computed)",
         source_url=primary.source_url,
         dataset_or_date="; ".join(s.dataset_or_date for s in macro_series),

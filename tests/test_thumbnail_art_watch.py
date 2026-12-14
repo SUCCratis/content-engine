@@ -202,3 +202,51 @@ def test_pause_planning_varies_gaps_by_script_structure():
     assert pauses[6] == 350  # last beat keeps its own
     assert plan_pauses(beats) == plan_pauses(beats)  # steady: same input, same gaps
     assert len(set(pauses[:6])) >= 4  # not uniform
+
+
+def test_is_share_stat_never_marks_rate_increases_as_share():
+    from engine.narrative.compiler import _is_share_stat
+
+    assert _is_share_stat("23.1%", "Record Total Loss Frequency — 23.1 percent of damaged cars") is True
+    assert _is_share_stat("14.4%", "Personal auto premiums rose 14.4 percent in 2023") is False
+    assert _is_share_stat("12.8%", "Personal auto rates climbed another 12.8 percent in 2024") is False
+    assert _is_share_stat("22.6%", "Motor vehicle insurance prices up 22.6 percent over twelve months") is False
+    assert _is_share_stat("55%", "Average rate climb since February 2020 at 55 percent") is False
+    assert _is_share_stat("+54.0%", "Repair costs jumped 54 percent") is False
+
+
+def test_distinct_consecutive_custom_scenes_preserved_and_counted_separately():
+    from engine.models import Beat, ChannelProfile, Storyboard, ThumbnailSpec, VisualComponentType
+    from engine.narrative.critic import audit_and_repair_storyboard
+    from engine.narrative.linter import validate_shot_mix
+
+    ch = _channel()
+    beats = []
+    for i in range(12):
+        is_custom = i in (2, 3, 4, 5)
+        beats.append(
+            Beat.model_validate(
+                {
+                    "id": f"b{i}",
+                    "act": "act1",
+                    "shot_type": "media_or_3d_hero" if i < 8 else "data_chart",
+                    "visual_component": "CustomScene" if is_custom else ("MediaOr3DHero" if i < 8 else "MultiSeriesChart"),
+                    "headline": f"H{i}",
+                    "narration": f"Line {i} explains a mechanism clearly.",
+                    "data_payload": {"custom_component": f"Scene{i}"} if is_custom else {},
+                }
+            )
+        )
+    sb = Storyboard(
+        run_id="t",
+        title="T",
+        topic="T",
+        channel_profile=ch,
+        thumbnail_spec=ThumbnailSpec(headline="H", subtext="", visual_brief="V", stat_badge=""),
+        beats=beats,
+    )
+    # 4 custom scenes + 4 heroes + 4 charts -> each <= 33% (under 45% cap)
+    assert validate_shot_mix(sb) == []
+    repaired = audit_and_repair_storyboard(sb, hard_fail=False)
+    for i in (2, 3, 4, 5):
+        assert repaired.beats[i].visual_component == VisualComponentType.CUSTOM_SCENE

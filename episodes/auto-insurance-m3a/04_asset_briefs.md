@@ -4,7 +4,7 @@
 - **Channel:** Macro Signal (`macro_signal`)
 - **Art Direction:** `print_editorial` — BG `#F4F1EA`, Surface `#EAE4D7`, Ink `#1A1918`, Danger `#C62E24`, Positive `#1B6B46`, Warning `#B87314` | Fonts: `Newsreader` / `DM Sans` / `IBM Plex Mono`
 - **Writer Model Used:** `gemini-4-neon`
-- **Total Beats in Chapter:** 63
+- **Total Beats in Chapter:** 57
 
 ## 1. Full Multi-Chapter Documentary Outline
 
@@ -23,11 +23,11 @@
 - **Visual Direction:** Warm daylight editorial studio photograph on `#F4F1EA` warm paper desk showing car keys beside a crisp, legible redacted state Department of Insurance rate-increase notice on `#EAE4D7` stock with `#1A1918` ink and subtle paper grain.
 - **Drop-in Path:** `assets/b01_renewal_shock.png` (or `.mp4` for Blender hero)
 
-### `b03_repair_pressure` — Modern Repair Complexity (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
+### `b03_repair_pressure` — Modern Repair Complexity (`media_or_3d_hero`, ~6s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "In the body shop, modern vehicle designs turned routine repairs into high-cost rebuilds."
 - **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-- **Visual Direction:** Primary-source print clipping of the CCC Crash Course 2026 Report title page on `#EAE4D7` tactile paper over `#F4F1EA` warm paper, with Higher Severity underlined in `#B87314` ochre ink and subtle paper grain.
+- **Visual Direction:** Hand-inked print-editorial still-life illustration on `#F4F1EA` warm paper of a wooden body-shop workbench holding a detached generic car bumper fascia beside two small exposed radar sensor circuit modules, a compact camera lens, and fine calibration tools, crisp `#1A1918` archival ink crosshatching with sparing `#B87314` ochre and `#C62E24` crimson accents, grounded contact shadows, generous clean paper around the composition, zero text or numbers.
 - **Drop-in Path:** `assets/b03_repair_pressure.png` (or `.mp4` for Blender hero)
 
 ### `b04_courtroom_pressure` — Courtroom Liability (`media_or_3d_hero`, ~6s)
@@ -37,11 +37,11 @@
 - **Visual Direction:** Archival `#1A1918` ink editorial illustration on `#F4F1EA` warm paper depicting a civil courtroom docket and plaintiff claim folder on `#EAE4D7` stock, accented with `#C62E24` crimson margin rules and `#CFC8B8` hairlines.
 - **Drop-in Path:** `assets/b04_courtroom_pressure.png` (or `.mp4` for Blender hero)
 
-### `b05_commercial_pressure` — Commercial Auto Losses (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
+### `b05_commercial_pressure` — Commercial Auto Losses (`media_or_3d_hero`, ~6s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "And behind the scenes, steep underwriting losses in commercial auto forced insurers to tighten pricing across every line."
 - **Provenance:** Captive.com (2025) — https://www.captive.com/news/us-commercial-auto-insurers-struggle-as-losses-top-10-billion
-- **Visual Direction:** Tactile print clipping of AM Best's commercial auto underwriting review in Risk & Insurance on `#EAE4D7` paper over `#F4F1EA` background, with `#1A1918` `Newsreader` headline and a `#C62E24` crimson underline on underwriting losses.
+- **Visual Direction:** Hand-inked print-editorial illustration on `#F4F1EA` warm paper matching an editorial triptych: a generic heavy commercial box truck (completely blank grille and cargo box with zero logos, emblems, or brand marks) beside an open leather-bound underwriting ledger ruled with `#C62E24` crimson ink deficit lines and a fountain pen, fine `#1A1918` archival ink crosshatching and sparing `#B87314` ochre wash shading, grounded contact shadows, generous clean paper around the composition, zero text or numbers.
 - **Drop-in Path:** `assets/b05_commercial_pressure.png` (or `.mp4` for Blender hero)
 
 ### `b07_bridge_bodyshop` — Inside the Modern Body Shop (`media_or_3d_hero`, ~7s)
@@ -51,18 +51,18 @@
 - **Visual Direction:** Hand-inked archival editorial illustration on `#F4F1EA` warm paper of the front-quarter of a generic fictional modern sedan (no real make, model, grille emblem, or badge) inside a tidy body-shop bay, its front bumper cover neatly removed on a stand beside it to reveal a compact aluminum crash beam, wiring harness, and two small radar and camera modules, accented sparingly in `#B87314` ochre and `#C62E24` crimson, generous empty paper around the subject, zero text or labels.
 - **Drop-in Path:** `assets/b07_bridge_bodyshop.png` (or `.mp4` for Blender hero)
 
-### `b08_body_shop_opener` — A Minor Dent, A Major Bill (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
+### `b08_body_shop_opener` — A Minor Dent, A Major Bill (`media_or_3d_hero`, ~6s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "A minor parking-lot dent shouldn't turn a drivable car into scrap metal. Today, it does."
 - **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-- **Visual Direction:** Primary-source CCC Crash Course 2026 Report data page on `#EAE4D7` archival paper over `#F4F1EA` warm paper with subtle grain, `#1A1918` `Newsreader` headings and `#C62E24` crimson margin callouts highlighting rising repair severity.
+- **Visual Direction:** Hand-inked print-editorial illustration on `#F4F1EA` warm paper showing a generic fictional compact sedan (completely blank front grille with zero emblem or oval badge, no real make or model) in clean three-quarter front view parked solidly on a thin horizontal ink ground line, with one modest crumpled corner dent on its front bumper accented in `#C62E24` crimson crosshatching and a faint `#B87314` ochre garage floor shadow beneath the tires—no chains, hooks, ropes, or objects touching the wheels—generous empty warm paper around the car, zero text or letters.
 - **Drop-in Path:** `assets/b08_body_shop_opener.png` (or `.mp4` for Blender hero)
 
 ### `b11_total_loss_report` — CCC Tracks the Body-Shop Shift (`editorial_clipping`, ~6s)
 - **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
 - **Narration Line:** "By 2026, claims tracker CCC Intelligent Solutions documented a striking shift across American body shops."
 - **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-- **Visual Direction:** Tactile print clipping of the CCC Crash Course 2026 Report press release mounted on `#EAE4D7` stock over `#F4F1EA` warm paper, with `#1A1918` serif typography and a `#B87314` ochre highlighter mark over the headline on record total-loss frequency.
+- **Visual Direction:** Holds the FRED Motor Vehicle Maintenance and Repair CPI line chart through the transition into CCC's total-loss frequency readout.
 - **Drop-in Path:** `assets/b11_total_loss_report.png` (or `.mp4` for Blender hero)
 
 ### `b13_one_in_four` — Nearly One in Four Cars Written Off (`editorial_clipping`, ~7s)
@@ -79,19 +79,12 @@
 - **Visual Direction:** Print-editorial technical drafting illustration in `#1A1918` archival ink on warm `#F4F1EA` paper depicting a classic stamped-steel bumper assembly with simple bolt points accented in `#B87314` ochre.
 - **Drop-in Path:** `assets/b14_old_steel_bumpers.png` (or `.mp4` for Blender hero)
 
-### `b15_aluminum_bonding` — Sensors and Calibrations Change the Job (`editorial_clipping`, ~7s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "Modern cars broke that model. Driver-assistance sensors, diagnostics and calibrations now make repairs far more technical."
-- **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-- **Visual Direction:** Excerpted CCC Crash Course 2026 Report technical column mounted on `#EAE4D7` paper over `#F4F1EA` warm paper with `#1A1918` `DM Sans` annotations underlining aluminum panels and specialized bonding agents in `#B87314` ochre.
-- **Drop-in Path:** `assets/b15_aluminum_bonding.png` (or `.mp4` for Blender hero)
-
-### `b16_aluminum_cutaway` — One Bump, New Sensors (`media_or_3d_hero`, ~7s)
+### `b15_aluminum_bonding` — What Hidden Sensors Add to Minor Repairs (`media_or_3d_hero`, ~12s)
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
-- **Narration Line:** "A minor bump can now mean replacing a sensor and recalibrating it, not just straightening a panel."
-- **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-- **Visual Direction:** Archival `#1A1918` ink technical cutaway illustration on `#F4F1EA` warm paper of a modern car front bumper opened to show a radar sensor and camera behind it, with `#B87314` ochre dashed alignment lines for calibration.
-- **Drop-in Path:** `assets/b16_aluminum_cutaway.png` (or `.mp4` for Blender hero)
+- **Narration Line:** "Modern cars broke that model—and the invoice math is startling. In AAA's repair study, driver-assistance sensors alone made up as much as 37.6 percent of a crash bill: up to $1,540 for front radar and sensors, $1,067 for a blind-spot side mirror camera, and $684 just to replace and recalibrate sensors in a minor rear bump."
+- **Provenance:** AAA Newsroom (AAA Cost of ADAS Repairs Study (December 2023)) — https://newsroom.aaa.com/2023/12/fixing-advanced-vehicle-systems-makes-up-over-one-third-of-repair-costs-following-a-crash/
+- **Visual Direction:** Animated print-editorial itemized cost ledger on `#F4F1EA` warm paper listing verified AAA ADAS component and calibration costs in muted terracotta, ochre, and charcoal.
+- **Drop-in Path:** `assets/b15_aluminum_bonding.png` (or `.mp4` for Blender hero)
 
 ### `b18_sticky_shop_floor` — Sticky Labor and Parts Costs (`editorial_clipping`, ~6s)
 - **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
@@ -100,11 +93,11 @@
 - **Visual Direction:** Side-by-side print clipping on `#EAE4D7` paper over `#F4F1EA` warm background contrasting cooled Used Cars CPI listings in `#1D4ED8` highlight blue against locked-in shop labor and repair figures in `#C62E24` crimson.
 - **Drop-in Path:** `assets/b18_sticky_shop_floor.png` (or `.mp4` for Blender hero)
 
-### `b20_total_loss_threshold` — Crossing the Total-Loss Threshold (`editorial_clipping`, ~7s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
+### `b20_total_loss_threshold` — Crossing the Total-Loss Threshold (`media_or_3d_hero`, ~7s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "Insurers total a vehicle once the repair bill crosses a fixed threshold of its actual cash value."
 - **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
-- **Visual Direction:** Tactile clipping from the CCC Crash Course 2026 Report on `#EAE4D7` paper over `#F4F1EA` warm paper showing a dashed `#1A1918` Total-Loss Threshold rule crossed by a rising `#C62E24` crimson repair cost bar.
+- **Visual Direction:** Animated print-editorial schematic on `#F4F1EA` warm paper with `#3C3935` charcoal Actual Cash Value bar, fixed dashed Total-Loss Threshold rule, and rising `#B87314` ochre and `#B83A2D` terracotta repair bill.
 - **Drop-in Path:** `assets/b20_total_loss_threshold.png` (or `.mp4` for Blender hero)
 
 ### `b22_total_loss_scissors` — The Total-Loss Scissors (`media_or_3d_hero`, ~7s)
@@ -135,11 +128,11 @@
 - **Visual Direction:** Hand-inked editorial illustration of a long row of ordinary parked sedans and hatchbacks under a street lamp, all generic fictional car designs: no real make or model look-alike, no brand grille or badge, and no roof-mounted sensor pods, domes or antennas on any car. The nearest car has its front bumper cover off, showing a small camera and a radar module behind it. An insurance renewal envelope is tucked under its wiper. Warm paper, sparing ochre and crimson accents.
 - **Drop-in Path:** `assets/b25_insurance_tracks_repairs.png` (or `.mp4` for Blender hero)
 
-### `b26_bridge_courtroom` — From the Body Shop to the Courtroom (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
+### `b26_bridge_courtroom` — From the Body Shop to the Courtroom (`media_or_3d_hero`, ~6s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
 - **Narration Line:** "Yet twisted metal is only half the bill. The other half gets decided when a crash leaves the body shop for a courtroom."
 - **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-- **Visual Direction:** Archival `#EAE4D7` clipping of the Insurance Information Institute report headline Rising Litigation Adds Pressure to Auto Liability Costs laid on warm `#F4F1EA` paper with a `#C62E24` crimson underline.
+- **Visual Direction:** Hand-inked print-editorial bridge illustration on `#F4F1EA` warm paper split cleanly by a subtle vertical `#C62E24` crimson rule: on the left a crumpled generic car fender with wrench, on the right a wooden courtroom gavel resting beside a tied plaintiff legal dossier, fine `#1A1918` ink crosshatching and sparing `#B87314` ochre shading, generous empty paper around the composition, zero text or letters.
 - **Drop-in Path:** `assets/b26_bridge_courtroom.png` (or `.mp4` for Blender hero)
 
 ### `b27_courtroom_shift` — Inside the Auto Liability Courtroom (`media_or_3d_hero`, ~6s)
@@ -149,9 +142,9 @@
 - **Visual Direction:** Richly crosshatched hand-inked editorial illustration on `#F4F1EA` warm paper of a heavy wooden courtroom gavel resting cleanly atop a solid carved oak soundblock beside a thick leather-bound legal docket stack tied with a `#C62E24` crimson ribbon, accurate solid foreground occlusion where the gavel overlaps the wood block, sparing `#B87314` ochre brass band on the gavel, generous clean paper around the composition, zero text.
 - **Drop-in Path:** `assets/b27_courtroom_shift.png` (or `.mp4` for Blender hero)
 
-### `b28_social_inflation` — Triple-I Flags Social Inflation (`editorial_clipping`, ~7s)
+### `b28_social_inflation` — Triple-I Flags Social Inflation (`editorial_clipping`, ~9s)
 - **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "Insurers call this social inflation—when legal trends push claim payouts far beyond normal medical or repair costs."
+- **Narration Line:** "Carriers—and the Insurance Information Institute, an insurer-funded industry trade group known as Triple-I—call this social inflation: legal trends pushing claim payouts well past normal medical or repair costs."
 - **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
 - **Visual Direction:** Tactile print clipping of the Insurance Information Institute report "Rising Litigation Adds Pressure to Auto Liability Costs" on `#EAE4D7` paper over `#F4F1EA` background, with `#C62E24` crimson underline beneath the headline.
 - **Drop-in Path:** `assets/b28_social_inflation.png` (or `.mp4` for Blender hero)
@@ -184,12 +177,19 @@
 - **Visual Direction:** Bespoke print-editorial motion diagram on `#F4F1EA` paper with `#CFC8B8` rules, `#1A1918` ink labels in `DM Sans`, `#B87314` ochre funding flow, and a rising `#C62E24` crimson legal-cost stack.
 - **Drop-in Path:** `assets/b34_courtroom_multiplier_scene.png` (or `.mp4` for Blender hero)
 
-### `b35_general_and_auto` — Auto and General Liability Hit Together (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "Triple-I's tracking covers both U.S. auto and general liability insurers, showing courtroom pressure across liability lines."
-- **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-- **Visual Direction:** Excerpted Insurance Information Institute report page mounted on `#EAE4D7` warm paper with `#1A1918` ink margin notes highlighting third-party litigation funding and auto liability pressure.
+### `b35_general_and_auto` — Rate Hikes Pushed Carriers Back Into Profit (`media_or_3d_hero`, ~12s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
+- **Narration Line:** "Still, courtroom verdicts aren't the whole picture. Critics note that carriers also spent two years catching up after state rate-filing delays—and S&P Global data shows those hikes worked, pulling personal auto combined ratios from 112.2 in 2022 and 104.9 in 2023 back into profitable territory at 98.4 by 2024."
+- **Provenance:** Insurance Journal (S&P Global Market Intelligence) (S&P Global Market Intelligence 2024 U.S. P&C Report (August 2024)) — https://www.insurancejournal.com/magazines/mag-features/2024/08/19/788756.htm
+- **Visual Direction:** Animated print-editorial column chart on `#F4F1EA` warm paper showing U.S. personal auto combined ratios dropping from 112.2 in 2022 and 104.9 in 2023 to a profitable 98.4 in 2024.
 - **Drop-in Path:** `assets/b35_general_and_auto.png` (or `.mp4` for Blender hero)
+
+### `b36_2023_rate_hike` — Back-to-Back Double-Digit Hikes & the April 2024 Peak (`media_or_3d_hero`, ~12s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
+- **Narration Line:** "Getting back in the black took steep, back-to-back increases straight onto drivers' bills: personal auto rates jumped 14.4 percent in 2023, climbed another 12.8 percent in 2024, and peaked at a 22.6 percent twelve-month surge in April 2024."
+- **Provenance:** Risk & Insurance; U.S. Bureau of Labor Statistics (BLS) (2023–2024; BLS CUUR0000SETE April 2024) — https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
+- **Visual Direction:** Animated print-editorial 3-column chart on `#F4F1EA` warm paper comparing 2023 (+14.4%), 2024 (+12.8%), and the April 2024 12-month peak (+22.6%) in ochre and muted terracotta.
+- **Drop-in Path:** `assets/b36_2023_rate_hike.png` (or `.mp4` for Blender hero)
 
 ### `b37_dual_squeeze` — Repair Bills Meet Courtroom Severity (`editorial_clipping`, ~7s)
 - **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
@@ -198,26 +198,12 @@
 - **Visual Direction:** Paired `#EAE4D7` editorial report clippings on `#F4F1EA` warm paper contrasting "Physical Repair Complexity" in `#B87314` ochre beside "Auto Liability Litigation" in `#C62E24` crimson.
 - **Drop-in Path:** `assets/b37_dual_squeeze.png` (or `.mp4` for Blender hero)
 
-### `b39_two_forces_locked` — Physical Complexity Meets Legal Inflation (`media_or_3d_hero`, ~6s)
+### `b39_two_forces_locked` — Physical Complexity Meets Legal Inflation (`media_or_3d_hero`, ~10s)
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
-- **Narration Line:** "Body-shop complexity and courtroom severity hit the exact same policy, raising the cost of every crash."
+- **Narration Line:** "Body-shop complexity and courtroom severity hit the exact same policy—and because lawsuits take years to close, carriers keep baking that legal uncertainty into renewal quotes long after parts shortages clear up."
 - **Provenance:** CCC Intelligent Solutions (2026) — https://ir.cccis.com/news-releases/news-release-details/ccc-crash-course-2026-report-finds-higher-severity-and-record
 - **Visual Direction:** Archival `#1A1918` ink cutaway editorial illustration on `#F4F1EA` warm paper pairing aluminum body panels and bonding seams with a courtroom gavel, accented in `#B87314` ochre and `#C62E24` crimson.
 - **Drop-in Path:** `assets/b39_two_forces_locked.png` (or `.mp4` for Blender hero)
-
-### `b41_regulatory_lag` — Why Legal Costs Linger in Rates (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "Because lawsuits take years to close, insurers have to bake legal uncertainty into every renewal quote."
-- **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-- **Visual Direction:** Archival `#EAE4D7` excerpt of Triple-I's auto liability commentary on `#F4F1EA` paper, with `#1A1918` `DM Sans` margin callouts and a `#B87314` ochre bracket marking multi-year claim settlement timelines.
-- **Drop-in Path:** `assets/b41_regulatory_lag.png` (or `.mp4` for Blender hero)
-
-### `b43_no_quick_fix` — Social Inflation Keeps Its Grip (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "Unlike a temporary parts shortage, courtroom habits don't reset just because supply chains clear up."
-- **Provenance:** Insurance Information Institute (2016 through 2025) — https://www.iii.org/blog/rising-litigation-adds-pressure-to-auto-liability-costs
-- **Visual Direction:** Primary-source Insurance Information Institute report clipping on `#EAE4D7` textured stock over `#F4F1EA` paper, with `#1A1918` ink annotations contrasting temporary parts bottlenecks against persistent litigation costs.
-- **Drop-in Path:** `assets/b43_no_quick_fix.png` (or `.mp4` for Blender hero)
 
 ### `b44_personal_spillover` — From Personal Claims to Commercial Fleets (`media_or_3d_hero`, ~7s)
 - **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
@@ -261,11 +247,11 @@
 - **Visual Direction:** Archival `#1A1918` ink technical drafting illustration on `#F4F1EA` warm paper: a heavy commercial box truck and a generic passenger sedan parked side by side at rest, each standing on its own simple platform scale, the truck's scale pressed far lower; light `#CFC8B8` grid rules. No arrows, no force or motion lines, no crash, no text; generic vehicles that resemble no real make or model.
 - **Drop-in Path:** `assets/b51_heavy_highway_mass.png` (or `.mp4` for Blender hero)
 
-### `b54_commercial_stackup` — AM Best Commercial Auto Review (`editorial_clipping`, ~6s)
-- **Asset Type:** EDITORIAL CLIPPING (article / filing / PDF screenshot)
-- **Narration Line:** "AM Best's review shows why modest rate tweaks couldn't outrun claims climbing that fast."
-- **Provenance:** Risk & Insurance (2025-2026) — https://riskandinsurance.com/commercial-auto-underwriting-results-show-signs-of-long-awaited-improvement-am-best/
-- **Visual Direction:** Primary-source AM Best Commercial Auto Segment Financial Table on `#EAE4D7` paper over `#F4F1EA` background showing the verified `$31,537` average commercial auto claim alongside `#1A1918` `IBM Plex Mono` underwriting metrics.
+### `b54_commercial_stackup` — Physical Damage Made Money—Liability Bled Billions (`media_or_3d_hero`, ~12s)
+- **Asset Type:** MEDIA OR 3D HERO (real photo / editorial illustration / Blender clip)
+- **Narration Line:** "Look inside AM Best's ledger and the culprit jumps out: in 2024, commercial physical damage actually turned a $1.5 billion profit at an 88.6 combined ratio—while commercial liability bled $6.4 billion at a 113 combined ratio, pushing major writers like Sentry, Chubb, and State Farm past 120."
+- **Provenance:** Insurance Journal (AM Best) (AM Best Commercial Auto Report (September 2025)) — https://www.insurancejournal.com/news/national/2025/09/22/840105.htm
+- **Visual Direction:** Animated print-editorial two-column ledger comparing 2024 commercial auto physical damage profit against commercial liability losses and top carrier combined ratios.
 - **Drop-in Path:** `assets/b54_commercial_stackup.png` (or `.mp4` for Blender hero)
 
 ### `b55_contagion_to_personal` — Losses Spill Into Personal Policies (`media_or_3d_hero`, ~7s)
@@ -357,10 +343,6 @@
 - **`b21_used_cars_decline`** (`data_chart`, ~7s): Used Vehicle Values Cooled After 2022 — *Source:* Federal Reserve Economic Data (FRED)
 - **`b29_excess_losses_stat`** (`stat_callout`, ~7s): Billions in Excess Liability Losses — *Source:* Insurance Information Institute
 - **`b31_cpi_baseline_chart`** (`data_chart`, ~6s): Everyday Inflation Cooled After 2022 — *Source:* U.S. Bureau of Labor Statistics (BLS) & Federal Reserve Economic Data (FRED); Federal Reserve Economic Data (FRED)
-- **`b36_2023_rate_hike`** (`stat_callout`, ~6s): Personal Auto Rates Jumped in 2023 — *Source:* Risk & Insurance
-- **`b38_2024_rate_hike`** (`stat_callout`, ~6s): Another Double-Digit Hike in 2024 — *Source:* Risk & Insurance
-- **`b40_april_2024_peak`** (`stat_callout`, ~7s): Annualized Spikes Hit 22.6% in April 2024 — *Source:* U.S. Bureau of Labor Statistics (BLS)
-- **`b42_cumulative_climb`** (`stat_callout`, ~7s): A 55% Average Climb Since 2020 — *Source:* Risk & Insurance
 - **`b48_underwriting_loss`** (`stat_callout`, ~6s): $4.9 Billion in Commercial Underwriting Losses — *Source:* Risk & Insurance
 - **`b53_average_claim_cost`** (`stat_callout`, ~6s): Average Commercial Claim Hits $31,537 — *Source:* Risk & Insurance
 

@@ -15,7 +15,7 @@ visual_grammar:  # what the writer may plan, beat to beat; checked by the linter
   illustration_style: "Hand-inked print-editorial illustration on warm paper #F4F1EA with subtle grain, ink #1A1918, sparing ochre #B87314 and crimson #C62E24 accents."
 
 bookends:  # music only, no narration; set at the audio stage (a cached re-run of --from audio costs nothing)
-  intro_seconds: 3.0          # title sting (0 = none)
+  intro_seconds: 0.0          # title sting (0 = none; avoids post-hook dead air)
   intro_after: first_chapter  # first_chapter (after the cold open) | hook (after act=hook beats) | start
   outro_seconds: 6.0          # end card; YouTube end-screen elements need 5-20 s; reviews flagged 12 s as dead air (0 = none)
   outro_line: "Every figure on screen names its source."
@@ -70,8 +70,8 @@ audio:
   gemini_style: ""  # this model speaks the style text aloud; leave empty for custom voices
   rate: "+2%"
   music_track_path: "channels/macro_signal/music/bed.mp3"
-  music_duck_volume: 0.065
-  music_pause_volume: 0.14
+  music_duck_volume: 0.08
+  music_pause_volume: 0.13
   sfx_intensity: 0.14
   cue_lead_ms: -150
   voice_by: passage         # beat | passage (consecutive lines of a chapter voiced as one take; switching re-voices the whole episode)

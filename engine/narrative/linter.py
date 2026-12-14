@@ -276,7 +276,12 @@ def validate_shot_mix(storyboard: Storyboard) -> list[str]:
     if len(beats) >= SHOT_MIX_MIN_BEATS:
         counts: dict[str, int] = {}
         for b in beats:
-            counts[b.shot_type.value] = counts.get(b.shot_type.value, 0) + 1
+            kind = (
+                "custom_scene"
+                if str(b.data_payload.get("custom_component", "")).strip()
+                else b.shot_type.value
+            )
+            counts[kind] = counts.get(kind, 0) + 1
         for shot, n in sorted(counts.items()):
             if n / len(beats) > grammar.max_shot_share + 1e-9:
                 errors.append(

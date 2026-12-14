@@ -389,9 +389,20 @@ def build_audio_and_timeline(
         parts = [synth] if len(group) == 1 else split_passage([beats[j] for j in group], synth)
         synth_results.extend(parts)
         full_parts.append(out_mp3)
-        last_pause = max(120, int(beats[group[-1]].pause_after_ms))
-        pauses.extend([0] * (len(group) - 1) + [last_pause])
-        full_parts.append(_silence(beats_dir, pause_cache, last_pause))
+        target_pause = max(120, int(beats[group[-1]].pause_after_ms))
+        # Account for natural trailing silence already baked into the synthesized MP3 so we don't
+        # double-count silence and create metronomic dead-air gaps between passages.
+        trailing_ms = (
+            max(0, synth.duration_ms - synth.words[-1].end_ms)
+            if synth.words
+            else 0
+        )
+        effective_pause = max(0, target_pause - trailing_ms)
+        if effective_pause >= 50:
+            pauses.extend([0] * (len(group) - 1) + [effective_pause])
+            full_parts.append(_silence(beats_dir, pause_cache, effective_pause))
+        else:
+            pauses.extend([0] * len(group))
 
     if outro_ms:
         full_parts.append(_silence(beats_dir, pause_cache, outro_ms))

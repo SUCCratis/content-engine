@@ -152,6 +152,13 @@ export interface CustomSceneProps {
   theme: ChannelTheme;
   fonts: { serif: string; sans: string; mono: string };
   cueLocalFrame: (beat: Beat, stage: number, fallbackRatio: number) => number;
+  wordLocalFrame: (
+    beat: Beat,
+    needle: string,
+    fallbackRatio: number,
+    leadFrames?: number,
+    occurrence?: number
+  ) => number;
   semanticColor: (theme: ChannelTheme, tone?: string) => string;
 }
 
@@ -176,6 +183,30 @@ export function cueLocalFrame(beat: Beat, stage: number, fallbackRatio: number):
   const found = (beat.cues || []).find((c) => c.stage === stage);
   if (found && typeof found.resolved_frame === "number") {
     return Math.max(0, found.resolved_frame - beat.start_frame);
+  }
+  return Math.round(beat.duration_frames * fallbackRatio);
+}
+
+export function wordLocalFrame(
+  beat: Beat,
+  needle: string,
+  fallbackRatio: number,
+  leadFrames = 6,
+  occurrence = 0
+): number {
+  const clean = (s: string) => s.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+  const target = clean(needle);
+  if (target && Array.isArray(beat.words) && beat.words.length > 0) {
+    let seen = 0;
+    for (const w of beat.words) {
+      const token = clean(w.word || "");
+      if (token === target || (target.length >= 3 && token.includes(target))) {
+        if (seen === occurrence) {
+          return Math.max(0, w.start_frame - beat.start_frame - leadFrames);
+        }
+        seen += 1;
+      }
+    }
   }
   return Math.round(beat.duration_frames * fallbackRatio);
 }

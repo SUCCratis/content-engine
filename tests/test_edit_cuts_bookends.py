@@ -196,15 +196,31 @@ def test_visual_line_round_trips_through_script_md(tmp_path: Path) -> None:
 
     beats = [Beat(id=f"b0{i}", act="act2", shot_type=ShotType.EDITORIAL_CLIPPING, narration=f"Line {i} here.",
                   visual_component=VisualComponentType.EDITORIAL_ARTIFACT, headline=f"b0{i}", visual=v)
-             for i, v in ((1, ""), (2, "hold"))]
+             for i, v in ((1, ""), (2, "hold"), (3, "cut on Line 3"))]
     sb = _storyboard(beats, ChannelBookends())
     path = write_script_md(sb, tmp_path / "03_script.md")
     text = path.read_text(encoding="utf-8")
     assert "Visual: hold" in text
+    assert "Visual: cut on Line 3" in text
     parsed, _ = parse_script_md_strict(path, FactGraph(topic="T", hook_thesis="T", facts=[]), sb.channel_profile, "t", existing=sb)
-    assert [b.visual for b in parsed.beats] == ["", "hold"]
+    assert [b.visual for b in parsed.beats] == ["", "hold", "cut on Line 3"]
     assert all("Visual" not in b.narration for b in parsed.beats)
     assert all("Visual" not in b.narration for b in parse_script_beats(text))  # teleprompter never reads it
+
+
+def test_visual_cut_on_phrase_delays_cut_and_stretches_previous_beat() -> None:
+    from engine.models import CueSpec
+    from engine.packaging.edit_cuts import apply_edit_cuts, apply_holds
+
+    line_b = "First sentence sets up context before AAA study numbers land cleanly at the end."
+    beats = _timed([_beat(0, LINE), _beat(1, line_b)])
+    end_cue = CueSpec(id="b01_c1", stage=1, trigger_phrase="end", action="reveal", resolved_frame=beats[1].words[-1].start_frame)
+    beats[1] = beats[1].model_copy(update={"visual": "cut on AAA study", "cues": [end_cue]})
+    cut = apply_holds(apply_edit_cuts(beats))
+    aaa_word = next(w for w in beats[1].words if w.word == "AAA")
+    assert cut[1].start_frame == aaa_word.start_frame - 2
+    assert cut[0].start_frame + cut[0].duration_frames == cut[1].start_frame
+    assert not cut[1].data_payload.get("held")
 
 
 def test_held_beat_sfx_suppressed_and_recap_chips_attached(tmp_path: Path) -> None:
