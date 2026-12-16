@@ -8,7 +8,8 @@ import numpy as np
 import pytest
 
 from engine.config import EngineSettings
-from engine.models import Beat, ShotType, Storyboard, ThumbnailSpec, VisualComponentType
+from engine.models import Beat, CueSpec, ShotType, Storyboard, ThumbnailSpec, VisualComponentType, WordTiming
+from engine.packaging.hero_direction import _clear_gutter, direct_stills
 from engine.qa import frame_review
 from engine.qa.frame_review import FrameVerdict, ReviewConfigError, parse_reviewer, review_frames
 from engine.qa.post_render import (
@@ -19,6 +20,7 @@ from engine.qa.post_render import (
     check_repeated_figures_spoken,
     check_repeated_headlines,
     check_repeated_narration,
+    check_still_layouts,
 )
 from engine.router import load_channels
 
@@ -75,6 +77,78 @@ def test_duplicate_visuals_only_compare_picture_beats() -> None:
     dups = check_duplicate_visuals(sb, hashes)
     # Stat cards share a layout, so identical pixels there are not flagged; p3 repeats p1.
     assert [(f.beat_id, "p1" in f.message) for f in dups] == [("p3", True)]
+
+
+def _still(bid, headline, phrase, at):
+    b = _beat(bid, C.MEDIA_OR_3D_HERO, phrase, {"asset_kind": "image", "asset_file": f"{bid}.png"},
+              headline=headline)
+    b.cues = [CueSpec(id=bid + "cue", stage=1, trigger_phrase=phrase, resolved_frame=at)]
+    b.words = [WordTiming(word=w, start_ms=0, end_ms=0, start_frame=at + i * 10, end_frame=at + i * 10 + 8)
+               for i, w in enumerate(phrase.split())]
+    return b
+
+
+def test_stills_follow_words_across_edits_and_holds():
+    first = _still("a", "Folded Flat", "folded flat and packed away", 136)
+    first.start_frame = 100
+    plan = direct_stills([first], 30)[0].data_payload["hero_direction"]
+    assert (plan["layout"], plan["hit"], plan["second"]) == ("pair", 32, 62)
+    assert plan["right"] == "packed away"
+    assert "hero_direction" not in first.data_payload
+    assert first.cues[0].resolved_frame == 136
+
+    sb = _sb([_still("a", "One", "early start", 12), _still("h", "Two", "new point", 174),
+              _still("b", "Three", "another idea", 346)])
+    sb.beats[0].duration_frames = 300
+    sb.beats[1].data_payload["held"] = True
+    assert [f.beat_id for f in check_still_layouts(sb)] == ["b"]
+    sb.beats = direct_stills(sb.beats, 30)
+    assert sb.beats[0].data_payload["hero_direction"]["accents"][-1]["at"] == 170
+    assert "hero_direction" not in sb.beats[1].data_payload
+    assert not check_still_layouts(sb)
+    sb.beats[2].data_payload["hero_direction"]["layout"] = sb.beats[0].data_payload["hero_direction"]["layout"]
+    assert [f.severity for f in check_still_layouts(sb)] == ["fail"]
+
+
+def test_still_plan_is_bounded_and_preserves_numbers_and_video():
+    a = _still("a", "A change", "from 12 to 24", 146)
+    a.cues.append(CueSpec(id="bad", stage=2, trigger_phrase="unsupported 88%"))
+    video = _still("v", "Film", "motion", 30)
+    video.data_payload["asset_kind"] = "video"
+    a2, v2 = direct_stills([a, video], 30)
+    plan = a2.data_payload["hero_direction"]
+    assert plan["hit"] == 130
+    assert [x["text"] for x in plan["accents"]] == ["from 12 to 24"]
+    assert video is v2
+
+
+def test_split_requires_clear_paper_between_two_subjects(monkeypatch):
+    from types import SimpleNamespace
+
+    image = np.full((180, 320), 240, np.uint8)
+    monkeypatch.setattr("engine.packaging.hero_direction.subprocess.run",
+                        lambda *args, **kwargs: SimpleNamespace(stdout=image.tobytes()))
+    assert not _clear_gutter(Path("blank.png"))
+    image[30:130, 54:133] = image[20:125, 185:250] = 50
+    bridge = _still("a", "From Garden to Kitchen", "enters the kitchen", 64)
+    assert direct_stills([bridge], 30, Path("."))[0].data_payload["hero_direction"]["split"]
+    image[40:130, 130:195] = 50
+    assert not direct_stills([bridge], 30, Path("."))[0].data_payload["hero_direction"]["split"]
+
+
+def test_render_qa_uses_exported_layouts_even_after_a_new_preview(tmp_path, monkeypatch):
+    from engine.qa import runner
+
+    sb = _sb([_still("a", "One", "first", 12), _still("b", "Two", "second", 188)])
+    final = tmp_path / "final"
+    final.mkdir()
+    (final / "video_16x9.props.json").write_text(sb.model_dump_json(), encoding="utf-8")
+    (final / "video_16x9.mp4").touch()
+    sb.beats = direct_stills(sb.beats, 30)
+    (tmp_path / "main_props.json").write_text(sb.model_dump_json(), encoding="utf-8")
+    monkeypatch.setattr(runner, "extract_beat_frames", lambda *args: {})
+    report, _ = runner.run_post_render_qa(EngineSettings.load(), tmp_path, reviewer="off")
+    assert report.failed and any(f.check == "repeated_still_layout" for f in report.findings)
 
 
 def test_repeated_narration_and_spoken_figures() -> None:

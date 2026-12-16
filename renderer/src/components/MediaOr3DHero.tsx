@@ -10,6 +10,7 @@ import {
 } from "remotion";
 import { FONTS } from "../fonts";
 import { Beat, ChannelTheme, cueLocalFrame } from "../types";
+import { StillHero } from "./StillHero";
 
 function hasSubstantialWordOverlap(headline: string, cuePhrase: string): boolean {
   const headWords = new Set(
@@ -95,6 +96,9 @@ export const MediaOr3DHero: React.FC<{
   const hasCueSubLabel =
     Boolean(firstCuePhrase) && !hasSubstantialWordOverlap(beat.headline, firstCuePhrase);
 
+  if (assetFile && assetKind === "image" && beat.data_payload.hero_direction) {
+    return <StillHero beat={beat} theme={theme} />;
+  }
   if (assetFile) {
     return (
       <div

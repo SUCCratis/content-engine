@@ -13,6 +13,7 @@ from engine.audio.sfx_gen import ensure_ambient_music_bed
 from engine.config import EngineSettings
 from engine.models import Beat, ShotType, Storyboard
 from engine.packaging.edit_cuts import apply_edit_cuts, apply_holds
+from engine.packaging.hero_direction import direct_stills
 
 SUPPORTED_IMAGE_EXTS: tuple[str, ...] = (".png", ".jpg", ".jpeg", ".webp")
 SUPPORTED_VIDEO_EXTS: tuple[str, ...] = (".mp4", ".mov", ".webm")
@@ -469,6 +470,7 @@ def _prepare_staged_props(
     )
     updated_beats = apply_holds(updated_beats)
     updated_beats = strip_held_sfx(updated_beats)
+    updated_beats = direct_stills(updated_beats, storyboard.fps, settings.renderer_public_dir)
 
     updated_audio_cfg = storyboard.channel_profile.audio.model_copy(
         update={"music_track_path": rel_music_bed}
@@ -597,6 +599,9 @@ def render_final_video(
         cwd=settings.renderer_dir,
         label="Render",
     )
+    # Preview staging can overwrite main_props.json after export. Keep the actual
+    # picture timings and layouts with the successful render for repeatable QA.
+    shutil.copy2(props_path, final_mp4_path.with_suffix(".props.json"))
     return final_mp4_path
 
 

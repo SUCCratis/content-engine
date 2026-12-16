@@ -104,7 +104,7 @@ def frame_hash(path: Path) -> np.ndarray:
 
 def _held(b) -> bool:
     """`Visual: hold` beats show the previous picture, so picture checks skip them."""
-    return (getattr(b, "visual", "") or "").strip().lower() == "hold"
+    return bool(b.data_payload.get("held")) or (b.visual or "").strip().lower() == "hold"
 
 
 def check_duplicate_visuals(sb: Storyboard, hashes: dict[str, np.ndarray]) -> list[Finding]:
@@ -160,6 +160,27 @@ def check_repeated_figures(sb: Storyboard) -> list[Finding]:
                                b.id, _beat_time(sb, i)))
         else:
             seen[key] = b.id
+    return out
+
+
+def check_still_layouts(sb: Storyboard) -> list[Finding]:
+    """Test what the renderer received, without replanning and masking a bad render."""
+    out: list[Finding] = []
+    previous = None
+    for b in sb.beats:
+        if _held(b):
+            continue
+        p = b.data_payload
+        if (b.visual_component != VisualComponentType.MEDIA_OR_3D_HERO
+                or not p.get("asset_file") or p.get("asset_kind") == "video"):
+            previous = None
+            continue
+        layout = (p.get("hero_direction") or {}).get("layout", "lower third")
+        if previous and previous[0] == layout:
+            out.append(Finding("repeated_still_layout", "fail",
+                               f"Same {layout} layout as previous picture {previous[1]}",
+                               b.id, b.start_frame / sb.fps))
+        previous = (layout, b.id)
     return out
 
 
@@ -351,7 +372,7 @@ def check_clipping_crop(sb: Storyboard, assets_dir: Path) -> list[Finding]:
 def run_mechanical_checks(sb: Storyboard, frames: dict[str, Path], assets_dir: Path) -> list[Finding]:
     hashes = {bid: frame_hash(p) for bid, p in frames.items()}
     findings: list[Finding] = []
-    for fn in (check_repeated_figures, check_component_runs, check_repeated_headlines,
+    for fn in (check_repeated_figures, check_still_layouts, check_component_runs, check_repeated_headlines,
                check_repeated_narration, check_repeated_figures_spoken, check_ending_length,
                check_runtime_floor):
         findings += fn(sb)

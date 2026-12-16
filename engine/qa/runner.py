@@ -18,12 +18,18 @@ def run_post_render_qa(
     reviewer: str | None = None,
     log=None,
 ) -> tuple[QAReport, Path]:
-    """Check final/video_16x9.mp4 against 04_storyboard.json. `reviewer` overrides QA_REVIEW."""
+    """Use the staged timing and layouts for the finished render, including picture holds."""
     ep_dir = Path(ep_dir)
-    sb = Storyboard.model_validate_json((ep_dir / "04_storyboard.json").read_text(encoding="utf-8"))
     video = ep_dir / "final" / "video_16x9.mp4"
     if not video.exists():
         raise FileNotFoundError(f"No render at {video}. Run the render stage first.")
+    props = video.with_suffix(".props.json")
+    if not props.exists():
+        props = ep_dir / "main_props.json"
+    if not props.exists() or props.stat().st_mtime_ns > video.stat().st_mtime_ns:
+        # A newer preview may already contain edits that are absent from this MP4.
+        props = ep_dir / "04_storyboard.json"
+    sb = Storyboard.model_validate_json(props.read_bytes())
     frames = extract_beat_frames(video, sb, ep_dir / "final" / "qa_frames")
     report = QAReport(frames=frames)
     report.findings = run_mechanical_checks(sb, frames, ep_dir / "assets")
