@@ -1,6 +1,7 @@
 """Offline checks for staged stills. All evidence times refer to the picture timeline."""
 from collections import defaultdict, deque
 from difflib import SequenceMatcher
+import json
 from pathlib import Path
 import re
 
@@ -11,6 +12,8 @@ from engine.models import Storyboard, VisualComponentType
 # 1920x1080 art slots in StillHero.tsx. A parity test guards changes to the renderer.
 SLOTS = {"spread": (1260, 708), "recap": (1140, 641), "bridge": (1504, 846),
          "pair": (1448, 814), "plate": (1344, 756), "lower third": (1920, 1080)}
+PRINT_SLOTS = json.loads((Path(__file__).resolve().parents[2] / "renderer/src/printLayouts.json").read_bytes())
+SLOTS.update({name: (w, h) for name, (_, _, w, h) in PRINT_SLOTS.items()})
 MIN_ART = .25
 MIN_RETAINED = .8
 MAX_FAMILY_SHARE = .4
@@ -47,6 +50,15 @@ def copy_score(text, words):
 
 
 def visible_lines(b, plan, fps):
+    if plan.get("layout") in PRINT_SLOTS:
+        # Match DirectedPrint: timing markers and held narration are never captions.
+        if plan["layout"] in {"duet", "crossing"}:
+            yield plan["left"], 0 if plan["layout"] == "crossing" else plan["hit"], b.id
+            yield plan["right"], plan["second"], b.id
+        elif plan["layout"] == "figures":
+            for i, chip in enumerate(b.data_payload["recap_chips"]):
+                yield chip["label"], plan["second"] if i else 0, b.id
+        return
     yield b.headline, 0, b.id
     if not plan:
         # Legacy lower thirds suppress cues with substantial headline overlap.
@@ -64,8 +76,10 @@ def visible_lines(b, plan, fps):
         yield a["text"], a["at"], a["beat"]
 
 
-def family(layout):
+def family(layout, plan=None):
     """Classify by composition, ignoring changes in layout name and title position."""
+    if layout == "detail" and plan and plan.get("lens"):
+        return "magnified detail"
     w, h = SLOTS[layout]
     fraction = w * h / (1920 * 1080)
     if fraction <= .5:
@@ -94,7 +108,7 @@ def check_stills(sb: Storyboard, assets: Path, *, baseline=None, measurements=No
         start = b.start_frame
         time = start / sb.fps
         if layout in SLOTS:
-            group = family(layout)
+            group = family(layout, plan)
             families[group].append(b)
             if run and run[-1][0] != group:
                 run.clear()

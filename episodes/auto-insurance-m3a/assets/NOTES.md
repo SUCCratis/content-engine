@@ -102,3 +102,11 @@ b07, b24, b40, b58, b11, b29, b46. b67 (Blender) not started; needs user go-ahea
 - Fail below 25% of frame area or below 80% of the same beat's baseline art area. The sheet has 16 shrinkage failures and 14 below the floor. b26 and b65 clear only the floor. The approximation measures ink bounds using the staged artwork and each layout's image slot.
 - Slots occupying at most half the frame form one title-and-inset family across spread, plate and recap. It covers 17/21 stills (81%), above the 40% warning threshold. No family run reached three consecutive pictures. Holds are skipped and a different active picture type interrupts a run.
 - Keep the exported MP4 as the reference for shrinkage until accepted. For comparisons between rounds, beat-check-v2/checks.json now saves per-beat art shares. The earlier report lacks these measurements.
+
+## 2026-12-16 — Art-first stills and detail review
+
+- [V3 contact sheet](../previews/beat-check-v3/sheet.png) compares the same 16 beats with v2. Keep the illustration large and reveal a detail, a contrast or a short label on the spoken cue. Leave self-explanatory prints untitled. The renderer and QA share layout geometry. The producer thresholds are unchanged.
+- [Episode QA](../previews/beat-check-v3/full-episode-qa.md) found zero failures across 57 active pictures, down from 46. The 21 stills retain at least 88.7% of original art area and cover at least 30% of the frame by estimated ink bounds. Two warnings remain for the b23 component run and b31 chart reuse. The original MP4 stays untouched.
+- b03 is a workbench illustration. All 14 source clippings bypass still direction. Keep b39 as drawn because the two dossier figures flank the illustration without covering it.
+- Reviewed all six enlargements. Keep the stain at b49 and stamp at b61. Favor crisp interior features over peripheral texture. Rechecked four corrected crops on rendered frames, showing the gavel head at b04, exposed electronics at b25, gavel and scales at b27 and red ledgers at b63. Refreshed the two affected sheet rows and clips. Detail selection uses image contrast and still needs visual review.
+- Local verification passed all 128 Python tests and the renderer type check. No paid calls.

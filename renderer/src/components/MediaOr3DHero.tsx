@@ -11,6 +11,8 @@ import {
 import { FONTS } from "../fonts";
 import { Beat, ChannelTheme, cueLocalFrame } from "../types";
 import { StillHero } from "./StillHero";
+import { DirectedPrint } from "./DirectedPrint";
+import printLayouts from "../printLayouts.json";
 
 function hasSubstantialWordOverlap(headline: string, cuePhrase: string): boolean {
   const headWords = new Set(
@@ -97,6 +99,10 @@ export const MediaOr3DHero: React.FC<{
     Boolean(firstCuePhrase) && !hasSubstantialWordOverlap(beat.headline, firstCuePhrase);
 
   if (assetFile && assetKind === "image" && beat.data_payload.hero_direction) {
+    if (Object.hasOwn(printLayouts, beat.data_payload.hero_direction.layout)) {
+      return <DirectedPrint beat={beat} theme={theme} />;
+    }
+    // Keep saved pre-redesign props reproducible.
     return <StillHero beat={beat} theme={theme} />;
   }
   if (assetFile) {

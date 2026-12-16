@@ -32,6 +32,7 @@ def _beat(bid, comp, narration="Something new happens here.", payload=None, head
         C.STAT_CALLOUT: ShotType.STAT_CALLOUT,
         C.RANKED_BAR_BREAKDOWN: ShotType.DATA_CHART,
         C.MULTI_SERIES_CHART: ShotType.DATA_CHART,
+        C.MEDIA_OR_3D_HERO: ShotType.MEDIA_OR_3D_HERO,
     }.get(comp, ShotType.EDITORIAL_CLIPPING)
     return Beat(id=bid, act="act2", shot_type=shot, narration=narration, visual_component=comp,
                 headline=headline or bid, chapter_label=chapter, data_payload=payload or {},
@@ -92,7 +93,7 @@ def test_stills_follow_words_across_edits_and_holds():
     first = _still("a", "Folded Flat", "folded flat and packed away", 136)
     first.start_frame = 100
     plan = direct_stills([first], 30)[0].data_payload["hero_direction"]
-    assert (plan["layout"], plan["hit"], plan["second"]) == ("pair", 32, 62)
+    assert (plan["layout"], plan["hit"], plan["second"]) == ("duet", 32, 62)
     assert plan["right"] == "packed away"
     assert "hero_direction" not in first.data_payload
     assert first.cues[0].resolved_frame == 136
@@ -153,12 +154,15 @@ def test_render_qa_uses_exported_layouts_even_after_a_new_preview(tmp_path, monk
 
 def test_still_geometry_tracks_renderer_and_excludes_blank_margins():
     import re
-    from engine.qa.still_checks import SLOTS, art_share
+    from engine.qa.still_checks import PRINT_SLOTS, SLOTS, art_share
 
     src = (Path(__file__).parents[1] / "renderer/src/components/StillHero.tsx").read_text(encoding="utf-8")
     rects = re.findall(r"(?:(\w+) \? |: )box\(\d+, \d+, (\d+), (\d+)\)", src.split("const rect = ")[1].split(";")[0])
     assert {name or "plate": (int(w), int(h)) for name, w, h in rects} == {
-        k: v for k, v in SLOTS.items() if k != "lower third"}
+        k: v for k, v in SLOTS.items() if k != "lower third" and k not in PRINT_SLOTS}
+    for layout, (x, y, w, h) in PRINT_SLOTS.items():
+        assert SLOTS[layout] == (w, h)
+        assert 0 <= x < x+w <= 1920 and 0 <= y < y+h <= 1080
     image = np.full((180, 320), 240, np.uint8)
     assert art_share(image, "spread") == 0
     image[45:135, 80:240] = 50
@@ -176,6 +180,10 @@ def test_still_copy_requires_visible_text_and_timed_words(tmp_path):
     sb.beats = direct_stills(sb.beats, 30)
     def copies():
         return [f for f in check_stills(sb, tmp_path) if f.check == "spoken_copy"]
+    # The new full print never displays the cue. Check the original captioned
+    # layout too, including the copied text that motivated the rule.
+    assert not copies()
+    sb.beats[0].data_payload["hero_direction"]["layout"] = "plate"
     assert len(copies()) == 1
     start, end, frame = clip_range(sb.beats[0], 30, copies())
     assert 0 <= start <= frame <= end < 150 and end - start + 1 == 120
