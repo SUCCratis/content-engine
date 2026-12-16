@@ -52,6 +52,7 @@ docs/audio-gemini-tts.md  # Why the Gemini TTS cleanup, alignment & caching code
 ## Exact Dev, Test, and CLI Commands
 - **Install Python env:** `uv sync --extra dev --extra align` (`align` = faster-whisper; without it, word timings are only estimated)
 - **Install Remotion deps:** `cd renderer; npm install`
+- **Offline beat comparison (skill `beat-check`):** `uv run python -m engine.qa.beat_check episodes/<slug> --beats b14,b26` compares the final MP4 with new 360p previews from staged media and replanned stills. Use `--beats flags` for current failures. Output defaults to `previews/beat-check/` (sheet.png, four-second or shorter clips, qa.md and checks.json). Use `--before <previous-check-directory> --out <new-directory>` to compare matching frames across rounds. Selected QA failures return exit 1. Full-video duplicate detection runs only in export QA.
 - **Run tests:** `uv run pytest -v`
 - **Type-check renderer:** `cd renderer; npx tsc --noEmit`
 - **Init staged episode:** `uv run python -m engine init <slug> --topic "..." --channel macro_signal`

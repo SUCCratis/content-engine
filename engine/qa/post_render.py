@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from engine.models import Storyboard, VisualComponentType
+from engine.qa.still_checks import check_stills
 
 # One settled frame per beat: late enough that entrance animations are done.
 FRAME_POSITION = 0.65
@@ -369,7 +370,8 @@ def check_clipping_crop(sb: Storyboard, assets_dir: Path) -> list[Finding]:
 # ---------------------------------------------------------------- runner & report
 
 
-def run_mechanical_checks(sb: Storyboard, frames: dict[str, Path], assets_dir: Path) -> list[Finding]:
+def run_mechanical_checks(sb: Storyboard, frames: dict[str, Path], assets_dir: Path,
+                          *, baseline=None, measurements=None) -> list[Finding]:
     hashes = {bid: frame_hash(p) for bid, p in frames.items()}
     findings: list[Finding] = []
     for fn in (check_repeated_figures, check_still_layouts, check_component_runs, check_repeated_headlines,
@@ -378,6 +380,7 @@ def run_mechanical_checks(sb: Storyboard, frames: dict[str, Path], assets_dir: P
         findings += fn(sb)
     findings += check_duplicate_visuals(sb, hashes)
     findings += check_clipping_crop(sb, assets_dir)
+    findings += check_stills(sb, assets_dir, baseline=baseline, measurements=measurements)
     order = {b.id: i for i, b in enumerate(sb.beats)}
     findings.sort(key=lambda f: (order.get(f.beat_id, 10**6), f.check))
     return findings

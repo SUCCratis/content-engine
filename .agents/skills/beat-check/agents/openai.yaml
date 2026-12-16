@@ -1,0 +1,4 @@
+interface:
+  display_name: "Beat Check"
+  short_description: "Compare beat previews and run offline visual QA"
+  default_prompt: "Use $beat-check to compare these beats with the previous render."

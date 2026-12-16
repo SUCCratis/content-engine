@@ -151,6 +151,95 @@ def test_render_qa_uses_exported_layouts_even_after_a_new_preview(tmp_path, monk
     assert report.failed and any(f.check == "repeated_still_layout" for f in report.findings)
 
 
+def test_still_geometry_tracks_renderer_and_excludes_blank_margins():
+    import re
+    from engine.qa.still_checks import SLOTS, art_share
+
+    src = (Path(__file__).parents[1] / "renderer/src/components/StillHero.tsx").read_text(encoding="utf-8")
+    rects = re.findall(r"(?:(\w+) \? |: )box\(\d+, \d+, (\d+), (\d+)\)", src.split("const rect = ")[1].split(";")[0])
+    assert {name or "plate": (int(w), int(h)) for name, w, h in rects} == {
+        k: v for k, v in SLOTS.items() if k != "lower third"}
+    image = np.full((180, 320), 240, np.uint8)
+    assert art_share(image, "spread") == 0
+    image[45:135, 80:240] = 50
+    assert .10 < art_share(image, "spread") < .12
+    assert art_share(image, "lower third") == pytest.approx(.25)
+
+
+def test_still_copy_requires_visible_text_and_timed_words(tmp_path):
+    from engine.qa.still_checks import check_stills
+    from engine.qa.beat_check import clip_range
+
+    phrase = "the river reaches the sea before sunset"
+    b = _still("a", "Flow", phrase, 48)
+    sb = _sb([b])
+    sb.beats = direct_stills(sb.beats, 30)
+    def copies():
+        return [f for f in check_stills(sb, tmp_path) if f.check == "spoken_copy"]
+    assert len(copies()) == 1
+    start, end, frame = clip_range(sb.beats[0], 30, copies())
+    assert 0 <= start <= frame <= end < 150 and end - start + 1 == 120
+    accent = sb.beats[0].data_payload["hero_direction"]["accents"][0]
+    accent["echo"] = True
+    assert not copies()
+    accent["echo"] = False
+    accent["text"] = "the river reaches the sea"
+    assert not copies()
+    accent["text"] = phrase
+    sb.beats[0].words = [w.model_copy(update={"start_frame": 200, "end_frame": 206}) for w in b.words]
+    assert not copies()
+
+
+def test_art_retention_and_floor_are_independent(tmp_path, monkeypatch):
+    from engine.qa import still_checks
+    sb = _sb([_still("a", "One", "brief", 12)])
+    (tmp_path / "a.png").touch()
+    monkeypatch.setattr("engine.qa.post_render._gray", lambda *args: np.ones((1, 1)))
+
+    def failures(current, previous):
+        monkeypatch.setattr(still_checks, "art_share", lambda *args: current)
+        areas = {}
+        findings = still_checks.check_stills(sb, tmp_path, baseline={"a": previous}, measurements=areas)
+        assert areas == {"a": current}
+        return {f.check for f in findings if f.severity == "fail"}
+
+    assert failures(.4, .5) == set()
+    assert failures(.39, .5) == {"art_shrink"}
+    assert failures(.25, .25) == set()
+    assert failures(.24, .25) == {"small_art"}
+    assert failures(.24, .5) == {"small_art", "art_shrink"}
+
+
+def test_family_crosses_layout_names_and_holds_but_not_visible_cuts(tmp_path):
+    from engine.qa.still_checks import check_stills
+    sb = _sb([_still(str(i), "Title", "brief", 0) for i in range(6)])
+    for b, layout in zip(sb.beats, ["spread", "pair", "plate", "recap", "bridge", "lower third"]):
+        b.data_payload["hero_direction"] = {"layout": layout, "accents": []}
+    sb.beats[1].data_payload["held"] = True
+    def families():
+        return [(f.check, f.severity, f.beat_id) for f in check_stills(sb, tmp_path)
+                if f.check.startswith("family_")]
+    assert families() == [("family_run", "fail", "3"), ("family_share", "warn", "0")]
+    sb.beats[1].data_payload = {"asset_kind": "video"}
+    assert families() == [("family_share", "warn", "0")]
+    sb.beats[3].data_payload["hero_direction"]["layout"] = "pair"
+    assert families() == []  # two families at exactly 40%
+
+
+def test_layout_window_counts_separated_stills_and_expires(tmp_path):
+    from engine.qa.still_checks import check_stills
+    beats = [_still(str(i), "Title", "brief", 0) for i in range(5)]
+    beats[1].data_payload["held"] = True
+    beats[3].data_payload["asset_kind"] = "video"
+    sb = _sb(beats)
+    def repeats():
+        return [f.beat_id for f in check_stills(sb, tmp_path) if f.check == "layout_window"]
+    sb.beats[-1].start_frame = 60 * sb.fps - 1
+    assert repeats() == ["4"]
+    sb.beats[-1].start_frame += 1
+    assert not repeats()
+
+
 def test_repeated_narration_and_spoken_figures() -> None:
     sb = _sb([
         _beat("b1", C.EDITORIAL_CLIPPING, "Insurers lost $4.9 billion in one year."),

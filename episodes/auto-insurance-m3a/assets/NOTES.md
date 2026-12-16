@@ -87,3 +87,18 @@ b07, b24, b40, b58, b11, b29, b46. b67 (Blender) not started; needs user go-ahea
 | b39 | [Frame](../previews/hero-study/before/element-10562.png) | [Frame](../previews/hero-study/after/element-10562.png) | Two existing recap figures flank the drawing |
 
 **Verification.** All 56 revised frames reviewed. 123 tests passed and the renderer type-check passed. $0 spent. The full episode was not re-exported. The original QA and viewer reports still describe earlier renders.
+
+## 2026-12-16 — Verification tooling only
+
+- [Annotated sheet](../previews/beat-check/sheet.png) compares the exported MP4 with the ce641ac planner on the same staged timeline. [QA](../previews/beat-check/qa.md) and [frame manifest](../previews/beat-check/checks.json) cover the round. No visual edits or paid calls.
+- The 14% minimum uses the central 99% of dark marks on each axis, scaled into the artwork slot. This isolates the two smallest compositions, b39 and b49. It estimates the subject footprint, not pixel coverage.
+- Require 7 displayed words, 80% contiguous verbatim overlap with nearby timed words, and displayed length at least 40% of the spoken line. This excludes short labels and the short excerpt within b39's longer argument. b27, b46, b51, b55, b61 and b63 fail.
+- Third or later use within a rolling 60 seconds fails, ignoring held beats. The original lower third triggered 15 times. The current plate triggers once at b68 after b61 and b65. These defaults are calibrated on this episode only.
+- All 16 annotated samples matched the four-second preview clips. A no-change b14 replay against the saved baseline produced identical images. Keep this baseline directory for the next round.
+
+## 2026-12-16 — Producer thresholds supersede the first calibration
+
+- [Revised contact sheet](../previews/beat-check-v2/sheet.png) uses the same 16 beat IDs, clip ranges and sampled frames. [Episode QA](../previews/beat-check-v2/qa.md) covers all 21 still heroes. No visual or audio changes.
+- Fail below 25% of frame area or below 80% of the same beat's baseline art area. The sheet has 16 shrinkage failures and 14 below the floor. b26 and b65 clear only the floor. The approximation measures ink bounds using the staged artwork and each layout's image slot.
+- Slots occupying at most half the frame form one title-and-inset family across spread, plate and recap. It covers 17/21 stills (81%), above the 40% warning threshold. No family run reached three consecutive pictures. Holds are skipped and a different active picture type interrupts a run.
+- Keep the exported MP4 as the reference for shrinkage until accepted. For comparisons between rounds, beat-check-v2/checks.json now saves per-beat art shares. The earlier report lacks these measurements.
